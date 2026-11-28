@@ -621,7 +621,10 @@ async function renderPropertySeo(request,env,assetsResponse,id){
     .filter(([key])=>key)).values()].join(", ");
   const pageTitle=title+" – "+typeLabel+" for Sale"+(place?" in "+place:"")+" | MrSa Properties";
   const details=plainText(property.description);
-  const description=(title+" – "+typeLabel+" for sale"+(place?" in "+place:"")+". "+details+" Explore property details and enquire with MrSa Properties.").replace(/\s+/g," ").trim().slice(0,300);
+  const seoFacts=[];
+  if(Number(property.area_sqft)>0) seoFacts.push("Area: "+Number(property.area_sqft).toLocaleString("en-IN")+" sq ft");
+  if(Number(property.price_per_sqft)>0) seoFacts.push("Rate: ₹"+Number(property.price_per_sqft).toLocaleString("en-IN")+" per sq ft");
+  const description=(title+" – "+typeLabel+" for sale"+(place?" in "+place:"")+". "+seoFacts.join(". ")+(seoFacts.length?". ":" ")+details+" View photos and property details, then enquire with MrSa Properties.").replace(/\s+/g," ").trim().slice(0,300);
   let image=null;
   try{
     const images=await publicSupabase(env,"listing_images?select=url&listing_id=eq."+encodeURIComponent(id)+"&order=position.asc&limit=1");
@@ -677,6 +680,15 @@ async function renderPropertySeo(request,env,assetsResponse,id){
     "mainEntity":mainEntity,
     "publisher":{"@id":SITE_ORIGIN+"/#organization"}
   };
+  const breadcrumbs={
+    "@context":"https://schema.org",
+    "@type":"BreadcrumbList",
+    "itemListElement":[
+      {"@type":"ListItem","position":1,"name":"Home","item":SITE_ORIGIN+"/"},
+      {"@type":"ListItem","position":2,"name":"Properties","item":SITE_ORIGIN+"/properties"},
+      {"@type":"ListItem","position":3,"name":title,"item":canonical}
+    ]
+  };
   let html=await assetsResponse.text();
   html=html.replace(/<title>[^]*?<\/title>/i,"<title>"+escapeHtml(pageTitle)+"</title>");
   html=replaceMeta(html,"description",description);
@@ -706,7 +718,7 @@ async function renderPropertySeo(request,env,assetsResponse,id){
   html=canonicalPattern.test(html)?html.replace(canonicalPattern,canonicalTag):html.replace("</head>",canonicalTag+"\n</head>");
   // Keep the site's Organization and WebSite structured data on property pages.
   // Add the property-specific WebPage graph as a separate JSON-LD block.
-  html=html.replace("</head>",'<script type="application/ld+json">'+JSON.stringify(data).replace(/</g,"\\u003c")+'</script>\n</head>');
+  html=html.replace("</head>",'<script type="application/ld+json">'+JSON.stringify(data).replace(/</g,"\\u003c")+'</script>\n<script type="application/ld+json">'+JSON.stringify(breadcrumbs).replace(/</g,"\\u003c")+'</script>\n</head>');
   return new Response(html,{status:200,headers:{
     "Content-Type":"text/html; charset=utf-8",
     "Cache-Control":"public, max-age=60, s-maxage=300",
