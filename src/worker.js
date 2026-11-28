@@ -590,7 +590,7 @@ function replaceMeta(html,property,content){
   const escaped=escapeHtml(content);
   const attribute=property.startsWith("og:")||property.startsWith("twitter:")?"property":"name";
   const tag='<meta '+attribute+'="'+property+'" content="'+escaped+'">';
-  const existing=[...html.matchAll(/<meta\\b[^>]*>/gi)].find(match=>
+  const existing=[...html.matchAll(/<meta[^>]*>/gi)].find(match=>
     match[0].includes(attribute+'="'+property+'"')||match[0].includes(attribute+"='"+property+"'")
   );
   return existing?html.replace(existing[0],tag):html.replace("</head>","  "+tag+"\n</head>");
@@ -635,7 +635,7 @@ async function renderPropertySeo(request,env,assetsResponse,id){
   };
   if(image)data.primaryImageOfPage=image;
   let html=await assetsResponse.text();
-  html=html.replace(/<title>[^<]*<\\/title>/i,"<title>"+escapeHtml(pageTitle)+"</title>");
+  html=html.replace(/<title>[^]*?<\/title>/i,"<title>"+escapeHtml(pageTitle)+"</title>");
   html=replaceMeta(html,"description",description);
   html=replaceMeta(html,"robots","index,follow");
   html=replaceMeta(html,"og:url",canonical);
@@ -648,8 +648,10 @@ async function renderPropertySeo(request,env,assetsResponse,id){
     html=replaceMeta(html,"og:image",image);
     html=replaceMeta(html,"twitter:image",image);
   }
-  html=html.replace(/<link\\s+rel=["\\']canonical["\\'][^>]*>/i,'<link rel="canonical" href="'+escapeHtml(canonical)+'">');
-  html=html.replace("</head>",'<script type="application/ld+json">'+JSON.stringify(data).replace(/</g,"\\\\u003c")+'</script>\\n</head>');
+  const canonicalTag=[...html.matchAll(/<link[^>]*>/gi)].find(match=>match[0].includes('rel="canonical"')||match[0].includes("rel='canonical'"));
+  const newCanonical='<link rel="canonical" href="'+escapeHtml(canonical)+'">';
+  html=canonicalTag?html.replace(canonicalTag[0],newCanonical):html.replace("</head>",newCanonical+"\n</head>");
+  html=html.replace("</head>",'<script type="application/ld+json">'+JSON.stringify(data).replace(/</g,"\\u003c")+'</script>\n</head>');
   return new Response(html,{status:200,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"public, max-age=300","X-MrSa-SEO":"property-metadata"}});
 }
 
