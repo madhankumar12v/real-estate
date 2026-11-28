@@ -588,12 +588,11 @@ async function buildDynamicSitemap(env,request){
 }
 function replaceMeta(html,property,content){
   const escaped=escapeHtml(content);
-  const tag=property.startsWith("og:")||property.startsWith("twitter:")?
-    new RegExp('<meta\\s+property=["\\']'+property.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\export default {")+'["\\'][^>]*>',"i"):
-    new RegExp('<meta\\s+name=["\\']'+property.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\export default {")+'["\\'][^>]*>',"i");
   const attribute=property.startsWith("og:")||property.startsWith("twitter:")?"property":"name";
-  const tagText='<meta '+attribute+'="'+property+'" content="'+escaped+'">';
-  return tag.test(html)?html.replace(tag,tagText):html.replace("</head>",'  '+tagText+'\\n</head>');
+  const escapedName=property.replace(/:/g,"\\:");
+  const pattern=new RegExp("<meta\\\\s+"+attribute+"=[\\\"']"+escapedName+"[\\\"'][^>]*>","i");
+  const tag='<meta '+attribute+'="'+property+'" content="'+escaped+'">';
+  return pattern.test(html)?html.replace(pattern,tag):html.replace("</head>",'  '+tag+"\\n</head>");
 }
 async function renderPropertySeo(request,env,assetsResponse,id){
   let rows;
@@ -672,6 +671,19 @@ export default {
       if(request.method==="OPTIONS") return new Response(null,{status:204,headers:{"Allow":"GET, POST, OPTIONS"}});
       try{return await handleApi(request,env);}
       catch(error){return json({error:error?.message||"Unexpected server error."},error instanceof HttpError?error.status:500);}
+    }
+    if(request.method==="GET"&&url.pathname==="/sitemap.xml"){
+      try{return await buildDynamicSitemap(env,request);}
+      catch(error){
+        console.error("Dynamic sitemap unavailable; serving static sitemap:",error?.message||error);
+        return env.ASSETS.fetch(request);
+      }
+    }
+    const propertyMatch=url.pathname.match(/^\\/property\\/([0-9a-f-]{36})$/i);
+    if(request.method==="GET"&&propertyMatch){
+      const assetsResponse=await env.ASSETS.fetch(request);
+      if(!assetsResponse.ok) return assetsResponse;
+      return renderPropertySeo(request,env,assetsResponse,propertyMatch[1]);
     }
     return env.ASSETS.fetch(request);
   }
