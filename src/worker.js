@@ -575,7 +575,15 @@ async function publicSupabase(env,path){
   return response.json();
 }
 async function buildDynamicSitemap(env,request){
-  const rows=await publicSupabase(env,"listings?select=id,updated_at&status=eq.approved&order=updated_at.desc&limit=5000");
+  // Sitemap protocol allows up to 50,000 URLs. Fetch approved listings in
+  // stable batches so Supabase's row limit cannot silently truncate the sitemap.
+  const rows=[];
+  for(let offset=0;offset<49989;offset+=1000){
+    const batch=await publicSupabase(env,"listings?select=id,updated_at&status=eq.approved&order=updated_at.desc,id.asc&limit=1000&offset="+offset);
+    if(!batch?.length) break;
+    rows.push(...batch);
+    if(batch.length<1000) break;
+  }
   const urls=STATIC_SITEMAP_PATHS.map(path=>({loc:SITE_ORIGIN+path,priority:path==="/"?"1.0":path==="/properties"?"0.9":"0.4"}));
   for(const row of rows||[]){
     if(!row.id) continue;
@@ -607,7 +615,10 @@ async function renderPropertySeo(request,env,assetsResponse,id){
   if(!property) return new Response("Property not found",{status:404,headers:{"Content-Type":"text/plain; charset=utf-8","X-Robots-Tag":"noindex, nofollow"}});
   const title=plainText(property.title)||"Property";
   const typeLabel=plainText(property.property_type)||"Property";
-  const place=[property.locality,property.city,property.district].filter(Boolean).join(", ");
+  const place=[...new Map([property.locality,property.city,property.district]
+    .filter(Boolean)
+    .map(value=>[plainText(value).toLocaleLowerCase("en-IN"),plainText(value)])
+    .filter(([key])=>key)).values()].join(", ");
   const pageTitle=title+" – "+typeLabel+" for Sale"+(place?" in "+place:"")+" | MrSa Properties";
   const details=plainText(property.description);
   const description=(title+" – "+typeLabel+" for sale"+(place?" in "+place:"")+". "+details+" Explore property details and enquire with MrSa Properties.").replace(/\s+/g," ").trim().slice(0,300);
@@ -679,8 +690,13 @@ async function renderPropertySeo(request,env,assetsResponse,id){
   html=replaceMeta(html,"twitter:title",pageTitle);
   html=replaceMeta(html,"twitter:description",description);
   if(image){
+    const imagePath=new URL(image).pathname.toLowerCase();
+    const imageType=imagePath.endsWith(".png")?"image/png":
+      imagePath.endsWith(".webp")?"image/webp":
+      imagePath.endsWith(".gif")?"image/gif":"image/jpeg";
     html=replaceMeta(html,"og:image",image);
     html=replaceMeta(html,"og:image:secure_url",image);
+    html=replaceMeta(html,"og:image:type",imageType);
     html=replaceMeta(html,"og:image:alt",title+" – "+typeLabel+" in "+place);
     html=replaceMeta(html,"twitter:image",image);
     html=replaceMeta(html,"twitter:image:alt",title+" – "+typeLabel+" in "+place);
