@@ -586,14 +586,14 @@ async function buildDynamicSitemap(env,request){
     "\n</urlset>";
   return xmlResponse(body);
 }
-function replaceMeta(html,property,content){
+function replaceMeta(html,key,content){
   const escaped=escapeHtml(content);
-  const attribute=property.startsWith("og:")||property.startsWith("twitter:")?"property":"name";
-  const tag='<meta '+attribute+'="'+property+'" content="'+escaped+'">';
-  const existing=[...html.matchAll(/<meta[^>]*>/gi)].find(match=>
-    match[0].includes(attribute+'="'+property+'"')||match[0].includes(attribute+"='"+property+"'")
-  );
-  return existing?html.replace(existing[0],tag):html.replace("</head>","  "+tag+"\n</head>");
+  // Open Graph uses property=; standard and Twitter metadata use name=.
+  const attribute=key.startsWith("og:")?"property":"name";
+  const escapedKey=key.replace(/[.*+?^$()|[\]\\]/g,"\\$&");
+  const pattern=new RegExp("<meta\\b(?=[^>]*\\b"+attribute+"\\s*=\\s*(['\"])"+escapedKey+"\\1)[^>]*>","i");
+  const tag='<meta '+attribute+'="'+key+'" content="'+escaped+'">';
+  return pattern.test(html)?html.replace(pattern,tag):html.replace("</head>","  "+tag+"\n</head>");
 }
 async function renderPropertySeo(request,env,assetsResponse,id){
   let rows;
@@ -604,55 +604,92 @@ async function renderPropertySeo(request,env,assetsResponse,id){
     return assetsResponse;
   }
   const property=rows?.[0];
-  if(!property) return new Response("Property not found",{status:404,headers:{"Content-Type":"text/plain; charset=utf-8","X-Robots-Tag":"noindex"}});
+  if(!property) return new Response("Property not found",{status:404,headers:{"Content-Type":"text/plain; charset=utf-8","X-Robots-Tag":"noindex, nofollow"}});
   const title=plainText(property.title)||"Property";
+  const typeLabel=plainText(property.property_type)||"Property";
   const place=[property.locality,property.city,property.district].filter(Boolean).join(", ");
-  const pageTitle=title+" for Sale in "+place+" | MrSa Properties";
-  const description=(title+" for sale in "+place+". "+plainText(property.description).slice(0,115)+" Explore property details and enquire with MrSa Properties.").slice(0,300);
+  const pageTitle=title+" – "+typeLabel+" for Sale"+(place?" in "+place:"")+" | MrSa Properties";
+  const details=plainText(property.description);
+  const description=(title+" – "+typeLabel+" for sale"+(place?" in "+place:"")+". "+details+" Explore property details and enquire with MrSa Properties.").replace(/\s+/g," ").trim().slice(0,300);
   let image=null;
   try{
     const images=await publicSupabase(env,"listing_images?select=url&listing_id=eq."+encodeURIComponent(id)+"&order=position.asc&limit=1");
     image=images?.[0]?.url||null;
-  }catch{}
+  }catch(error){
+    console.warn("Property SEO image lookup unavailable:",error?.message||error);
+  }
   const canonical=SITE_ORIGIN+"/property/"+encodeURIComponent(id);
+  const address={
+    "@type":"PostalAddress",
+    "addressLocality":property.locality||property.city||undefined,
+    "addressRegion":property.district||"Tamil Nadu",
+    "addressCountry":"IN"
+  };
+  const entityType=property.property_type==="Plot"?"LandParcel":
+    property.property_type==="Apartment"?"Apartment":
+    ["Independent House","Villa"].includes(property.property_type)?"House":"Place";
+  const mainEntity={
+    "@type":entityType,
+    "@id":canonical+"#property",
+    "name":title,
+    "description":details||undefined,
+    "address":address
+  };
+  if(image) mainEntity.image=[image];
+  if(Number(property.area_sqft)>0){
+    mainEntity.floorSize={"@type":"QuantitativeValue","value":Number(property.area_sqft),"unitCode":"FTK","unitText":"square feet"};
+  }
+  if(Number(property.price_per_sqft)>0){
+    mainEntity.additionalProperty=[{
+      "@type":"PropertyValue",
+      "name":"Price per square foot",
+      "value":Number(property.price_per_sqft),
+      "unitText":"INR per square foot"
+    }];
+  }
   const data={
     "@context":"https://schema.org",
     "@type":"WebPage",
+    "@id":canonical+"#webpage",
     "name":pageTitle,
     "description":description,
     "url":canonical,
-    "about":{
-      "@type":"Place",
-      "name":title,
-      "description":plainText(property.description),
-      "address":{
-        "@type":"PostalAddress",
-        "addressLocality":property.locality||property.city,
-        "addressRegion":property.district||"Tamil Nadu",
-        "addressCountry":"IN"
-      }
-    }
+    "inLanguage":"en-IN",
+    "dateModified":property.updated_at||undefined,
+    "mainEntity":mainEntity,
+    "publisher":{"@id":SITE_ORIGIN+"/#organization"}
   };
-  if(image)data.primaryImageOfPage=image;
   let html=await assetsResponse.text();
   html=html.replace(/<title>[^]*?<\/title>/i,"<title>"+escapeHtml(pageTitle)+"</title>");
   html=replaceMeta(html,"description",description);
   html=replaceMeta(html,"robots","index,follow");
+  html=replaceMeta(html,"og:site_name","MrSa Properties");
   html=replaceMeta(html,"og:url",canonical);
   html=replaceMeta(html,"og:title",pageTitle);
   html=replaceMeta(html,"og:description",description);
   html=replaceMeta(html,"og:type","article");
+  html=replaceMeta(html,"twitter:card","summary_large_image");
   html=replaceMeta(html,"twitter:title",pageTitle);
   html=replaceMeta(html,"twitter:description",description);
   if(image){
     html=replaceMeta(html,"og:image",image);
+    html=replaceMeta(html,"og:image:secure_url",image);
+    html=replaceMeta(html,"og:image:alt",title+" – "+typeLabel+" in "+place);
     html=replaceMeta(html,"twitter:image",image);
+    html=replaceMeta(html,"twitter:image:alt",title+" – "+typeLabel+" in "+place);
   }
-  const canonicalTag=[...html.matchAll(/<link[^>]*>/gi)].find(match=>match[0].includes('rel="canonical"')||match[0].includes("rel='canonical'"));
-  const newCanonical='<link rel="canonical" href="'+escapeHtml(canonical)+'">';
-  html=canonicalTag?html.replace(canonicalTag[0],newCanonical):html.replace("</head>",newCanonical+"\n</head>");
+  const canonicalPattern=/<link\b(?=[^>]*\brel\s*=\s*(['"])canonical\1)[^>]*>/i;
+  const canonicalTag='<link rel="canonical" href="'+escapeHtml(canonical)+'">';
+  html=canonicalPattern.test(html)?html.replace(canonicalPattern,canonicalTag):html.replace("</head>",canonicalTag+"\n</head>");
+  // Replace the homepage JSON-LD graph with this property's own page graph.
+  html=html.replace(/<script\b(?=[^>]*type\s*=\s*(['"])application\/ld\+json\1)[^>]*>[\s\S]*?<\/script>/gi,"");
   html=html.replace("</head>",'<script type="application/ld+json">'+JSON.stringify(data).replace(/</g,"\\u003c")+'</script>\n</head>');
-  return new Response(html,{status:200,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"public, max-age=300","X-MrSa-SEO":"property-metadata"}});
+  return new Response(html,{status:200,headers:{
+    "Content-Type":"text/html; charset=utf-8",
+    "Cache-Control":"public, max-age=60, s-maxage=300",
+    "X-Robots-Tag":"index, follow",
+    "X-MrSa-SEO":"property-metadata"
+  }});
 }
 
 export default {
