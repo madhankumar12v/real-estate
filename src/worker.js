@@ -589,15 +589,16 @@ async function buildDynamicSitemap(env,request){
 function replaceMeta(html,property,content){
   const escaped=escapeHtml(content);
   const attribute=property.startsWith("og:")||property.startsWith("twitter:")?"property":"name";
-  const escapedName=property.replace(/:/g,"\\:");
-  const pattern=new RegExp("<meta\\\\s+"+attribute+"=[\\\"']"+escapedName+"[\\\"'][^>]*>","i");
   const tag='<meta '+attribute+'="'+property+'" content="'+escaped+'">';
-  return pattern.test(html)?html.replace(pattern,tag):html.replace("</head>",'  '+tag+"\\n</head>");
+  const existing=[...html.matchAll(/<meta\\b[^>]*>/gi)].find(match=>
+    match[0].includes(attribute+'="'+property+'"')||match[0].includes(attribute+"='"+property+"'")
+  );
+  return existing?html.replace(existing[0],tag):html.replace("</head>","  "+tag+"\n</head>");
 }
 async function renderPropertySeo(request,env,assetsResponse,id){
   let rows;
   try{
-    rows=await publicSupabase(env,"listings?select=id,title,property_type,district,city,locality,price,price_per_sqft,area_sqft,description,updated_at& id=eq."+encodeURIComponent(id)+"&status=eq.approved&limit=1".replace("& id=","&id="));
+    rows=await publicSupabase(env,"listings?select=id,title,property_type,district,city,locality,price,price_per_sqft,area_sqft,description,updated_at&id=eq."+encodeURIComponent(id)+"&status=eq.approved&limit=1");
   }catch(error){
     console.error("Property SEO lookup failed:",error?.message||error);
     return assetsResponse;
