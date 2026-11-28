@@ -598,7 +598,7 @@ function replaceMeta(html,property,content){
 async function renderPropertySeo(request,env,assetsResponse,id){
   let rows;
   try{
-    rows=await publicSupabase(env,"listings?select=id,title,property_type,district,city,locality,price,price_per_sqft,area_sqft,description,updated_at&id=eq."+encodeURIComponent(id)+"&status=eq.approved&limit=1");
+    rows=await publicSupabase(env,"listings?select=id,title,property_type,district,city,locality,price_per_sqft,area_sqft,description,updated_at&id=eq."+encodeURIComponent(id)+"&status=eq.approved&limit=1");
   }catch(error){
     console.error("Property SEO lookup failed:",error?.message||error);
     return assetsResponse;
@@ -682,7 +682,7 @@ export default {
         return env.ASSETS.fetch(request);
       }
     }
-    const propertyMatch=url.pathname.match(/^\\/property\\/([0-9a-f-]{36})$/i);
+    const propertyMatch=url.pathname.match(/^\/property\/([0-9a-f-]{36})$/i);
     if(request.method==="GET"&&propertyMatch){
       const assetsResponse=await env.ASSETS.fetch(request);
       if(!assetsResponse.ok) return assetsResponse;
