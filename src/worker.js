@@ -636,17 +636,24 @@ async function renderPropertySeo(request,env,assetsResponse,id){
     "address":address
   };
   if(image) mainEntity.image=[image];
+  const propertyDetails=[];
   if(Number(property.area_sqft)>0){
-    mainEntity.floorSize={"@type":"QuantitativeValue","value":Number(property.area_sqft),"unitCode":"FTK","unitText":"square feet"};
+    propertyDetails.push({
+      "@type":"PropertyValue",
+      "name":"Property area",
+      "value":Number(property.area_sqft),
+      "unitText":"square feet"
+    });
   }
   if(Number(property.price_per_sqft)>0){
-    mainEntity.additionalProperty=[{
+    propertyDetails.push({
       "@type":"PropertyValue",
       "name":"Price per square foot",
       "value":Number(property.price_per_sqft),
       "unitText":"INR per square foot"
-    }];
+    });
   }
+  if(propertyDetails.length) mainEntity.additionalProperty=propertyDetails;
   const data={
     "@context":"https://schema.org",
     "@type":"WebPage",
