@@ -704,8 +704,8 @@ async function renderPropertySeo(request,env,assetsResponse,id){
   const canonicalPattern=/<link\b(?=[^>]*\brel\s*=\s*(['"])canonical\1)[^>]*>/i;
   const canonicalTag='<link rel="canonical" href="'+escapeHtml(canonical)+'">';
   html=canonicalPattern.test(html)?html.replace(canonicalPattern,canonicalTag):html.replace("</head>",canonicalTag+"\n</head>");
-  // Replace the homepage JSON-LD graph with this property's own page graph.
-  html=html.replace(/<script\b(?=[^>]*type\s*=\s*(['"])application\/ld\+json\1)[^>]*>[\s\S]*?<\/script>/gi,"");
+  // Keep the site's Organization and WebSite structured data on property pages.
+  // Add the property-specific WebPage graph as a separate JSON-LD block.
   html=html.replace("</head>",'<script type="application/ld+json">'+JSON.stringify(data).replace(/</g,"\\u003c")+'</script>\n</head>');
   return new Response(html,{status:200,headers:{
     "Content-Type":"text/html; charset=utf-8",
