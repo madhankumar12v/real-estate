@@ -594,6 +594,11 @@ async function buildDynamicSitemap(env,request){
     "\n</urlset>";
   return xmlResponse(body);
 }
+function safeJsonLd(value){
+  // Emit non-ASCII characters as JSON Unicode escapes. This keeps JSON-LD
+  // valid even when listing text contains Tamil, emoji, or unusual symbols.
+  return JSON.stringify(value).replace(/[<>&\u007F-\uFFFF]/g,char=>"\\u"+char.charCodeAt(0).toString(16).padStart(4,"0"));
+}
 function replaceMeta(html,key,content){
   const escaped=escapeHtml(content);
   // Open Graph uses property=; standard and Twitter metadata use name=.
@@ -718,7 +723,7 @@ async function renderPropertySeo(request,env,assetsResponse,id){
   html=canonicalPattern.test(html)?html.replace(canonicalPattern,canonicalTag):html.replace("</head>",canonicalTag+"\n</head>");
   // Keep the site's Organization and WebSite structured data on property pages.
   // Add the property-specific WebPage graph as a separate JSON-LD block.
-  html=html.replace("</head>",'<script type="application/ld+json">'+JSON.stringify(data).replace(/</g,"\\u003c")+'</script>\n<script type="application/ld+json">'+JSON.stringify(breadcrumbs).replace(/</g,"\\u003c")+'</script>\n</head>');
+  html=html.replace("</head>",'<script type="application/ld+json">'+safeJsonLd(data)+'</script>\n<script type="application/ld+json">'+safeJsonLd(breadcrumbs)+'</script>\n</head>');
   return new Response(html,{status:200,headers:{
     "Content-Type":"text/html; charset=utf-8",
     "Cache-Control":"public, max-age=60, s-maxage=300",
