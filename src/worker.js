@@ -629,7 +629,10 @@ async function renderPropertySeo(request,env,assetsResponse,id){
   const seoFacts=[];
   if(Number(property.area_sqft)>0) seoFacts.push("Area: "+Number(property.area_sqft).toLocaleString("en-IN")+" sq ft");
   if(Number(property.price_per_sqft)>0) seoFacts.push("Rate: ₹"+Number(property.price_per_sqft).toLocaleString("en-IN")+" per sq ft");
-  const description=(title+" – "+typeLabel+" for sale"+(place?" in "+place:"")+". "+seoFacts.join(". ")+(seoFacts.length?". ":" ")+details+" View photos and property details, then enquire with MrSa Properties.").replace(/\s+/g," ").trim().slice(0,300);
+  const description=(title+" – "+typeLabel+" for sale"+(place?" in "+place:"")+". "+seoFacts.join(". ")+(seoFacts.length?". ":" ")+details+" View photos and property details, then enquire with MrSa Properties.").replace(/\s+/g," ").trim();
+  // Truncate by Unicode code point so a 300-character SEO snippet never ends
+  // with half of an emoji or another supplementary Unicode character.
+  const safeDescription=Array.from(description).slice(0,300).join("");
   let image=null;
   try{
     const images=await publicSupabase(env,"listing_images?select=url&listing_id=eq."+encodeURIComponent(id)+"&order=position.asc&limit=1");
@@ -678,7 +681,7 @@ async function renderPropertySeo(request,env,assetsResponse,id){
     "@type":"WebPage",
     "@id":canonical+"#webpage",
     "name":pageTitle,
-    "description":description,
+    "description":safeDescription,
     "url":canonical,
     "inLanguage":"en-IN",
     "dateModified":property.updated_at||undefined,
@@ -696,16 +699,16 @@ async function renderPropertySeo(request,env,assetsResponse,id){
   };
   let html=await assetsResponse.text();
   html=html.replace(/<title>[^]*?<\/title>/i,"<title>"+escapeHtml(pageTitle)+"</title>");
-  html=replaceMeta(html,"description",description);
+  html=replaceMeta(html,"description",safeDescription);
   html=replaceMeta(html,"robots","index,follow");
   html=replaceMeta(html,"og:site_name","MrSa Properties");
   html=replaceMeta(html,"og:url",canonical);
   html=replaceMeta(html,"og:title",pageTitle);
-  html=replaceMeta(html,"og:description",description);
+  html=replaceMeta(html,"og:description",safeDescription);
   html=replaceMeta(html,"og:type","article");
   html=replaceMeta(html,"twitter:card","summary_large_image");
   html=replaceMeta(html,"twitter:title",pageTitle);
-  html=replaceMeta(html,"twitter:description",description);
+  html=replaceMeta(html,"twitter:description",safeDescription);
   if(image){
     const imagePath=new URL(image).pathname.toLowerCase();
     const imageType=imagePath.endsWith(".png")?"image/png":
