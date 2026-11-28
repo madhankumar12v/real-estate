@@ -552,6 +552,109 @@ async function generateDailySocialDrafts(env){
   return serviceRequest(env,"rpc/generate_daily_social_drafts",{method:"POST",body:{}});
 }
 
+
+const SITE_ORIGIN = "https://mrsa.mrsaproperties.workers.dev";
+const STATIC_SITEMAP_PATHS = [
+  "/", "/properties", "/loan-assistance", "/careers", "/disclaimer",
+  "/privacy-policy", "/terms-and-conditions", "/pricing-policy",
+  "/refund-policy", "/contact", "/buyer-safety"
+];
+const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+  "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+}[char]));
+const plainText = value => String(value ?? "").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
+function xmlResponse(body){
+  return new Response(body,{headers:{"Content-Type":"application/xml; charset=utf-8","Cache-Control":"public, max-age=900"}});
+}
+async function publicSupabase(env,path){
+  if(!env.SUPABASE_URL||!env.SUPABASE_ANON_KEY) throw new Error("Public Supabase configuration is unavailable.");
+  const response=await fetch(env.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/"+path,{
+    headers:{"apikey":env.SUPABASE_ANON_KEY,"Authorization":"Bearer "+env.SUPABASE_ANON_KEY,"Accept":"application/json"}
+  });
+  if(!response.ok) throw new Error("Public property lookup failed ("+response.status+").");
+  return response.json();
+}
+async function buildDynamicSitemap(env,request){
+  const rows=await publicSupabase(env,"listings?select=id,updated_at&status=eq.approved&order=updated_at.desc&limit=5000");
+  const urls=STATIC_SITEMAP_PATHS.map(path=>({loc:SITE_ORIGIN+path,priority:path==="/"?"1.0":path==="/properties"?"0.9":"0.4"}));
+  for(const row of rows||[]){
+    if(!row.id) continue;
+    urls.push({loc:SITE_ORIGIN+"/property/"+encodeURIComponent(row.id),lastmod:row.updated_at||null,priority:"0.8"});
+  }
+  const body='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
+    urls.map(item=>"  <url><loc>"+escapeHtml(item.loc)+"</loc>"+(item.lastmod?"<lastmod>"+escapeHtml(new Date(item.lastmod).toISOString().slice(0,10))+"</lastmod>":"")+"<priority>"+item.priority+"</priority></url>").join("\n")+
+    "\n</urlset>";
+  return xmlResponse(body);
+}
+function replaceMeta(html,property,content){
+  const escaped=escapeHtml(content);
+  const attribute=property.startsWith("og:")||property.startsWith("twitter:")?"property":"name";
+  const tag='<meta '+attribute+'="'+property+'" content="'+escaped+'">';
+  const existing=[...html.matchAll(/<meta[^>]*>/gi)].find(match=>
+    match[0].includes(attribute+'="'+property+'"')||match[0].includes(attribute+"='"+property+"'")
+  );
+  return existing?html.replace(existing[0],tag):html.replace("</head>","  "+tag+"\n</head>");
+}
+async function renderPropertySeo(request,env,assetsResponse,id){
+  let rows;
+  try{
+    rows=await publicSupabase(env,"listings?select=id,title,property_type,district,city,locality,price,price_per_sqft,area_sqft,description,updated_at&id=eq."+encodeURIComponent(id)+"&status=eq.approved&limit=1");
+  }catch(error){
+    console.error("Property SEO lookup failed:",error?.message||error);
+    return assetsResponse;
+  }
+  const property=rows?.[0];
+  if(!property) return new Response("Property not found",{status:404,headers:{"Content-Type":"text/plain; charset=utf-8","X-Robots-Tag":"noindex"}});
+  const title=plainText(property.title)||"Property";
+  const place=[property.locality,property.city,property.district].filter(Boolean).join(", ");
+  const pageTitle=title+" for Sale in "+place+" | MrSa Properties";
+  const description=(title+" for sale in "+place+". "+plainText(property.description).slice(0,115)+" Explore property details and enquire with MrSa Properties.").slice(0,300);
+  let image=null;
+  try{
+    const images=await publicSupabase(env,"listing_images?select=url&listing_id=eq."+encodeURIComponent(id)+"&order=position.asc&limit=1");
+    image=images?.[0]?.url||null;
+  }catch{}
+  const canonical=SITE_ORIGIN+"/property/"+encodeURIComponent(id);
+  const data={
+    "@context":"https://schema.org",
+    "@type":"WebPage",
+    "name":pageTitle,
+    "description":description,
+    "url":canonical,
+    "about":{
+      "@type":"Place",
+      "name":title,
+      "description":plainText(property.description),
+      "address":{
+        "@type":"PostalAddress",
+        "addressLocality":property.locality||property.city,
+        "addressRegion":property.district||"Tamil Nadu",
+        "addressCountry":"IN"
+      }
+    }
+  };
+  if(image)data.primaryImageOfPage=image;
+  let html=await assetsResponse.text();
+  html=html.replace(/<title>[^]*?<\/title>/i,"<title>"+escapeHtml(pageTitle)+"</title>");
+  html=replaceMeta(html,"description",description);
+  html=replaceMeta(html,"robots","index,follow");
+  html=replaceMeta(html,"og:url",canonical);
+  html=replaceMeta(html,"og:title",pageTitle);
+  html=replaceMeta(html,"og:description",description);
+  html=replaceMeta(html,"og:type","article");
+  html=replaceMeta(html,"twitter:title",pageTitle);
+  html=replaceMeta(html,"twitter:description",description);
+  if(image){
+    html=replaceMeta(html,"og:image",image);
+    html=replaceMeta(html,"twitter:image",image);
+  }
+  const canonicalTag=[...html.matchAll(/<link[^>]*>/gi)].find(match=>match[0].includes('rel="canonical"')||match[0].includes("rel='canonical'"));
+  const newCanonical='<link rel="canonical" href="'+escapeHtml(canonical)+'">';
+  html=canonicalTag?html.replace(canonicalTag[0],newCanonical):html.replace("</head>",newCanonical+"\n</head>");
+  html=html.replace("</head>",'<script type="application/ld+json">'+JSON.stringify(data).replace(/</g,"\\u003c")+'</script>\n</head>');
+  return new Response(html,{status:200,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"public, max-age=300","X-MrSa-SEO":"property-metadata"}});
+}
+
 export default {
   async scheduled(controller,env,ctx){
     const clock=getIndiaClock(new Date(controller.scheduledTime||Date.now()));
@@ -571,6 +674,19 @@ export default {
       if(request.method==="OPTIONS") return new Response(null,{status:204,headers:{"Allow":"GET, POST, OPTIONS"}});
       try{return await handleApi(request,env);}
       catch(error){return json({error:error?.message||"Unexpected server error."},error instanceof HttpError?error.status:500);}
+    }
+    if(request.method==="GET"&&url.pathname==="/sitemap.xml"){
+      try{return await buildDynamicSitemap(env,request);}
+      catch(error){
+        console.error("Dynamic sitemap unavailable; serving static sitemap:",error?.message||error);
+        return env.ASSETS.fetch(request);
+      }
+    }
+    const propertyMatch=url.pathname.match(/^\\/property\\/([0-9a-f-]{36})$/i);
+    if(request.method==="GET"&&propertyMatch){
+      const assetsResponse=await env.ASSETS.fetch(request);
+      if(!assetsResponse.ok) return assetsResponse;
+      return renderPropertySeo(request,env,assetsResponse,propertyMatch[1]);
     }
     return env.ASSETS.fetch(request);
   }
