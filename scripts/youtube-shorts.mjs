@@ -255,6 +255,7 @@ async function main() {
   const settings = settingsRows?.[0];
   if (!settings) throw new Error('Run the MrSa YouTube Shorts SQL migration before enabling automation.');
   if (!settings.enabled) {
+    runMessage = 'Automation is paused in the admin settings. No listing was processed.';
     console.log('MrSa YouTube Shorts automation is paused in the admin settings. No listing was processed.');
     return;
   }
