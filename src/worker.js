@@ -370,6 +370,103 @@ async function checkSocialConnections(env){
   return {checkedAt:new Date().toISOString(),facebook,instagram,permissionCheck:"read_only_meta_debug_token"};
 }
 
+
+const YOUTUBE_OAUTH_REDIRECT_URI = "https://mrsa.mrsaproperties.workers.dev/api/youtube/oauth/callback";
+const YOUTUBE_OAUTH_SCOPE = "https://www.googleapis.com/auth/youtube.upload";
+const YOUTUBE_OAUTH_STATE_COOKIE = "mrsa_youtube_oauth_state";
+
+function youtubeOAuthResponse(body,status=200,headers={}){
+  return new Response(body,{status,headers:{
+    "Content-Type":"text/html; charset=utf-8",
+    "Cache-Control":"no-store, no-cache, must-revalidate",
+    "Pragma":"no-cache",
+    "Referrer-Policy":"no-referrer",
+    "X-Content-Type-Options":"nosniff",
+    "Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
+    ...headers
+  }});
+}
+function youtubeOAuthCookie(request){
+  const raw=request.headers.get("Cookie")||"";
+  const item=raw.split(";").map(part=>part.trim()).find(part=>part.startsWith(YOUTUBE_OAUTH_STATE_COOKIE+"="));
+  return item?item.slice(YOUTUBE_OAUTH_STATE_COOKIE.length+1):"";
+}
+function clearYoutubeOAuthCookie(){
+  return YOUTUBE_OAUTH_STATE_COOKIE+"=; Path=/api/youtube/oauth; Max-Age=0; HttpOnly; Secure; SameSite=Lax";
+}
+function youtubeOAuthMessage(title,message,status=400){
+  return youtubeOAuthResponse("<!doctype html><html><head><meta charset=\"utf-8\"><title>"+escapeHtml(title)+"</title></head><body><h1>"+escapeHtml(title)+"</h1><p>"+escapeHtml(message)+"</p><p>You can close this tab and return to MrSa Properties.</p></body></html>",status,{"Set-Cookie":clearYoutubeOAuthCookie()});
+}
+async function handleYouTubeOAuth(request,env){
+  const url=new URL(request.url);
+  if(request.method!=="GET") return youtubeOAuthResponse("<!doctype html><title>Method not allowed</title><h1>Method not allowed</h1>",405,{"Allow":"GET"});
+  if(url.pathname==="/api/youtube/oauth/start"){
+    if(!String(env.YOUTUBE_CLIENT_ID||"").trim()||!String(env.YOUTUBE_CLIENT_SECRET||"").trim()){
+      return youtubeOAuthResponse("<!doctype html><title>Configuration required</title><h1>YouTube OAuth is not configured</h1><p>Add YOUTUBE_CLIENT_ID and YOUTUBE_CLIENT_SECRET as Cloudflare Worker secrets, then try again.</p>",503);
+    }
+    const bytes=crypto.getRandomValues(new Uint8Array(32));
+    const state=Array.from(bytes,value=>value.toString(16).padStart(2,"0")).join("");
+    const authorize=new URL("https://accounts.google.com/o/oauth2/v2/auth");
+    authorize.searchParams.set("client_id",String(env.YOUTUBE_CLIENT_ID).trim());
+    authorize.searchParams.set("redirect_uri",YOUTUBE_OAUTH_REDIRECT_URI);
+    authorize.searchParams.set("response_type","code");
+    authorize.searchParams.set("scope",YOUTUBE_OAUTH_SCOPE);
+    authorize.searchParams.set("access_type","offline");
+    authorize.searchParams.set("prompt","consent");
+    authorize.searchParams.set("include_granted_scopes","true");
+    authorize.searchParams.set("state",state);
+    return new Response(null,{status:302,headers:{
+      "Location":authorize.toString(),
+      "Cache-Control":"no-store",
+      "Referrer-Policy":"no-referrer",
+      "Set-Cookie":YOUTUBE_OAUTH_STATE_COOKIE+"="+state+"; Path=/api/youtube/oauth; Max-Age=600; HttpOnly; Secure; SameSite=Lax"
+    }});
+  }
+  if(url.pathname==="/api/youtube/oauth/callback"){
+    const googleError=url.searchParams.get("error");
+    if(googleError) return youtubeOAuthMessage("YouTube authorization not completed","Google returned: "+googleError+". No token was saved.",400);
+    const returnedState=url.searchParams.get("state")||"";
+    const cookieState=youtubeOAuthCookie(request);
+    if(!returnedState||!cookieState||returnedState!==cookieState){
+      return youtubeOAuthMessage("Authorization check failed","The OAuth state did not match. This protects your account against forged callbacks. Start authorization again.",400);
+    }
+    const code=url.searchParams.get("code");
+    if(!code) return youtubeOAuthMessage("Authorization code missing","Google did not return an authorization code. Start authorization again.",400);
+    if(!String(env.YOUTUBE_CLIENT_ID||"").trim()||!String(env.YOUTUBE_CLIENT_SECRET||"").trim()){
+      return youtubeOAuthMessage("Worker configuration missing","Add YOUTUBE_CLIENT_ID and YOUTUBE_CLIENT_SECRET as Cloudflare Worker secrets, then start authorization again.",503);
+    }
+    const tokenParams=new URLSearchParams({
+      code,
+      client_id:String(env.YOUTUBE_CLIENT_ID).trim(),
+      client_secret:String(env.YOUTUBE_CLIENT_SECRET).trim(),
+      redirect_uri:YOUTUBE_OAUTH_REDIRECT_URI,
+      grant_type:"authorization_code"
+    });
+    let tokenResponse,tokenData;
+    try{
+      tokenResponse=await fetch("https://oauth2.googleapis.com/token",{
+        method:"POST",
+        headers:{"Content-Type":"application/x-www-form-urlencoded","Accept":"application/json"},
+        body:tokenParams.toString()
+      });
+      tokenData=await tokenResponse.json().catch(()=>({}));
+    }catch{
+      return youtubeOAuthMessage("Google token exchange failed","Could not contact Google's token service. No token was saved; please retry.",502);
+    }
+    if(!tokenResponse.ok||tokenData.error){
+      const reason=tokenData.error==="invalid_grant"?"Google rejected this authorization code. It may have expired or already been used. Start authorization again.":"Google could not exchange the authorization code. Check the OAuth client configuration and redirect URI, then retry.";
+      return youtubeOAuthMessage("Google token exchange failed",reason,502);
+    }
+    if(!tokenData.refresh_token){
+      return youtubeOAuthMessage("Refresh token not returned","Google authorized the request but did not issue a refresh token. Revoke the existing MrSa YouTube Automation grant in your Google Account security settings, then start authorization again with consent.",409);
+    }
+    const refreshToken=String(tokenData.refresh_token);
+    const html="<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>MrSa YouTube authorization complete</title></head><body><h1>MrSa YouTube authorization complete</h1><p>Google issued a refresh token. Copy it now and add it to Cloudflare as the secret <strong>YOUTUBE_REFRESH_TOKEN</strong>. This page is not stored by MrSa; do not share it or take a screenshot showing the token.</p><textarea readonly rows=\"5\" cols=\"80\" autocomplete=\"off\" spellcheck=\"false\">"+escapeHtml(refreshToken)+"</textarea><p>After saving the Cloudflare secret, close this page. The refresh token is shown only in this response and is not written to application logs or the database.</p></body></html>";
+    return youtubeOAuthResponse(html,200,{"Set-Cookie":clearYoutubeOAuthCookie()});
+  }
+  return youtubeOAuthResponse("<!doctype html><title>Not found</title><h1>YouTube OAuth route not found</h1>",404);
+}
+
 async function handleApi(request,env){
   const url=new URL(request.url);
   const path=url.pathname;
@@ -750,6 +847,13 @@ export default {
   },
   async fetch(request,env){
     const url=new URL(request.url);
+    if(url.pathname==="/api/youtube/oauth/start"||url.pathname==="/api/youtube/oauth/callback"){
+      try{return await handleYouTubeOAuth(request,env);}
+      catch(error){
+        console.error("YouTube OAuth handler failed:",error?.message||error);
+        return youtubeOAuthResponse("<!doctype html><title>YouTube authorization failed</title><h1>YouTube authorization failed</h1><p>An unexpected error occurred. Check Worker logs without sharing OAuth credentials.</p>",500,{"Set-Cookie":clearYoutubeOAuthCookie()});
+      }
+    }
     if(url.pathname.startsWith("/api/instagram/")||url.pathname.startsWith("/api/facebook/")||url.pathname.startsWith("/api/social-automation/")){
       if(request.method==="OPTIONS") return new Response(null,{status:204,headers:{"Allow":"GET, POST, OPTIONS"}});
       try{return await handleApi(request,env);}
