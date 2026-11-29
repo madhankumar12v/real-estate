@@ -1,9 +1,25 @@
 import { useState } from 'react'
-import { Facebook, Instagram, LayoutDashboard, History, ShieldCheck, Settings2, Wrench, ChevronDown, Clock3, RefreshCw } from 'lucide-react'
+import { Facebook, Instagram, Youtube, LayoutDashboard, History, ShieldCheck, Settings2, Wrench, ChevronDown, Clock3, RefreshCw } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import SocialAutomationPage from './SocialAutomationPage'
 
 export default function SocialMediaMarketingPage({ user }) {
+  const [youtubeCheck,setYoutubeCheck]=useState(null)
+  const [checkingYoutube,setCheckingYoutube]=useState(false)
+  const [youtubeError,setYoutubeError]=useState('')
+  const checkYoutube=async()=>{
+    setCheckingYoutube(true);setYoutubeError('')
+    try{
+      const {data,error}=await supabase.auth.getSession()
+      if(error)throw error
+      if(!data.session?.access_token)throw new Error('Your admin session has expired. Please sign in again.')
+      const response=await fetch('/api/youtube/check-connection',{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token}})
+      const result=await response.json().catch(()=>({}))
+      if(!response.ok)throw new Error(result.error||'Could not check YouTube connection.')
+      setYoutubeCheck(result)
+    }catch(error){setYoutubeError(error.message||'Could not check YouTube connection.')}
+    finally{setCheckingYoutube(false)}
+  }
   const [connectionCheck,setConnectionCheck]=useState(null)
   const [checkingConnections,setCheckingConnections]=useState(false)
   const [connectionError,setConnectionError]=useState('')
@@ -60,6 +76,24 @@ export default function SocialMediaMarketingPage({ user }) {
           <ChevronDown className="social-marketing-chevron" size={19}/>
         </summary>
         <div className="social-marketing-accordion-body"><SocialAutomationPage user={user} settingsOnly /></div>
+      </details>
+
+      <details className="social-marketing-accordion-item">
+        <summary>
+          <span className="social-marketing-accordion-icon youtube"><Youtube size={18}/></span>
+          <span className="social-marketing-accordion-copy"><b>YouTube Manager</b><small>Verify Google OAuth, refresh-token health and the connected channel.</small></span>
+          <ChevronDown className="social-marketing-chevron" size={19}/>
+        </summary>
+        <div className="social-marketing-accordion-body">
+          <div className="youtube-manager-card">
+            <div className="youtube-manager-heading"><div><b>YouTube channel connection</b><small>Uses the saved Cloudflare secrets to request a short-lived access token and read your channel. No token values are shown or stored in the dashboard.</small></div><button className="btn btn-outline" onClick={checkYoutube} disabled={checkingYoutube}><RefreshCw size={15}/>{checkingYoutube?'Checking…':'Check YouTube Connection'}</button></div>
+            {youtubeError&&<p className="social-token-error" role="alert">{youtubeError}</p>}
+            <div className="youtube-manager-result"><strong style={{color:youtubeCheck?.status==='LIVE'?'#18794e':youtubeCheck?.status==='ACTION_REQUIRED'||youtubeCheck?.status==='CHANNEL_MISMATCH'?'#b42318':'#8a5a12'}}>{youtubeCheck?.status||'NOT CHECKED'}</strong><span>{youtubeCheck?.channel?.title||youtubeCheck?.message||'Run a check to verify the saved refresh token and channel access.'}</span></div>
+            {youtubeCheck?.channel?.id&&<small className="social-token-checked">Channel ID: {youtubeCheck.channel.id}</small>}
+            {youtubeCheck?.checkedAt&&<small className="social-token-checked">Last checked: {new Date(youtubeCheck.checkedAt).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})}</small>}
+            <p className="social-token-footnote">Required Cloudflare secrets: YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET and YOUTUBE_REFRESH_TOKEN. YOUTUBE_CHANNEL_ID is optional but recommended to detect connecting the wrong channel. This check does not upload or publish a video.</p>
+          </div>
+        </div>
       </details>
 
       <details className="social-marketing-accordion-item">
@@ -126,6 +160,11 @@ export default function SocialMediaMarketingPage({ user }) {
       .social-marketing-accordion-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:12px;background:#edf4f0;color:#246a51}
       .social-marketing-accordion-icon.facebook{background:#edf4ff;color:#1877f2}
       .social-marketing-accordion-icon.instagram{background:#f8eef5;color:#a13d78}
+      .social-marketing-accordion-icon.youtube{background:#fff0ef;color:#c5221f}
+      .youtube-manager-card{padding:16px;border:1px solid #e8eeeb;border-radius:12px;background:#fbfdfc}
+      .youtube-manager-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+      .youtube-manager-heading>div{display:grid;gap:5px;max-width:650px}.youtube-manager-heading b{font-size:14px;color:#20364b}.youtube-manager-heading small{font-size:11px;color:#718078;line-height:1.55}
+      .youtube-manager-result{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:15px;padding:13px;border:1px solid #e8eeeb;border-radius:10px;background:#fff}.youtube-manager-result strong{font-size:14px;letter-spacing:.03em}.youtube-manager-result span{font-size:12px;color:#50645a;overflow-wrap:anywhere}
       .social-marketing-accordion-copy{display:grid;gap:4px;flex:1;min-width:0}
       .social-marketing-accordion-copy b{color:#20364b;font-size:15px}
       .social-marketing-accordion-copy small{color:#718096;font-size:12px;line-height:1.45}
