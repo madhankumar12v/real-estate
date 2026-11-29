@@ -19,8 +19,9 @@ This is template-based image animation, not generative AI footage. It does not c
 Run the complete file below in Supabase Dashboard → SQL Editor:
 
 `supabase/migrations/20261129090000_youtube_automatic_shorts.sql`
+`supabase/migrations/20261129120000_youtube_automation_dashboard.sql`
 
-The migration is additive. It creates `youtube_automation_settings` and `youtube_shorts`, adds admin read/settings policies, and queues newly approved listings. It does not change existing Meta tables or records.
+Run them in timestamp order. If the first migration has already been applied, run only the second. The second adds YouTube-only run-monitoring timestamps and queue update tracking. Neither migration changes existing Meta tables or records.
 
 ## 2. Add GitHub Actions secrets
 
@@ -49,11 +50,12 @@ The database setting is disabled by default, so an administrator must enable aut
 ## Schedule and limits
 
 - Scheduled run: every Sunday at 10:30 AM Asia/Kolkata (7-day interval).
-- Maximum: one successfully published Short per weekly run. If a queue item fails, the runner continues through the next due items (up to 20 per run) until one succeeds or the batch is exhausted.
+- Maximum: one successfully published Short in any rolling seven-day period. The runner also enforces this cooldown for manual workflow dispatches. If a queue item fails, the runner continues through the next due items (up to 50 per run) until one succeeds or the batch is exhausted.
 - Eligible source: approved listing with at least two public HTTPS photos.
 - Output: vertical 1080 × 1920, about 8–24 seconds, suitable for Shorts.
 - Deterministic failures are retried up to three attempts; each failed item is skipped so another property can proceed. Ambiguous network outcomes become `review_required` to prevent duplicate uploads.
 - Public GitHub repositories can use standard GitHub-hosted runners without runner-minute charges under GitHub's current policy. YouTube API upload quota and account/API policies still apply.
+- The admin dashboard shows counts for the entire queue, the next scheduled run, last successful publication, last runner start/finish, last scan, each listing's queue time, attempts, retry time, publish time, video URL and error details. Use Refresh to fetch the latest state and Load older queue records to inspect the full history.
 
 ## Safety
 
