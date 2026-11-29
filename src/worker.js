@@ -847,6 +847,13 @@ export default {
   },
   async fetch(request,env){
     const url=new URL(request.url);
+    if(url.pathname==="/api/youtube/oauth/start"||url.pathname==="/api/youtube/oauth/callback"){
+      try{return await handleYouTubeOAuth(request,env);}
+      catch(error){
+        console.error("YouTube OAuth handler failed:",error?.message||error);
+        return youtubeOAuthResponse("<!doctype html><title>YouTube authorization failed</title><h1>YouTube authorization failed</h1><p>An unexpected error occurred. Check Worker logs without sharing OAuth credentials.</p>",500,{"Set-Cookie":clearYoutubeOAuthCookie()});
+      }
+    }
     if(url.pathname.startsWith("/api/instagram/")||url.pathname.startsWith("/api/facebook/")||url.pathname.startsWith("/api/social-automation/")){
       if(request.method==="OPTIONS") return new Response(null,{status:204,headers:{"Allow":"GET, POST, OPTIONS"}});
       try{return await handleApi(request,env);}
