@@ -211,14 +211,38 @@ async function uploadShort(accessToken, listing, rendered, privacyStatus) {
   return { id: data.id, url: 'https://www.youtube.com/shorts/' + data.id };
 }
 
+async function claimQueue(job, attempt) {
+  const dueBefore = new Date().toISOString();
+  return db(
+    'youtube_shorts?id=eq.' + encodeURIComponent(job.id) +
+    '&status=eq.pending&next_attempt_at=lte.' + encodeURIComponent(dueBefore),
+    {
+      method: 'PATCH',
+      prefer: 'return=representation',
+      body: {
+        status: 'processing',
+        attempt_count: attempt,
+        processing_started_at: dueBefore,
+        last_error: null
+      }
+    }
+  );
+}
+
 async function main() {
-  const settingsRows = await db('youtube_automation_settings?select=enabled,privacy_status&id=eq.1&limit=1');
+  const settingsRows = await db('youtube_automation_settings?select=enabled&id=eq.1&limit=1');
   const settings = settingsRows?.[0];
   if (!settings) throw new Error('Run the MrSa YouTube Shorts SQL migration before enabling automation.');
   if (!settings.enabled) {
     console.log('MrSa YouTube Shorts automation is paused in the admin settings. No listing was processed.');
     return;
   }
+
+  // Public publishing is the requested unattended mode; persist it for the admin dashboard too.
+  await db('youtube_automation_settings?id=eq.1', {
+    method: 'PATCH',
+    body: { privacy_status: 'public', updated_at: new Date().toISOString() }
+  });
 
   // Recover only stale processing records as review_required; never auto-upload them again.
   const staleBefore = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
@@ -230,70 +254,80 @@ async function main() {
   const enqueue = await db('rpc/enqueue_youtube_shorts', { method: 'POST', body: {} });
   console.log('Queue scan:', JSON.stringify(enqueue));
 
-  const due = await db('youtube_shorts?select=id,listing_id,attempt_count&status=eq.pending&next_attempt_at=lte.' + encodeURIComponent(new Date().toISOString()) + '&order=created_at.asc&limit=1');
-  const job = due?.[0];
-  if (!job) {
+  // Inspect a bounded batch. A failed property is recorded and skipped so the next
+  // eligible property can still publish during this same weekly run.
+  const due = await db('youtube_shorts?select=id,listing_id,attempt_count&status=eq.pending&next_attempt_at=lte.' + encodeURIComponent(new Date().toISOString()) + '&order=created_at.asc&limit=20');
+  if (!due?.length) {
     console.log('No due approved property Shorts are waiting.');
     return;
   }
 
-  const attempt = Number(job.attempt_count || 0) + 1;
-  const claimed = await setQueue(job.id, {
-    status: 'processing',
-    attempt_count: attempt,
-    processing_started_at: new Date().toISOString(),
-    last_error: null
-  });
-  if (!claimed?.length) {
-    console.log('Another runner claimed the queue item; nothing to do.');
-    return;
+  // Validate OAuth/channel once before claiming any listing.
+  const accessToken = await getYoutubeAccessToken();
+  const channel = await verifyChannel(accessToken);
+  console.log('Verified YouTube channel:', channel.snippet?.title || channel.id);
+
+  let published = false;
+  let attempted = 0;
+  for (const job of due) {
+    const attempt = Number(job.attempt_count || 0) + 1;
+    const claimed = await claimQueue(job, attempt);
+    if (!claimed?.length) {
+      console.log('Skipped queue item already claimed or no longer due:', job.id);
+      continue;
+    }
+
+    attempted++;
+    const directory = await mkdtemp(path.join(os.tmpdir(), 'mrsa-short-'));
+    let uploadConfirmed = false;
+    try {
+      const listings = await db('listings?select=id,title,property_type,city,district,locality,price_per_sqft,area_sqft,description,status&id=eq.' + encodeURIComponent(job.listing_id) + '&limit=1');
+      const listing = listings?.[0];
+      if (!listing || listing.status !== 'approved') throw new Error('The property is no longer admin-approved. Upload blocked.');
+
+      const images = await db('listing_images?select=url,position&listing_id=eq.' + encodeURIComponent(job.listing_id) + '&url=like.https%3A%2F%2F*&order=position.asc&limit=8');
+      const imageRows = (images || []).filter(item => item.url && item.url.startsWith('https://'));
+      if (imageRows.length < 2) throw new Error('At least two public HTTPS photos are required. Upload blocked.');
+
+      const rendered = await renderShort(listing, imageRows, directory);
+      const result = await uploadShort(accessToken, listing, rendered, 'public');
+      uploadConfirmed = true;
+
+      await setQueue(job.id, {
+        status: 'published',
+        video_id: result.id,
+        video_url: result.url,
+        privacy_status: 'public',
+        published_at: new Date().toISOString(),
+        processing_started_at: null,
+        last_error: null
+      });
+      console.log('Published PUBLIC MrSa Short:', result.url, 'listing:', job.listing_id);
+      published = true;
+      break; // At most one successful Short per weekly schedule.
+    } catch (error) {
+      const message = String(error?.message || 'YouTube Shorts automation failed.').slice(0, 1000);
+      const uncertain = Boolean(error?.uncertain || uploadConfirmed);
+      const retry = !uncertain && attempt < 3;
+      const nextStatus = uncertain ? 'review_required' : retry ? 'pending' : 'failed';
+      await setQueue(job.id, {
+        status: nextStatus,
+        next_attempt_at: retry ? new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString() : new Date().toISOString(),
+        processing_started_at: null,
+        last_error: message
+      }).catch(queueError => {
+        console.error('Could not update failed queue item; stale-processing recovery will protect it:', queueError?.message || queueError);
+      });
+      console.error('MrSa Short failed:', message, 'state:', nextStatus, '— continuing to the next eligible property.');
+    } finally {
+      await rm(directory, { recursive: true, force: true }).catch(() => {});
+    }
   }
 
-  const directory = await mkdtemp(path.join(os.tmpdir(), 'mrsa-short-'));
-  let uploaded = false;
-  try {
-    const listings = await db('listings?select=id,title,property_type,city,district,locality,price_per_sqft,area_sqft,description,status&id=eq.' + encodeURIComponent(job.listing_id) + '&limit=1');
-    const listing = listings?.[0];
-    if (!listing || listing.status !== 'approved') throw new Error('The property is no longer admin-approved. Upload blocked.');
-    const images = await db('listing_images?select=url,position&listing_id=eq.' + encodeURIComponent(job.listing_id) + '&url=like.https%3A%2F%2F*&order=position.asc&limit=8');
-    const imageRows = (images || []).filter(item => item.url && item.url.startsWith('https://'));
-    if (imageRows.length < 2) throw new Error('At least two public HTTPS photos are required. Upload blocked.');
-
-    const rendered = await renderShort(listing, imageRows, directory);
-    const accessToken = await getYoutubeAccessToken();
-    const channel = await verifyChannel(accessToken);
-    console.log('Verified YouTube channel:', channel.snippet?.title || channel.id);
-
-    const result = await uploadShort(accessToken, listing, rendered, settings.privacy_status || 'private');
-    uploaded = true;
-    await setQueue(job.id, {
-      status: 'published',
-      video_id: result.id,
-      video_url: result.url,
-      privacy_status: settings.privacy_status || 'private',
-      published_at: new Date().toISOString(),
-      processing_started_at: null,
-      last_error: null
-    });
-    console.log('Published MrSa Short:', result.url, 'listing:', job.listing_id);
-  } catch (error) {
-    const message = String(error?.message || 'YouTube Shorts automation failed.').slice(0, 1000);
-    const uncertain = Boolean(error?.uncertain || uploaded);
-    const retry = !uncertain && attempt < 3;
-    await setQueue(job.id, {
-      status: uncertain ? 'review_required' : retry ? 'pending' : 'failed',
-      next_attempt_at: retry ? new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString() : new Date().toISOString(),
-      processing_started_at: null,
-      last_error: message
-    }).catch(() => {});
-    console.error('MrSa YouTube Short failed:', message, 'state:', uncertain ? 'review_required' : retry ? 'retry_waiting' : 'failed');
-    if (uncertain) throw new Error('Upload result is uncertain. Queue moved to review_required to prevent a duplicate Short. Check YouTube Studio.');
-    throw error;
-  } finally {
-    await rm(directory, { recursive: true, force: true }).catch(() => {});
+  if (!published) {
+    console.log('No Short was published in this run. Queue items attempted:', attempted, '. Failures were recorded; the next weekly run will continue with due eligible items.');
   }
 }
-
 main().catch(error => {
   console.error(error?.message || error);
   process.exitCode = 1;

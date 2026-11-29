@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle2, Clock3, ExternalLink, Pause, Play, RefreshCw, Youtube } from 'lucide-react'
+import { Clock3, ExternalLink, Pause, Play, RefreshCw, Youtube } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
 const statusLabel = status => ({
@@ -76,22 +76,17 @@ export default function YouTubeShortsAutomationPanel({ user }) {
       <div className="youtube-shorts-control-row">
         <div className="youtube-shorts-state">
           <strong style={{ color: settings.enabled ? '#18794e' : '#8a5a12' }}>{settings.enabled ? 'AUTOMATION ON' : 'AUTOMATION PAUSED'}</strong>
-          <small>One new property Short is processed daily at 10:30 AM IST. Only admin-approved listings with at least two public photos qualify.</small>
+          <small>One public Short is published every Sunday at 10:30 AM IST. Only admin-approved listings with at least two public photos qualify. Failed items are recorded and skipped automatically.</small>
         </div>
         <button className={settings.enabled ? 'btn btn-outline' : 'btn btn-primary'} type="button" disabled={saving} onClick={() => updateSettings({ enabled: !settings.enabled })}>
           {settings.enabled ? <><Pause size={15}/> Pause automation</> : <><Play size={15}/> Enable automation</>}
         </button>
       </div>
 
-      <label className="youtube-shorts-privacy">
-        Video visibility
-        <select value={settings.privacy_status || 'private'} disabled={saving} onChange={event => updateSettings({ privacy_status: event.target.value })}>
-          <option value="private">Private – initial testing</option>
-          <option value="unlisted">Unlisted – link only</option>
-          <option value="public">Public – publish automatically</option>
-        </select>
-      </label>
-      <p className="youtube-shorts-note">Videos use a branded photo slideshow, gentle zoom motion, original synthesized background audio, English titles and Tamil-friendly descriptions. No paid AI video service or stock music is used.</p>
+      <div className="youtube-shorts-privacy" aria-label="Video visibility">
+        Video visibility: <strong>PUBLIC — automatic, no manual approval</strong>
+      </div>
+      <p className="youtube-shorts-note">Videos use a branded photo slideshow, gentle zoom motion, original synthesized background audio, English titles and Tamil-friendly descriptions. No paid AI video service or stock music is used. If a listing fails, the runner records the error and moves to the next eligible listing.</p>
 
       <div className="youtube-shorts-stats">
         <span><b>{counts.pending || 0}</b><small>Waiting</small></span>
@@ -107,9 +102,9 @@ export default function YouTubeShortsAutomationPanel({ user }) {
           <span className={'youtube-shorts-status status-' + post.status}>{statusLabel(post.status)}</span>
           {post.video_url && <a href={post.video_url} target="_blank" rel="noreferrer" aria-label="Open published Short"><ExternalLink size={15}/></a>}
           {post.last_error && <small className="youtube-shorts-error">{post.last_error}</small>}
-        </article>) : <p className="muted">No YouTube Shorts have been queued yet. The daily workflow will scan approved listings after setup.</p>}
+        </article>) : <p className="muted">No YouTube Shorts have been queued yet. The weekly workflow will scan approved listings automatically.</p>}
       </div>
-      <small className="youtube-shorts-footnote"><Clock3 size={13}/> Publishing runs through GitHub Actions. Configure the required repository secrets and enable this switch after applying the SQL migration.</small>
+      <small className="youtube-shorts-footnote"><Clock3 size={13}/> Publishing runs automatically every 7 days through GitHub Actions. Enable automation once; eligible Shorts are published publicly without per-video approval.</small>
     </>}
     <style>{`
       .youtube-shorts-panel{margin-top:16px;padding:15px;border:1px solid #e4ece8;border-radius:12px;background:#fff}
