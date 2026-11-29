@@ -229,8 +229,24 @@ async function claimQueue(job, attempt) {
   );
 }
 
+function nextSundayRun(from = new Date()) {
+  const india = new Date(from.getTime() + 330 * 60 * 1000);
+  const day = india.getUTCDay();
+  const days = (7 - day) % 7;
+  let target = new Date(Date.UTC(india.getUTCFullYear(), india.getUTCMonth(), india.getUTCDate() + days, 10, 30) - 330 * 60 * 1000);
+  if (target <= from) target = new Date(target.getTime() + 7 * 24 * 60 * 60 * 1000);
+  return target.toISOString();
+}
+
 async function main() {
-  const settingsRows = await db('youtube_automation_settings?select=enabled&id=eq.1&limit=1');
+  const runStartedAt = new Date().toISOString();
+  let runStatus = 'success';
+  let runMessage = 'Run started.';
+  await db('youtube_automation_settings?id=eq.1', {
+    method: 'PATCH', body: { last_run_started_at: runStartedAt, last_run_status: 'running', last_run_message: 'Checking approved properties and the publishing queue.' }
+  });
+  try {
+  const settingsRows = await db('youtube_automation_settings?select=enabled,last_published_at&id=eq.1&limit=1');
   const settings = settingsRows?.[0];
   if (!settings) throw new Error('Run the MrSa YouTube Shorts SQL migration before enabling automation.');
   if (!settings.enabled) {
@@ -254,9 +270,21 @@ async function main() {
   const enqueue = await db('rpc/enqueue_youtube_shorts', { method: 'POST', body: {} });
   console.log('Queue scan:', JSON.stringify(enqueue));
 
+  await db('youtube_automation_settings?id=eq.1', { method: 'PATCH', body: { last_scan_at: new Date().toISOString() } });
+
+  // A manual workflow dispatch must not bypass the seven-day publishing interval.
+  // Use the latest queue publication as the source of truth, including older records.
+  const lastPublishedRows = await db('youtube_shorts?select=published_at&status=eq.published&published_at=not.is.null&order=published_at.desc&limit=1');
+  const lastPublishedAt = lastPublishedRows?.[0]?.published_at || settings.last_published_at || null;
+  if (lastPublishedAt && Date.now() - new Date(lastPublishedAt).getTime() < 7 * 24 * 60 * 60 * 1000) {
+    runMessage = 'Weekly cooldown active. Last Short was published at ' + lastPublishedAt + '; no second Short will be published before seven days.';
+    console.log(runMessage);
+    return;
+  }
+
   // Inspect a bounded batch. A failed property is recorded and skipped so the next
   // eligible property can still publish during this same weekly run.
-  const due = await db('youtube_shorts?select=id,listing_id,attempt_count&status=eq.pending&next_attempt_at=lte.' + encodeURIComponent(new Date().toISOString()) + '&order=created_at.asc&limit=20');
+  const due = await db('youtube_shorts?select=id,listing_id,attempt_count&status=eq.pending&next_attempt_at=lte.' + encodeURIComponent(new Date().toISOString()) + '&order=created_at.asc&limit=50');
   if (!due?.length) {
     console.log('No due approved property Shorts are waiting.');
     return;
@@ -302,6 +330,7 @@ async function main() {
         processing_started_at: null,
         last_error: null
       });
+      await db('youtube_automation_settings?id=eq.1', { method: 'PATCH', body: { last_published_at: new Date().toISOString() } });
       console.log('Published PUBLIC MrSa Short:', result.url, 'listing:', job.listing_id);
       published = true;
       break; // At most one successful Short per weekly schedule.
@@ -325,7 +354,25 @@ async function main() {
   }
 
   if (!published) {
-    console.log('No Short was published in this run. Queue items attempted:', attempted, '. Failures were recorded; the next weekly run will continue with due eligible items.');
+    runMessage = 'No Short published. Queue items attempted: ' + attempted + '. Failures were recorded; the next weekly run will continue with due eligible items.';
+    console.log(runMessage);
+  } else {
+    runMessage = 'One public Short published successfully. Remaining approved properties stay queued for the next weekly slot.';
+  }
+  } catch (error) {
+    runStatus = 'failed';
+    runMessage = String(error?.message || 'YouTube automation run failed.').slice(0, 1000);
+    throw error;
+  } finally {
+    await db('youtube_automation_settings?id=eq.1', {
+      method: 'PATCH',
+      body: {
+        last_run_finished_at: new Date().toISOString(),
+        last_run_status: runStatus,
+        last_run_message: runMessage,
+        next_run_at: nextSundayRun(new Date())
+      }
+    }).catch(error => console.error('Could not save run summary:', error?.message || error));
   }
 }
 main().catch(error => {
