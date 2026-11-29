@@ -116,8 +116,8 @@ export default function YouTubeShortsAutomationPanel({ user }) {
     }
   }
 
-  const nextRun = settings?.next_run_at || nextSundaySlot(new Date(), settings?.last_published_at)
   const latestPublished = settings?.last_published_at || posts.find(post => post.status === 'published')?.published_at
+  const nextRun = settings?.next_run_at || nextSundaySlot(new Date(), latestPublished)
 
   return <section className="youtube-shorts-panel" aria-label="Automatic YouTube Shorts">
     <div className="youtube-shorts-heading">
