@@ -35,3 +35,13 @@ comment on column public.youtube_automation_settings.next_run_at is
   'Next scheduled Sunday 10:30 AM Asia/Kolkata run, stored as timestamptz.';
 comment on column public.youtube_shorts.updated_at is
   'Last time this queue item status or metadata changed.';
+
+-- Backfill dashboard's last-published timestamp from existing YouTube queue history.
+update public.youtube_automation_settings s
+set last_published_at = q.published_at
+from (
+  select max(published_at) as published_at
+  from public.youtube_shorts
+  where status = 'published' and published_at is not null
+) q
+where s.id = 1 and s.last_published_at is null and q.published_at is not null;
