@@ -372,7 +372,7 @@ async function checkSocialConnections(env){
 
 
 const YOUTUBE_OAUTH_REDIRECT_URI = "https://mrsa.mrsaproperties.workers.dev/api/youtube/oauth/callback";
-const YOUTUBE_OAUTH_SCOPE = "https://www.googleapis.com/auth/youtube.upload";
+const YOUTUBE_OAUTH_SCOPE = "https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.upload";
 const YOUTUBE_OAUTH_STATE_COOKIE = "mrsa_youtube_oauth_state";
 
 function youtubeOAuthResponse(body,status=200,headers={}){
