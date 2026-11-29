@@ -467,6 +467,37 @@ async function handleYouTubeOAuth(request,env){
   return youtubeOAuthResponse("<!doctype html><title>Not found</title><h1>YouTube OAuth route not found</h1>",404);
 }
 
+async function checkYouTubeConnection(env){
+  const clientId=String(env.YOUTUBE_CLIENT_ID||"").trim();
+  const clientSecret=String(env.YOUTUBE_CLIENT_SECRET||"").trim();
+  const refreshToken=String(env.YOUTUBE_REFRESH_TOKEN||"").trim();
+  const configuredChannelId=String(env.YOUTUBE_CHANNEL_ID||"").trim();
+  if(!clientId||!clientSecret||!refreshToken) return {status:"NOT_CONFIGURED",message:"Add YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET and YOUTUBE_REFRESH_TOKEN as Cloudflare secrets."};
+  let tokenResponse,tokenData;
+  try{
+    tokenResponse=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded","Accept":"application/json"},body:new URLSearchParams({client_id:clientId,client_secret:clientSecret,refresh_token:refreshToken,grant_type:"refresh_token"}).toString()});
+    tokenData=await tokenResponse.json().catch(()=>({}));
+  }catch{return {status:"CHECK_FAILED",message:"Could not contact Google's token service. Try again."};}
+  if(!tokenResponse.ok||!tokenData.access_token){
+    const expired=tokenData.error==="invalid_grant";
+    return {status:expired?"ACTION_REQUIRED":"CHECK_FAILED",message:expired?"Google rejected the saved refresh token. Reconnect YouTube authorization.":"Google could not refresh the YouTube access token. Check OAuth configuration and consent."};
+  }
+  let channelResponse,channelData;
+  try{
+    const endpoint=new URL("https://www.googleapis.com/youtube/v3/channels");endpoint.searchParams.set("part","snippet");endpoint.searchParams.set("mine","true");
+    channelResponse=await fetch(endpoint.toString(),{headers:{Authorization:"Bearer "+tokenData.access_token,Accept:"application/json"}});
+    channelData=await channelResponse.json().catch(()=>({}));
+  }catch{return {status:"CHECK_FAILED",message:"Could not contact the YouTube Data API. Try again."};}
+  if(!channelResponse.ok){
+    const reason=channelData.error?.errors?.[0]?.reason||"";
+    return {status:"ACTION_REQUIRED",message:reason==="insufficientPermissions"?"The connected Google account has not granted the required YouTube upload permission. Reconnect and grant access.":"YouTube could not verify channel access. Check API enablement, OAuth consent and channel permissions."};
+  }
+  const channel=channelData.items?.[0];
+  if(!channel)return {status:"ACTION_REQUIRED",message:"Google authorization succeeded, but no YouTube channel was returned for this Google account."};
+  const channelId=String(channel.id||""),matches=!configuredChannelId||configuredChannelId===channelId;
+  return {status:matches?"LIVE":"CHANNEL_MISMATCH",message:matches?"Refresh token and YouTube channel access verified.":"The connected Google account's channel does not match YOUTUBE_CHANNEL_ID.",channel:{id:channelId,title:channel.snippet?.title||"YouTube channel"},checkedAt:new Date().toISOString()};
+}
+
 async function handleApi(request,env){
   const url=new URL(request.url);
   const path=url.pathname;
@@ -478,6 +509,7 @@ async function handleApi(request,env){
     ]);
     return json({facebook:facebook||[],instagram:instagram||[]});
   }
+  if(request.method==="POST"&&path==="/api/youtube/check-connection") return json(await checkYouTubeConnection(env));
   if(request.method==="POST"&&path==="/api/social-automation/check-connections"){
     return json(await checkSocialConnections(env));
   }
@@ -854,7 +886,7 @@ export default {
         return youtubeOAuthResponse("<!doctype html><title>YouTube authorization failed</title><h1>YouTube authorization failed</h1><p>An unexpected error occurred. Check Worker logs without sharing OAuth credentials.</p>",500,{"Set-Cookie":clearYoutubeOAuthCookie()});
       }
     }
-    if(url.pathname.startsWith("/api/instagram/")||url.pathname.startsWith("/api/facebook/")||url.pathname.startsWith("/api/social-automation/")){
+    if(url.pathname.startsWith("/api/instagram/")||url.pathname.startsWith("/api/facebook/")||url.pathname.startsWith("/api/social-automation/")||url.pathname.startsWith("/api/youtube/")){
       if(request.method==="OPTIONS") return new Response(null,{status:204,headers:{"Allow":"GET, POST, OPTIONS"}});
       try{return await handleApi(request,env);}
       catch(error){return json({error:error?.message||"Unexpected server error."},error instanceof HttpError?error.status:500);}
