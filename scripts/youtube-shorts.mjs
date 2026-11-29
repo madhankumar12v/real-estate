@@ -229,12 +229,16 @@ async function claimQueue(job, attempt) {
   );
 }
 
-function nextSundayRun(from = new Date()) {
+function nextSundayRun(from = new Date(), lastPublishedAt = null) {
   const india = new Date(from.getTime() + 330 * 60 * 1000);
   const day = india.getUTCDay();
   const days = (7 - day) % 7;
   let target = new Date(Date.UTC(india.getUTCFullYear(), india.getUTCMonth(), india.getUTCDate() + days, 10, 30) - 330 * 60 * 1000);
   if (target <= from) target = new Date(target.getTime() + 7 * 24 * 60 * 60 * 1000);
+  if (lastPublishedAt) {
+    const cooldownEnd = new Date(new Date(lastPublishedAt).getTime() + 7 * 24 * 60 * 60 * 1000);
+    while (target < cooldownEnd) target = new Date(target.getTime() + 7 * 24 * 60 * 60 * 1000);
+  }
   return target.toISOString();
 }
 
@@ -242,6 +246,7 @@ async function main() {
   const runStartedAt = new Date().toISOString();
   let runStatus = 'success';
   let runMessage = 'Run started.';
+  let cooldownPublishedAt = null;
   await db('youtube_automation_settings?id=eq.1', {
     method: 'PATCH', body: { last_run_started_at: runStartedAt, last_run_status: 'running', last_run_message: 'Checking approved properties and the publishing queue.' }
   });
@@ -276,6 +281,7 @@ async function main() {
   // Use the latest queue publication as the source of truth, including older records.
   const lastPublishedRows = await db('youtube_shorts?select=published_at&status=eq.published&published_at=not.is.null&order=published_at.desc&limit=1');
   const lastPublishedAt = lastPublishedRows?.[0]?.published_at || settings.last_published_at || null;
+  cooldownPublishedAt = lastPublishedAt;
   if (lastPublishedAt && Date.now() - new Date(lastPublishedAt).getTime() < 7 * 24 * 60 * 60 * 1000) {
     runMessage = 'Weekly cooldown active. Last Short was published at ' + lastPublishedAt + '; no second Short will be published before seven days.';
     console.log(runMessage);
@@ -330,7 +336,9 @@ async function main() {
         processing_started_at: null,
         last_error: null
       });
-      await db('youtube_automation_settings?id=eq.1', { method: 'PATCH', body: { last_published_at: new Date().toISOString() } });
+      await db('youtube_automation_settings?id=eq.1', { method: 'PATCH', body: { last_published_at: new Date().toISOString() } })
+        .catch(error => console.error('Queue confirms publication, but last-published dashboard timestamp could not be updated:', error?.message || error));
+      cooldownPublishedAt = new Date().toISOString();
       console.log('Published PUBLIC MrSa Short:', result.url, 'listing:', job.listing_id);
       published = true;
       break; // At most one successful Short per weekly schedule.
@@ -370,7 +378,7 @@ async function main() {
         last_run_finished_at: new Date().toISOString(),
         last_run_status: runStatus,
         last_run_message: runMessage,
-        next_run_at: nextSundayRun(new Date())
+        next_run_at: nextSundayRun(new Date(), cooldownPublishedAt)
       }
     }).catch(error => console.error('Could not save run summary:', error?.message || error));
   }
