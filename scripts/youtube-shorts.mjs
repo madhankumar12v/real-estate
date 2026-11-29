@@ -104,9 +104,11 @@ async function renderShort(listing, imageRows, directory) {
   const titleFile = path.join(directory, 'title.txt');
   const locationFile = path.join(directory, 'location.txt');
   const rateFile = path.join(directory, 'rate.txt');
+  const contactFile = path.join(directory, 'contact.txt');
   await writeFile(titleFile, title);
   await writeFile(locationFile, location);
   await writeFile(rateFile, rate);
+  await writeFile(contactFile, 'Enquire: +91 88380 37689');
 
   const count = photos.length;
   const duration = count * 4;
@@ -119,7 +121,7 @@ async function renderShort(listing, imageRows, directory) {
     'drawtext=fontfile=' + ffmpegPath(font) + ':textfile=' + ffmpegPath(titleFile) + ':fontcolor=white:fontsize=52:box=1:boxcolor=black@0.55:boxborderw=20:x=(w-text_w)/2:y=h-430',
     'drawtext=fontfile=' + ffmpegPath(font) + ':textfile=' + ffmpegPath(locationFile) + ':fontcolor=white:fontsize=38:box=1:boxcolor=black@0.55:boxborderw=16:x=(w-text_w)/2:y=h-320',
     'drawtext=fontfile=' + ffmpegPath(font) + ':textfile=' + ffmpegPath(rateFile) + ':fontcolor=white:fontsize=40:box=1:boxcolor=black@0.55:boxborderw=16:x=(w-text_w)/2:y=h-235',
-    "drawtext=fontfile=" + ffmpegPath(font) + ":text='Enquire: +91 88380 37689':fontcolor=white:fontsize=34:box=1:boxcolor=black@0.55:boxborderw=14:x=(w-text_w)/2:y=h-135",
+    'drawtext=fontfile=' + ffmpegPath(font) + ':textfile=' + ffmpegPath(contactFile) + ':fontcolor=white:fontsize=34:box=1:boxcolor=black@0.55:boxborderw=14:x=(w-text_w)/2:y=h-135',
     'format=yuv420p'
   ].join(',');
   const output = path.join(directory, 'mrsa-property-short.mp4');
