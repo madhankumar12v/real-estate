@@ -44,6 +44,7 @@ revoke all on public.youtube_automation_settings from anon;
 revoke all on public.youtube_shorts from anon;
 grant select, update on public.youtube_automation_settings to authenticated;
 grant select on public.youtube_shorts to authenticated;
+grant all on public.youtube_automation_settings, public.youtube_shorts to service_role;
 
 drop policy if exists "youtube automation admin read" on public.youtube_automation_settings;
 create policy "youtube automation admin read"
