@@ -1,17 +1,43 @@
 import { useEffect, useState } from 'react'
-import { Clock3, ExternalLink, Pause, Play, RefreshCw, Youtube } from 'lucide-react'
+import { Clock3, ExternalLink, Pause, Play, RefreshCw, Youtube, ChevronDown } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
-const statusLabel = status => ({
-  pending: 'Waiting', processing: 'Creating video', published: 'Published',
-  failed: 'Failed', review_required: 'Needs review'
-}[status] || status || 'Unknown')
+const PAGE_SIZE = 50
+const statusLabel = (status, attempts = 0) => {
+  if (status === 'pending' && attempts > 0) return 'Retry scheduled'
+  return ({
+    pending: 'Waiting',
+    processing: 'Creating video',
+    published: 'Published',
+    failed: 'Failed',
+    review_required: 'Needs review'
+  }[status] || status || 'Unknown')
+}
+const indiaTime = value => value
+  ? new Date(value).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }) + ' IST'
+  : '—'
+
+function nextSundaySlot(from = new Date(), lastPublishedAt = null) {
+  const offset = 330 * 60 * 1000
+  const india = new Date(from.getTime() + offset)
+  const days = (7 - india.getUTCDay()) % 7
+  let target = new Date(Date.UTC(india.getUTCFullYear(), india.getUTCMonth(), india.getUTCDate() + days, 10, 30) - offset)
+  if (target <= from) target = new Date(target.getTime() + 7 * 24 * 60 * 60 * 1000)
+  if (lastPublishedAt) {
+    const cooldownEnd = new Date(new Date(lastPublishedAt).getTime() + 7 * 24 * 60 * 60 * 1000)
+    while (target < cooldownEnd) target = new Date(target.getTime() + 7 * 24 * 60 * 60 * 1000)
+  }
+  return target.toISOString()
+}
 
 export default function YouTubeShortsAutomationPanel({ user }) {
   const [settings, setSettings] = useState(null)
   const [posts, setPosts] = useState([])
+  const [counts, setCounts] = useState({ pending: 0, processing: 0, published: 0, failed: 0, review_required: 0, total: 0 })
   const [busy, setBusy] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [hasMore, setHasMore] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
 
@@ -19,22 +45,54 @@ export default function YouTubeShortsAutomationPanel({ user }) {
     setBusy(true)
     setError('')
     try {
-      const [settingResult, postsResult] = await Promise.all([
-        supabase.from('youtube_automation_settings').select('id,enabled,privacy_status,updated_at').eq('id', 1).maybeSingle(),
-        supabase.from('youtube_shorts').select('id,listing_id,status,video_url,last_error,created_at,published_at,listing:listings(title,city)').order('created_at', { ascending: false }).limit(12)
+      const statuses = ['pending', 'processing', 'published', 'failed', 'review_required']
+      const [settingResult, postsResult, ...countResults] = await Promise.all([
+        supabase.from('youtube_automation_settings')
+          .select('id,enabled,privacy_status,updated_at,last_run_started_at,last_run_finished_at,last_run_status,last_run_message,last_scan_at,last_published_at,next_run_at')
+          .eq('id', 1).maybeSingle(),
+        supabase.from('youtube_shorts')
+          .select('id,listing_id,status,attempt_count,next_attempt_at,processing_started_at,video_url,last_error,created_at,updated_at,published_at,listing:listings(title,city)')
+          .order('created_at', { ascending: false }).range(0, PAGE_SIZE - 1),
+        ...statuses.map(status => supabase.from('youtube_shorts').select('id', { count: 'exact', head: true }).eq('status', status))
       ])
       if (settingResult.error) throw settingResult.error
       if (postsResult.error) throw postsResult.error
+      const nextCounts = { pending: 0, processing: 0, published: 0, failed: 0, review_required: 0, total: 0 }
+      statuses.forEach((status, index) => {
+        if (countResults[index].error) throw countResults[index].error
+        nextCounts[status] = countResults[index].count || 0
+        nextCounts.total += nextCounts[status]
+      })
       setSettings(settingResult.data)
       setPosts(postsResult.data || [])
+      setCounts(nextCounts)
+      setHasMore((postsResult.data || []).length === PAGE_SIZE)
     } catch (err) {
-      setError(err?.message || 'Could not load YouTube automation. Apply the YouTube Shorts SQL migration first.')
+      setError(err?.message || 'Could not load YouTube automation. Apply the YouTube Shorts SQL migrations first.')
     } finally {
       setBusy(false)
     }
   }
 
   useEffect(() => { load() }, [])
+
+  const loadMore = async () => {
+    setLoadingMore(true)
+    setError('')
+    try {
+      const from = posts.length
+      const { data, error: queryError } = await supabase.from('youtube_shorts')
+        .select('id,listing_id,status,attempt_count,next_attempt_at,processing_started_at,video_url,last_error,created_at,updated_at,published_at,listing:listings(title,city)')
+        .order('created_at', { ascending: false }).range(from, from + PAGE_SIZE - 1)
+      if (queryError) throw queryError
+      setPosts(current => [...current, ...(data || [])])
+      setHasMore((data || []).length === PAGE_SIZE)
+    } catch (err) {
+      setError(err?.message || 'Could not load more queue history.')
+    } finally {
+      setLoadingMore(false)
+    }
+  }
 
   const updateSettings = async patch => {
     if (!settings) return
@@ -46,7 +104,7 @@ export default function YouTubeShortsAutomationPanel({ user }) {
         .from('youtube_automation_settings')
         .update({ ...patch, updated_by: user?.id || null, updated_at: new Date().toISOString() })
         .eq('id', 1)
-        .select('id,enabled,privacy_status,updated_at')
+        .select('id,enabled,privacy_status,updated_at,last_run_started_at,last_run_finished_at,last_run_status,last_run_message,last_scan_at,last_published_at,next_run_at')
         .single()
       if (updateError) throw updateError
       setSettings(data)
@@ -58,10 +116,8 @@ export default function YouTubeShortsAutomationPanel({ user }) {
     }
   }
 
-  const counts = posts.reduce((acc, post) => {
-    acc[post.status] = (acc[post.status] || 0) + 1
-    return acc
-  }, {})
+  const nextRun = settings?.next_run_at || nextSundaySlot(new Date(), settings?.last_published_at)
+  const latestPublished = settings?.last_published_at || posts.find(post => post.status === 'published')?.published_at
 
   return <section className="youtube-shorts-panel" aria-label="Automatic YouTube Shorts">
     <div className="youtube-shorts-heading">
@@ -76,51 +132,77 @@ export default function YouTubeShortsAutomationPanel({ user }) {
       <div className="youtube-shorts-control-row">
         <div className="youtube-shorts-state">
           <strong style={{ color: settings.enabled ? '#18794e' : '#8a5a12' }}>{settings.enabled ? 'AUTOMATION ON' : 'AUTOMATION PAUSED'}</strong>
-          <small>One public Short is published every Sunday at 10:30 AM IST. Only admin-approved listings with at least two public photos qualify. Failed items are recorded and skipped automatically.</small>
+          <small>One public Short every Sunday at 10:30 AM IST. Every admin-approved listing with at least two public HTTPS photos is queued automatically. Each listing is published once; new approvals join the queue.</small>
         </div>
         <button className={settings.enabled ? 'btn btn-outline' : 'btn btn-primary'} type="button" disabled={saving} onClick={() => updateSettings({ enabled: !settings.enabled })}>
           {settings.enabled ? <><Pause size={15}/> Pause automation</> : <><Play size={15}/> Enable automation</>}
         </button>
       </div>
 
-      <div className="youtube-shorts-privacy" aria-label="Video visibility">
-        Video visibility: <strong>PUBLIC — automatic, no manual approval</strong>
+      <div className="youtube-shorts-schedule">
+        <div><small>NEXT PUBLISHING RUN</small><strong>{indiaTime(nextRun)}</strong></div>
+        <div><small>LAST SUCCESSFUL PUBLISH</small><strong>{indiaTime(latestPublished)}</strong></div>
+        <div><small>LAST RUN FINISHED</small><strong>{indiaTime(settings.last_run_finished_at)}</strong></div>
       </div>
-      <p className="youtube-shorts-note">Videos use a branded photo slideshow, gentle zoom motion, original synthesized background audio, English titles and Tamil-friendly descriptions. No paid AI video service or stock music is used. If a listing fails, the runner records the error and moves to the next eligible listing.</p>
+
+      <div className="youtube-shorts-privacy">Video visibility: <strong>PUBLIC — automatic, no per-video approval</strong></div>
+      <p className="youtube-shorts-note">Videos use a branded 9:16 property-photo slideshow, gentle zoom motion, original synthesized background audio, English titles and Tamil-friendly descriptions. No paid AI video service or stock music is used. A failed property is recorded and the runner moves to the next eligible property.</p>
 
       <div className="youtube-shorts-stats">
-        <span><b>{counts.pending || 0}</b><small>Waiting</small></span>
-        <span><b>{counts.processing || 0}</b><small>Processing</small></span>
-        <span><b>{counts.published || 0}</b><small>Published</small></span>
-        <span><b>{(counts.failed || 0) + (counts.review_required || 0)}</b><small>Needs attention</small></span>
+        <span><b>{counts.total}</b><small>Total queued</small></span>
+        <span><b>{counts.pending}</b><small>Waiting / retry</small></span>
+        <span><b>{counts.processing}</b><small>Processing</small></span>
+        <span><b>{counts.published}</b><small>Published</small></span>
+        <span><b>{counts.failed}</b><small>Failed</small></span>
+        <span><b>{counts.review_required}</b><small>Needs review</small></span>
+      </div>
+
+      <div className="youtube-shorts-run">
+        <b>Automation health</b>
+        <span className={'youtube-shorts-run-status run-' + (settings.last_run_status || 'never_run')}>{settings.last_run_status === 'success' ? 'Last run successful' : settings.last_run_status === 'failed' ? 'Last run failed' : settings.last_run_status === 'running' ? 'Run in progress' : 'No run recorded yet'}</span>
+        <small>Started: {indiaTime(settings.last_run_started_at)} · Finished: {indiaTime(settings.last_run_finished_at)}</small>
+        <small>Queue last scanned: {indiaTime(settings.last_scan_at)}</small>
+        {settings.last_run_message && <p>{settings.last_run_message}</p>}
       </div>
 
       <div className="youtube-shorts-history">
-        <b>Recent YouTube Shorts</b>
+        <div className="youtube-shorts-history-heading"><b>Complete YouTube Shorts queue & history</b><small>{posts.length} of {counts.total} records shown</small></div>
         {posts.length ? posts.map(post => <article key={post.id}>
-          <div><strong>{post.listing?.title || 'Property listing'}</strong><small>{post.listing?.city || 'Location not available'} · {new Date(post.created_at).toLocaleDateString('en-IN')}</small></div>
-          <span className={'youtube-shorts-status status-' + post.status}>{statusLabel(post.status)}</span>
+          <div className="youtube-shorts-item-main">
+            <strong>{post.listing?.title || 'Property listing'}</strong>
+            <small>{post.listing?.city || 'Location not available'} · Queue added: {indiaTime(post.created_at)}</small>
+            <small>Attempts: {post.attempt_count || 0} · Last updated: {indiaTime(post.updated_at)}</small>
+            {post.status === 'processing' && <small>Started: {indiaTime(post.processing_started_at)}</small>}
+            {post.status === 'pending' && post.attempt_count > 0 && <small>Next retry: {indiaTime(post.next_attempt_at)}</small>}
+            {post.status === 'published' && <small>Published: {indiaTime(post.published_at)}</small>}
+            {post.status === 'failed' && <small>Last attempt: {indiaTime(post.updated_at)}</small>}
+          </div>
+          <span className={'youtube-shorts-status status-' + post.status}>{statusLabel(post.status, post.attempt_count)}</span>
           {post.video_url && <a href={post.video_url} target="_blank" rel="noreferrer" aria-label="Open published Short"><ExternalLink size={15}/></a>}
-          {post.last_error && <small className="youtube-shorts-error">{post.last_error}</small>}
-        </article>) : <p className="muted">No YouTube Shorts have been queued yet. The weekly workflow will scan approved listings automatically.</p>}
+          {post.last_error && <small className="youtube-shorts-error">Error: {post.last_error}</small>}
+        </article>) : <p className="muted">No YouTube Shorts have been queued yet. The next automation run will scan approved listings automatically.</p>}
+        {hasMore && <button className="btn btn-outline youtube-shorts-more" type="button" disabled={loadingMore} onClick={loadMore}><ChevronDown size={14}/>{loadingMore ? 'Loading…' : 'Load older queue records'}</button>}
       </div>
-      <small className="youtube-shorts-footnote"><Clock3 size={13}/> Publishing runs automatically every 7 days through GitHub Actions. Enable automation once; eligible Shorts are published publicly without per-video approval.</small>
+      <small className="youtube-shorts-footnote"><Clock3 size={13}/> Publishing runs weekly through GitHub Actions. The seven-day cooldown also applies to manual workflow runs. Existing Facebook and Instagram workflows are independent.</small>
     </>}
     <style>{`
       .youtube-shorts-panel{margin-top:16px;padding:15px;border:1px solid #e4ece8;border-radius:12px;background:#fff}
       .youtube-shorts-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
       .youtube-shorts-heading>div{display:grid;gap:5px}.youtube-shorts-heading b{display:flex;align-items:center;gap:7px;color:#20364b;font-size:14px}.youtube-shorts-heading small,.youtube-shorts-note,.youtube-shorts-footnote{font-size:11px;line-height:1.55;color:#718078}
       .youtube-shorts-control-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:14px;padding:13px;border:1px solid #e8eeeb;border-radius:10px;background:#fbfdfc}
-      .youtube-shorts-state{display:grid;gap:5px;max-width:540px}.youtube-shorts-state strong{font-size:13px;letter-spacing:.03em}.youtube-shorts-state small{font-size:11px;line-height:1.5;color:#718078}
-      .youtube-shorts-privacy{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:13px;font-size:12px;font-weight:650;color:#40564b}.youtube-shorts-privacy select{min-width:210px;padding:9px 11px;border:1px solid #dce6e1;border-radius:8px;background:#fff;color:#20364b}
-      .youtube-shorts-note{margin:10px 0 0}
-      .youtube-shorts-success{color:#18794e;font-size:12px}
-      .youtube-shorts-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
-      .youtube-shorts-stats span{display:grid;gap:3px;padding:11px;border:1px solid #e8eeeb;border-radius:9px;background:#fbfdfc}.youtube-shorts-stats b{font-size:20px;color:#20364b}.youtube-shorts-stats small{font-size:10px;color:#718078}
-      .youtube-shorts-history{display:grid;gap:8px;margin-top:15px}.youtube-shorts-history> b{font-size:13px;color:#20364b}.youtube-shorts-history article{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:10px;border:1px solid #edf1ef;border-radius:8px}.youtube-shorts-history article>div{display:grid;gap:4px;min-width:0}.youtube-shorts-history article strong{font-size:12px;color:#40564b;overflow-wrap:anywhere}.youtube-shorts-history article small{font-size:10px;color:#718078}.youtube-shorts-history article>a{display:grid;place-items:center;color:#2764a5}.youtube-shorts-history article>.youtube-shorts-error{grid-column:1/-1;color:#b42318}
+      .youtube-shorts-state{display:grid;gap:5px;max-width:620px}.youtube-shorts-state strong{font-size:13px;letter-spacing:.03em}.youtube-shorts-state small{font-size:11px;line-height:1.5;color:#718078}
+      .youtube-shorts-schedule{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.youtube-shorts-schedule>div{display:grid;gap:5px;padding:11px;border:1px solid #e8eeeb;border-radius:9px;background:#fbfdfc;min-width:0}.youtube-shorts-schedule small{font-size:9px;color:#718078;font-weight:700}.youtube-shorts-schedule strong{font-size:12px;color:#20364b;overflow-wrap:anywhere}
+      .youtube-shorts-privacy{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:13px;font-size:12px;color:#40564b}.youtube-shorts-privacy strong{color:#18794e}
+      .youtube-shorts-note{margin:10px 0 0}.youtube-shorts-success{color:#18794e;font-size:12px}
+      .youtube-shorts-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:14px}
+      .youtube-shorts-stats span{display:grid;gap:3px;padding:11px;border:1px solid #e8eeeb;border-radius:9px;background:#fbfdfc;min-width:0}.youtube-shorts-stats b{font-size:20px;color:#20364b}.youtube-shorts-stats small{font-size:10px;color:#718078}
+      .youtube-shorts-run{display:grid;gap:5px;margin-top:13px;padding:12px;border:1px solid #e8eeeb;border-radius:9px;background:#fbfdfc}.youtube-shorts-run>b{font-size:12px;color:#20364b}.youtube-shorts-run>small,.youtube-shorts-run>p{font-size:10px;color:#718078;margin:0;line-height:1.5}.youtube-shorts-run-status{font-size:11px;font-weight:700}.run-success{color:#18794e}.run-failed{color:#b42318}.run-running{color:#8a5a12}.run-never_run{color:#718078}
+      .youtube-shorts-history{display:grid;gap:8px;margin-top:15px}.youtube-shorts-history-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}.youtube-shorts-history-heading b{font-size:13px;color:#20364b}.youtube-shorts-history-heading small{font-size:10px;color:#718078}
+      .youtube-shorts-history article{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:10px;border:1px solid #edf1ef;border-radius:8px}.youtube-shorts-item-main{display:grid;gap:4px;min-width:0}.youtube-shorts-history article strong{font-size:12px;color:#40564b;overflow-wrap:anywhere}.youtube-shorts-history article small{font-size:10px;color:#718078;line-height:1.45}.youtube-shorts-history article>a{display:grid;place-items:center;color:#2764a5}.youtube-shorts-history article>.youtube-shorts-error{grid-column:1/-1;color:#b42318;overflow-wrap:anywhere}
       .youtube-shorts-status{font-size:10px;font-weight:700;white-space:nowrap}.youtube-shorts-status.status-published{color:#18794e}.youtube-shorts-status.status-failed,.youtube-shorts-status.status-review_required{color:#b42318}.youtube-shorts-status.status-pending,.youtube-shorts-status.status-processing{color:#8a5a12}
-      .youtube-shorts-footnote{display:flex;align-items:center;gap:5px;margin-top:12px}
-      @media(max-width:560px){.youtube-shorts-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.youtube-shorts-history article{grid-template-columns:minmax(0,1fr) auto}.youtube-shorts-history article>a{grid-column:2}.youtube-shorts-privacy{align-items:flex-start;flex-direction:column}.youtube-shorts-privacy select{width:100%}}
+      .youtube-shorts-more{justify-self:center;margin-top:5px}.youtube-shorts-footnote{display:flex;align-items:center;gap:5px;margin-top:12px}
+      @media(max-width:760px){.youtube-shorts-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+      @media(max-width:560px){.youtube-shorts-schedule{grid-template-columns:1fr}.youtube-shorts-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.youtube-shorts-history article{grid-template-columns:minmax(0,1fr) auto}.youtube-shorts-history article>a{grid-column:2}.youtube-shorts-privacy{align-items:flex-start;flex-direction:column}}
     `}
     </style>
   </section>
