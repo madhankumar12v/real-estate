@@ -41,6 +41,30 @@ function run(command, args) {
 function textFileSafe(value, max = 70) {
   return Array.from(String(value || '').replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, max).join('');
 }
+function wrapText(value, maxChars) {
+  const words = Array.from(String(value || '').replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean));
+  const lines = [];
+  let line = '';
+  for (const originalWord of words) {
+    let word = originalWord;
+    while (word.length > maxChars) {
+      const part = word.slice(0, maxChars);
+      if (line) { lines.push(line); line = ''; }
+      lines.push(part);
+      word = word.slice(maxChars);
+    }
+    if (!word) continue;
+    const candidate = line ? line + ' ' + word : word;
+    if (candidate.length > maxChars && line) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = candidate;
+    }
+  }
+  if (line) lines.push(line);
+  return lines.join('\n');
+}
 function ffmpegPath(value) {
   return String(value).replace(/\\/g, '\\\\').replace(/:/g, '\\:').replace(/'/g, "\\'");
 }
@@ -105,10 +129,10 @@ async function renderShort(listing, imageRows, directory) {
   const locationFile = path.join(directory, 'location.txt');
   const rateFile = path.join(directory, 'rate.txt');
   const contactFile = path.join(directory, 'contact.txt');
-  await writeFile(titleFile, title);
-  await writeFile(locationFile, location);
-  await writeFile(rateFile, rate);
-  await writeFile(contactFile, 'Enquire: +91 88380 37689');
+  await writeFile(titleFile, wrapText(title, 28));
+  await writeFile(locationFile, wrapText(location, 36));
+  await writeFile(rateFile, wrapText(rate, 30));
+  await writeFile(contactFile, wrapText('Enquire: +91 88380 37689', 28));
 
   const count = photos.length;
   const duration = count * 4;
@@ -116,12 +140,12 @@ async function renderShort(listing, imageRows, directory) {
   const filter = [
     'scale=1080:1920:force_original_aspect_ratio=increase',
     'crop=1080:1920',
-    "zoompan=z='min(zoom+0.0012,1.08)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=120:s=1080x1920:fps=30",
+    'fps=30',
     'drawtext=fontfile=' + ffmpegPath(font) + ":text='MRSA PROPERTIES':fontcolor=white:fontsize=34:box=1:boxcolor=black@0.42:boxborderw=16:x=40:y=90",
-    'drawtext=fontfile=' + ffmpegPath(font) + ':textfile=' + ffmpegPath(titleFile) + ':fontcolor=white:fontsize=52:box=1:boxcolor=black@0.55:boxborderw=20:x=(w-text_w)/2:y=h-430',
-    'drawtext=fontfile=' + ffmpegPath(font) + ':textfile=' + ffmpegPath(locationFile) + ':fontcolor=white:fontsize=38:box=1:boxcolor=black@0.55:boxborderw=16:x=(w-text_w)/2:y=h-320',
-    'drawtext=fontfile=' + ffmpegPath(font) + ':textfile=' + ffmpegPath(rateFile) + ':fontcolor=white:fontsize=40:box=1:boxcolor=black@0.55:boxborderw=16:x=(w-text_w)/2:y=h-235',
-    'drawtext=fontfile=' + ffmpegPath(font) + ':textfile=' + ffmpegPath(contactFile) + ':fontcolor=white:fontsize=34:box=1:boxcolor=black@0.55:boxborderw=14:x=(w-text_w)/2:y=h-135',
+    'drawtext=fontfile=' + ffmpegPath(font) + ':textfile=' + ffmpegPath(titleFile) + ':fontcolor=white:fontsize=46:line_spacing=8:box=1:boxcolor=black@0.55:boxborderw=16:x=(w-text_w)/2:y=h-490',
+    'drawtext=fontfile=' + ffmpegPath(font) + ':textfile=' + ffmpegPath(locationFile) + ':fontcolor=white:fontsize=34:line_spacing=6:box=1:boxcolor=black@0.55:boxborderw=14:x=(w-text_w)/2:y=h-335',
+    'drawtext=fontfile=' + ffmpegPath(font) + ':textfile=' + ffmpegPath(rateFile) + ':fontcolor=white:fontsize=34:line_spacing=6:box=1:boxcolor=black@0.55:boxborderw=14:x=(w-text_w)/2:y=h-205',
+    'drawtext=fontfile=' + ffmpegPath(font) + ':textfile=' + ffmpegPath(contactFile) + ':fontcolor=white:fontsize=30:line_spacing=4:box=1:boxcolor=black@0.55:boxborderw=12:x=(w-text_w)/2:y=h-115',
     'format=yuv420p'
   ].join(',');
   const output = path.join(directory, 'mrsa-property-short.mp4');
