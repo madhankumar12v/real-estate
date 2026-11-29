@@ -63,7 +63,7 @@ function wrapText(value, maxChars) {
     }
   }
   if (line) lines.push(line);
-  return lines.join('\\n');
+  return lines.join('\n');
 }
 function ffmpegPath(value) {
   return String(value).replace(/\\/g, '\\\\').replace(/:/g, '\\:').replace(/'/g, "\\'");
