@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Facebook, Instagram, Youtube, LayoutDashboard, History, ShieldCheck, Settings2, Wrench, ChevronDown, Clock3, RefreshCw } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import SocialAutomationPage from './SocialAutomationPage'
+import YouTubeShortsAutomationPanel from './YouTubeShortsAutomationPanel'
 
 export default function SocialMediaMarketingPage({ user }) {
   const [youtubeCheck,setYoutubeCheck]=useState(null)
@@ -92,6 +93,7 @@ export default function SocialMediaMarketingPage({ user }) {
             {youtubeCheck?.channel?.id&&<small className="social-token-checked">Channel ID: {youtubeCheck.channel.id}</small>}
             {youtubeCheck?.checkedAt&&<small className="social-token-checked">Last checked: {new Date(youtubeCheck.checkedAt).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})}</small>}
             <p className="social-token-footnote">Required Cloudflare secrets: YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET and YOUTUBE_REFRESH_TOKEN. YOUTUBE_CHANNEL_ID is optional but recommended to detect connecting the wrong channel. This check does not upload or publish a video.</p>
+            <YouTubeShortsAutomationPanel user={user} />
           </div>
         </div>
       </details>
