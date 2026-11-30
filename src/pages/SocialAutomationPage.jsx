@@ -67,6 +67,9 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
     finally{setLoading(false)}
   }
   useEffect(()=>{load()},[])
+  const formatPostedDate=value=>value?new Date(value).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})+' IST':'Not posted yet'
+  const formatNextEligible=value=>value?new Date(new Date(value).getTime()+7*24*60*60*1000).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})+' IST':'Eligible now'
+  const latestSuccessful=rows=>rows.filter(post=>(post.status==='published'||post.permalink)&&post.published_at).sort((a,b)=>new Date(b.published_at)-new Date(a.published_at))[0]||null
   const propertyRows=useMemo(()=>{
     const grouped=new Map()
     for(const [platform,rows] of [['facebook',propertyHistory.facebook],['instagram',propertyHistory.instagram]]){
@@ -208,8 +211,16 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
               const latest=[...row.facebook.map(post=>({...post,platform:'Facebook'})),...row.instagram.map(post=>({...post,platform:'Instagram'}))].filter(post=>post.status==='published'||post.permalink).sort((a,b)=>new Date(b.published_at||0)-new Date(a.published_at||0))[0];
               return <tr key={row.id}>
                 <td><b>{row.title}</b><small>{row.city||'Tamil Nadu'}</small></td>
-                <td><span className="mrsa-count mrsa-count-facebook">{facebookCount}</span></td>
-                <td><span className="mrsa-count mrsa-count-instagram">{instagramCount}</span></td>
+                <td>
+                  <span className="mrsa-count mrsa-count-facebook">{facebookCount}</span>
+                  <small className="mrsa-last-post">Last posted: {formatPostedDate(latestSuccessful(row.facebook)?.published_at)}</small>
+                  <small className="mrsa-last-post">Next eligible: {formatNextEligible(latestSuccessful(row.facebook)?.published_at)}</small>
+                </td>
+                <td>
+                  <span className="mrsa-count mrsa-count-instagram">{instagramCount}</span>
+                  <small className="mrsa-last-post">Last posted: {formatPostedDate(latestSuccessful(row.instagram)?.published_at)}</small>
+                  <small className="mrsa-last-post">Next eligible: {formatNextEligible(latestSuccessful(row.instagram)?.published_at)}</small>
+                </td>
                 <td><b className="mrsa-total-count">{total}</b></td>
                 <td><div className="mrsa-mix-track"><i className="mrsa-mix-facebook" style={{width:total?facebookCount/total*100+'%':'0%'}}/><i className="mrsa-mix-instagram" style={{width:total?instagramCount/total*100+'%':'0%'}}/></div><small className="mrsa-last-post">{latest?'Last posted: '+new Date(latest.published_at||latest.created_at).toLocaleDateString('en-IN'):'Not published yet'}</small></td>
               </tr>
