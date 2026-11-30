@@ -165,11 +165,12 @@ async function getEligibleAutoPlotIds(env,listingIds){
   return new Set(approvedIds.filter(id=>availableIds.has(id)));
 }
 
-async function publishOneForPlatform(env,table,platform){
+async function publishOneForPlatform(env,table,platform,{force=false}={}){
   const latest=await serviceRequest(env,"social_automation_settings?select=enabled&id=eq.1&limit=1");
   if(!latest?.[0]?.enabled) return {processed:0,platform,paused:true};
 
-  const due=await serviceRequest(env,table+"?select=id,listing_id,caption,image_url,attempt_count,created_at,next_attempt_at&auto_generated=eq.true&status=in.(draft,approved)&or=(next_attempt_at.is.null,next_attempt_at.lte."+encodeURIComponent(new Date().toISOString())+")&order=created_at.asc&limit=1000");
+  const dueFilter=force?"&status=in.(draft,approved,failed)":"&status=in.(draft,approved)&or=(next_attempt_at.is.null,next_attempt_at.lte."+encodeURIComponent(new Date().toISOString())+")";
+  const due=await serviceRequest(env,table+"?select=id,listing_id,caption,image_url,attempt_count,created_at,next_attempt_at&auto_generated=eq.true"+dueFilter+"&order=created_at.asc&limit=1000");
   if(!due?.length) return {processed:0,platform,empty:true};
 
   // Eligibility is checked at send time, not only when a draft is generated.
@@ -200,7 +201,7 @@ async function publishOneForPlatform(env,table,platform){
   )[0];
 
   const attempt=(Number(selected.attempt_count)||0)+1;
-  const claim=await serviceRequest(env,table+"?id=eq."+encodeURIComponent(selected.id)+"&status=in.(draft,approved)&auto_generated=eq.true",{
+  const claim=await serviceRequest(env,table+"?id=eq."+encodeURIComponent(selected.id)+"&status=in."+(force?"(draft,approved,failed)":"(draft,approved)")+"&auto_generated=eq.true",{
     method:"PATCH",prefer:"return=representation",
     body:{status:"publishing",attempt_count:attempt,last_attempt_at:new Date().toISOString(),processing_started_at:new Date().toISOString(),last_error:null}
   });
@@ -276,21 +277,21 @@ async function markStalePublishingForReview(env){
   return reviewed;
 }
 
-async function runSocialAutomation(env){
+async function runSocialAutomation(env,{force=false}={}){
   if(!env.SUPABASE_SERVICE_ROLE_KEY) throw new Error("SUPABASE_SERVICE_ROLE_KEY is not configured.");
   const settings=await serviceRequest(env,"social_automation_settings?select=enabled&id=eq.1&limit=1");
   if(!settings?.[0]?.enabled) return {paused:true,processed:0};
   const staleReviewed=await markStalePublishingForReview(env);
   const clock=getIndiaClock();
-  if(clock.hour<10||clock.hour>=22) return {quietHours:true,processed:0,staleReviewed};
-  if(clock.minute%15!==0) return {waitingFor15MinuteSlot:true,processed:0,staleReviewed};
+  if(!force&& (clock.hour<10||clock.hour>=22)) return {quietHours:true,processed:0,staleReviewed};
+  if(!force&&clock.minute%15!==0) return {waitingFor15MinuteSlot:true,processed:0,staleReviewed};
   let processed=0;
   for(const [table,platform] of [["facebook_posts","facebook"],["instagram_posts","instagram"]]){
-    const result=await publishOneForPlatform(env,table,platform);
+    const result=await publishOneForPlatform(env,table,platform,{force});
     processed+=result.processed||0;
     if(result.paused) return {paused:true,processed};
   }
-  return {paused:false,processed,staleReviewed,timezone:"Asia/Kolkata",publishingWindow:"10:00-22:00",intervalMinutes:15,cycleDays:7,priority:"property_rotation"};
+  return {paused:false,processed,staleReviewed,forced:force,timezone:"Asia/Kolkata",publishingWindow:force?"manual administrator run":"10:00-22:00",intervalMinutes:15,cycleDays:7,priority:"property_rotation"};
 }
 
 async function checkMetaToken(token,expectedId,platform){
@@ -505,6 +506,12 @@ async function handleApi(request,env){
   const url=new URL(request.url);
   const path=url.pathname;
   const {token,user}=await requireAdmin(request,env);
+  if(request.method==="POST"&&path==="/api/social-automation/run-now"){
+    if(!env.SUPABASE_SERVICE_ROLE_KEY) throw new HttpError("Social automation service role is not configured.",503);
+    const generated=await generateDailySocialDrafts(env);
+    const publishing=await runSocialAutomation(env,{force:true});
+    return json({success:true,generated,publishing,rule:"skip published within 7 days; publish never-published or cooldown-expired properties",historyPreserved:true});
+  }
   if(request.method==="GET"&&path==="/api/social-automation/property-history"){
     const [facebook,instagram]=await Promise.all([
       supabaseRequest(env,token,"facebook_posts?select=id,listing_id,fb_post_id,permalink,published_at,listing:listings(title,city)&status=eq.published&order=published_at.desc&limit=1000"),
@@ -872,10 +879,10 @@ export default {
     const clock=getIndiaClock(new Date(controller.scheduledTime||Date.now()));
     if(clock.minute%15!==0) return;
     ctx.waitUntil((async()=>{
-      if(clock.hour===10&&clock.minute===0){
-        const batch=await generateDailySocialDrafts(env);
-        console.log("MrSa 10:00 IST daily draft batch:",JSON.stringify(batch));
-      }
+      // Reconcile eligible approved plots every scheduled cycle so missing queue
+      // records are backfilled promptly, not only at the daily 10:00 IST run.
+      const batch=await generateDailySocialDrafts(env);
+      console.log("MrSa scheduled queue reconciliation:",JSON.stringify(batch));
       const cycle=await runSocialAutomation(env);
       console.log("MrSa automatic publishing cycle:",JSON.stringify(cycle));
     })().catch(error=>console.error("MrSa social automation:",error?.message||error)));
