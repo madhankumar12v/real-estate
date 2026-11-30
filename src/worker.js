@@ -595,11 +595,12 @@ async function handleApi(request,env){
     return json({success:true,generated,publishing,rule:"skip published within 7 days; publish never-published or cooldown-expired properties",historyPreserved:true});
   }
   if(request.method==="GET"&&path==="/api/social-automation/property-history"){
-    const [facebook,instagram]=await Promise.all([
-      supabaseRequest(env,token,"facebook_posts?select=id,listing_id,fb_post_id,permalink,published_at,last_attempt_at,last_error,status,created_at,listing:listings(title,city)&status=eq.published&order=published_at.desc&limit=1000"),
-      supabaseRequest(env,token,"instagram_posts?select=id,listing_id,ig_media_id,permalink,published_at,last_attempt_at,last_error,status,created_at,listing:listings(title,city)&status=eq.published&order=published_at.desc&limit=1000")
+    const [facebook,instagram,approvedListings]=await Promise.all([
+      supabaseRequest(env,token,"facebook_posts?select=id,listing_id,fb_post_id,permalink,published_at,last_attempt_at,last_error,status,created_at,listing:listings(title,city,district)&status=eq.published&order=published_at.desc&limit=1000"),
+      supabaseRequest(env,token,"instagram_posts?select=id,listing_id,ig_media_id,permalink,published_at,last_attempt_at,last_error,status,created_at,listing:listings(title,city,district)&status=eq.published&order=published_at.desc&limit=1000"),
+      supabaseRequest(env,token,"listings?select=id,title,city,district,locality,status&status=eq.approved&order=title.asc&limit=1000")
     ]);
-    return json({facebook:facebook||[],instagram:instagram||[]});
+    return json({facebook:facebook||[],instagram:instagram||[],approvedListings:approvedListings||[]});
   }
   if(request.method==="POST"&&path==="/api/youtube/check-connection") return json(await checkYouTubeConnection(env));
   if(request.method==="POST"&&path==="/api/social-automation/check-connections"){
