@@ -212,7 +212,7 @@ export default function CRMPage({ user, profile }) {
         const statusText = importHeader(importValue(r,'status'));
         const status = ({open:'new',hot:'interested',cold:'contacted',new:'new',contacted:'contacted',interested:'interested',closed:'closed','not interested':'not_interested'})[statusText] || 'new';
         const sourceText = importHeader(importValue(r,'heard_about'));
-        const source = ({website:'website',property:'property',whatsapp:'whatsapp',phone:'phone','phone call':'phone'})[sourceText] || 'other';
+        const source = ({website:'website',property:'property',whatsapp:'whatsapp',phone:'phone','phone call':'phone','99acres':'99acres','99 acres':'99acres',olx:'olx'})[sourceText] || 'other';
         const followText = importValue(r,'follow_up_at'); const followDate = followText ? new Date(followText) : null;
         return { _line:i+2, _error:!name?'Missing customer name':!/^([6-9]\\d{9})$/.test(mobile)?'Invalid Indian mobile number':duplicate?'Duplicate mobile number':'',
           buyer_name:name, buyer_phone:key?'+91'+mobile:'', city_town:String(importValue(r,'city_town')||'').trim()||null,
@@ -287,6 +287,8 @@ export default function CRMPage({ user, profile }) {
       'Facebook': 'facebook',
       'Instagram': 'instagram',
       'YouTube': 'youtube',
+      '99acres': '99acres',
+      'OLX': 'olx',
       'Website': 'website',
       'Other': 'other'
     }
@@ -363,7 +365,7 @@ export default function CRMPage({ user, profile }) {
         <label>City / Town<input value={manualDraft.city_town} onChange={event => setManualDraft({ ...manualDraft, city_town: event.target.value })} placeholder="e.g. Vellore, Katpadi"/></label>
         <label>Interested in<select value={manualDraft.interest} onChange={event => setManualDraft({ ...manualDraft, interest: event.target.value })}><option>Plots / Land</option><option>Residential Property</option><option>Commercial Property</option><option>General enquiry</option><option>Other</option></select></label>
         <label>Budget<select value={manualDraft.budget_range} onChange={event => setManualDraft({ ...manualDraft, budget_range: event.target.value })}><option value="">Not specified</option><option>Below ₹5L</option><option>₹6–10L</option><option>₹10–15L</option><option>₹15–20L</option><option>₹20–30L</option><option>Above ₹30L</option></select></label>
-        <label>Enquiry source<select value={manualDraft.heard_about} onChange={event => setManualDraft({ ...manualDraft, heard_about: event.target.value })}><option>Manual / Walk-in</option><option>Phone call</option><option>WhatsApp</option><option>Referral</option><option>Channel Partner</option><option>Facebook</option><option>Instagram</option><option>YouTube</option><option>Website</option><option>Other</option></select></label>
+        <label>Enquiry source<select value={manualDraft.heard_about} onChange={event => setManualDraft({ ...manualDraft, heard_about: event.target.value })}><option>Manual / Walk-in</option><option>Phone call</option><option>WhatsApp</option><option>Referral</option><option>Channel Partner</option><option>Facebook</option><option>Instagram</option><option>YouTube</option><option>99acres</option><option>OLX</option><option>Website</option><option>Other</option></select></label>
         <label>Assign agent<select value={manualDraft.assigned_to} onChange={event => setManualDraft({ ...manualDraft, assigned_to: event.target.value })}><option value="">Unassigned</option>{agents.map(agent => <option key={agent.id} value={agent.id}>{agent.full_name || 'Agent'}</option>)}</select></label>
         <label className="crm4-manual-notes">Notes / requirement<textarea rows="3" value={manualDraft.message} onChange={event => setManualDraft({ ...manualDraft, message: event.target.value })} placeholder="Customer requirement, preferred location, call details…"/></label>
       </div>
