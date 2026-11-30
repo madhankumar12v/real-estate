@@ -74,3 +74,12 @@
 .crm4-manual-footer small{color:var(--muted);font-size:11px}
 .crm4-duplicate-warning{padding:10px 12px;border-radius:8px;background:#fff7ed;color:#9a3412;font-size:12px;margin:12px 0 0}
 @media(max-width:560px){.crm4-manual-grid{grid-template-columns:1fr}.crm4-manual-notes{grid-column:auto}.crm4-manual-footer{align-items:flex-start;flex-direction:column}.crm4-manual-footer .btn{width:100%}}
+
+
+/* Keep enquiry notes visible below both columns of each CRM record. */
+.crm4-record{grid-template-columns:minmax(0,1fr) minmax(250px,330px)}
+.crm4-record-notes{display:grid;grid-column:1/-1;width:100%;min-width:0;gap:8px;margin:0;color:var(--navy);font-size:13px;font-weight:700}
+.crm4-record-notes textarea{display:block;width:100%;min-width:0;min-height:220px;max-height:none;box-sizing:border-box;resize:vertical;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;border:1px solid var(--line);border-radius:9px;padding:14px 16px;background:#fff;color:var(--navy);font:inherit;font-size:15px;font-weight:400;line-height:1.65}
+.crm4-record-notes textarea:focus{outline:2px solid rgba(39,134,106,.18);border-color:var(--green)}
+@media(max-width:850px){.crm4-record{grid-template-columns:minmax(0,1fr)}.crm4-record-notes{grid-column:1/-1}}
+@media(max-width:560px){.crm4-record-notes textarea{min-height:240px;font-size:15px}}
