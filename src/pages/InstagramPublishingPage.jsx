@@ -1,5 +1,6 @@
 import { Instagram, ShieldCheck } from 'lucide-react'
 import SocialAutomationPage from './SocialAutomationPage'
+import PlatformPropertyBreakdown from '../components/PlatformPropertyBreakdown'
 
 export default function InstagramPublishingPage(){
   return <section className="section page-section instagram-publishing-page">
@@ -11,6 +12,7 @@ export default function InstagramPublishingPage(){
       </div>
     </div>
     <SocialAutomationPage propertyManagerOnly />
+    <div className="mrsa-platform-breakdowns"><PlatformPropertyBreakdown platform="facebook" /><PlatformPropertyBreakdown platform="instagram" /></div>
     <div className="instagram-setup-note">
       <b><ShieldCheck size={14} style={{verticalAlign:'-3px'}}/> Publishing safeguards</b><br/>
       Only website admin-approved properties are eligible for automatic publishing. The automation checks the public photo and publishing eligibility before posting. Existing publishing history is retained; this page does not retry or delete old records.
