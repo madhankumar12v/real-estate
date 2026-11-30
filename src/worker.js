@@ -514,8 +514,8 @@ async function handleApi(request,env){
   }
   if(request.method==="GET"&&path==="/api/social-automation/property-history"){
     const [facebook,instagram]=await Promise.all([
-      supabaseRequest(env,token,"facebook_posts?select=id,listing_id,fb_post_id,permalink,published_at,listing:listings(title,city)&status=eq.published&order=published_at.desc&limit=1000"),
-      supabaseRequest(env,token,"instagram_posts?select=id,listing_id,ig_media_id,permalink,published_at,listing:listings(title,city)&status=eq.published&order=published_at.desc&limit=1000")
+      supabaseRequest(env,token,"facebook_posts?select=id,listing_id,fb_post_id,permalink,published_at,last_attempt_at,updated_at,last_error,status,created_at,listing:listings(title,city)&status=eq.published&order=published_at.desc&limit=1000"),
+      supabaseRequest(env,token,"instagram_posts?select=id,listing_id,ig_media_id,permalink,published_at,last_attempt_at,updated_at,last_error,status,created_at,listing:listings(title,city)&status=eq.published&order=published_at.desc&limit=1000")
     ]);
     return json({facebook:facebook||[],instagram:instagram||[]});
   }
@@ -535,7 +535,7 @@ async function handleApi(request,env){
     return json({listings:listings||[]});
   }
   if(request.method==="GET"&&path==="/api/instagram/posts"){
-    const posts=await supabaseRequest(env,token,"instagram_posts?select=id,listing_id,caption,image_url,status,ig_media_id,permalink,last_error,created_at,published_at,auto_generated,attempt_count,next_attempt_at,approved_at,approved_by,listing:listings(title,city,district,status)&order=created_at.desc&limit=200");
+    const posts=await supabaseRequest(env,token,"instagram_posts?select=id,listing_id,caption,image_url,status,ig_media_id,permalink,last_error,created_at,published_at,auto_generated,attempt_count,next_attempt_at,last_attempt_at,processing_started_at,updated_at,approved_at,approved_by,listing:listings(title,city,district,status)&order=created_at.desc&limit=200");
     return json({posts:posts||[]});
   }
   if(request.method==="POST"&&path==="/api/instagram/posts"){
@@ -614,7 +614,7 @@ async function handleApi(request,env){
     return json({listings:listings||[]});
   }
   if(request.method==="GET"&&path==="/api/facebook/posts"){
-    const posts=await supabaseRequest(env,token,"facebook_posts?select=id,listing_id,caption,image_url,status,fb_media_id,fb_post_id,permalink,last_error,created_at,published_at,auto_generated,attempt_count,next_attempt_at,approved_at,approved_by,listing:listings(title,city,district,status)&order=created_at.desc&limit=200");
+    const posts=await supabaseRequest(env,token,"facebook_posts?select=id,listing_id,caption,image_url,status,fb_media_id,fb_post_id,permalink,last_error,created_at,published_at,auto_generated,attempt_count,next_attempt_at,last_attempt_at,processing_started_at,updated_at,approved_at,approved_by,listing:listings(title,city,district,status)&order=created_at.desc&limit=200");
     return json({posts:posts||[]});
   }
   if(request.method==="POST"&&path==="/api/facebook/posts"){
