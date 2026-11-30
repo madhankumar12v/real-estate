@@ -252,6 +252,17 @@ export default function CRMPage({ user, profile }) {
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'})); const a=document.createElement('a'); a.href=url; a.download='mrsa-crm-enquiries.csv'; a.click(); URL.revokeObjectURL(url);
   }
 
+  const exportExcelEnquiries = async () => {
+    const XLSX = await import('xlsx');
+    const data = rows.map(r => ({'Customer Name':r.buyer_name,'Mobile Number':r.buyer_phone,'City / Town':r.city_town||'','Interested In':r.interest||'','Budget':r.budget_range||'','Source':r.source||'','Status':normaliseStage(r.status),'Assigned Agent':agents.find(a=>a.id===r.assigned_to)?.full_name||'Unassigned','Follow-up Date':r.follow_up_at||'','Notes':r.message||''}));
+    const wb = XLSX.utils.book_new(); const ws = XLSX.utils.json_to_sheet(data); XLSX.utils.book_append_sheet(wb,ws,'CRM Enquiries'); XLSX.writeFile(wb,'mrsa-crm-enquiries.xlsx');
+  }
+  const downloadExcelTemplate = async () => {
+    const XLSX = await import('xlsx');
+    const wb = XLSX.utils.book_new(); const ws = XLSX.utils.aoa_to_sheet([['Customer Name','Mobile Number','City / Town','Interested In','Budget','Source','Status','Follow-up Date','Notes'],['Example Customer','9876543210','Vellore','Plots / Land','Below ₹5L','Website','new','','Sample note']]);
+    XLSX.utils.book_append_sheet(wb,ws,'Import Template'); XLSX.writeFile(wb,'mrsa-crm-import-template.xlsx');
+  }
+
   const manualPhoneDigits = manualDraft.buyer_phone.replace(/\D/g, '')
   const duplicatePhoneRows = manualPhoneDigits.length >= 10
     ? rows.filter(row => String(row.buyer_phone || '').replace(/\D/g, '').slice(-10) === manualPhoneDigits.slice(-10))
@@ -336,13 +347,14 @@ export default function CRMPage({ user, profile }) {
         <select aria-label="Report period" value={period} onChange={event => setPeriod(event.target.value)}><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option><option value="90d">Last 90 days</option><option value="all">All records</option></select>
         {admin && <button className="btn btn-primary" onClick={() => setShowManualForm(value => !value)}><UserPlus size={15}/> Add Enquiry</button>}
         {admin && <button className="btn btn-outline" onClick={() => setShowImport(value => !value)}><FileUp size={15}/> Import Excel / CSV</button>}
-        {admin && <button className="btn btn-outline" onClick={exportEnquiries} disabled={!rows.length}><Download size={15}/> Export enquiries</button>}
+        {admin && <button className="btn btn-outline" onClick={exportEnquiries} disabled={!rows.length}><Download size={15}/> Export CSV</button>}
+        {admin && <button className="btn btn-outline" onClick={exportExcelEnquiries} disabled={!rows.length}><Download size={15}/> Export Excel</button>}
         <button className="btn btn-outline" onClick={load} disabled={busy}><RefreshCw size={15}/> Refresh</button>
         <button className="btn btn-primary" onClick={() => downloadReport(periodRows, agents, periodLabel)} disabled={!periodRows.length}><Download size={15}/> Export report</button>
       </div>
     </div>
     {message && <p className="notice" role="status">{message}</p>}
-    {showImport && admin && <section className="crm4-import-panel"><div className="crm4-section-title"><div><h2>Import Excel / CSV</h2><p>Upload a file, review duplicates and validation, then confirm import.</p></div><button type="button" className="btn btn-outline" onClick={() => setShowImport(false)}>Close</button></div><div className="crm4-import-actions"><input type="file" accept=".xlsx,.xls,.csv" onChange={e => handleImportFile(e.target.files?.[0])}/><button type="button" className="btn btn-outline" onClick={downloadImportTemplate}>Download import template</button></div>{importNotice && <p className="notice" role="status">{importNotice}</p>}{importPreview.length>0 && <><p className="crm4-import-meta">{importPreview.filter(r=>!r._error).length} ready · {importPreview.filter(r=>r._error).length} skipped / invalid</p><div className="crm4-import-table-wrap"><table className="crm4-import-table"><thead><tr><th>Row</th><th>Name</th><th>Mobile</th><th>City</th><th>Validation</th></tr></thead><tbody>{importPreview.slice(0,40).map(r=><tr key={r._line}><td>{r._line}</td><td>{r.buyer_name||'—'}</td><td>{r.buyer_phone||'—'}</td><td>{r.city_town||'—'}</td><td>{r._error||'Ready'}</td></tr>)}</tbody></table></div><button type="button" className="btn btn-primary" disabled={importing||!importPreview.some(r=>!r._error)} onClick={confirmImport}>{importing?'Importing…':'Import valid rows'}</button></>}</section>}
+    {showImport && admin && <section className="crm4-import-panel"><div className="crm4-section-title"><div><h2>Import Excel / CSV</h2><p>Upload a file, review duplicates and validation, then confirm import.</p></div><button type="button" className="btn btn-outline" onClick={() => setShowImport(false)}>Close</button></div><div className="crm4-import-actions"><input type="file" accept=".xlsx,.xls,.csv" onChange={e => handleImportFile(e.target.files?.[0])}/><button type="button" className="btn btn-outline" onClick={downloadImportTemplate}>CSV template</button><button type="button" className="btn btn-outline" onClick={downloadExcelTemplate}>Excel template</button></div>{importNotice && <p className="notice" role="status">{importNotice}</p>}{importPreview.length>0 && <><p className="crm4-import-meta">{importPreview.filter(r=>!r._error).length} ready · {importPreview.filter(r=>r._error).length} skipped / invalid</p><div className="crm4-import-table-wrap"><table className="crm4-import-table"><thead><tr><th>Row</th><th>Name</th><th>Mobile</th><th>City</th><th>Validation</th></tr></thead><tbody>{importPreview.slice(0,40).map(r=><tr key={r._line}><td>{r._line}</td><td>{r.buyer_name||'—'}</td><td>{r.buyer_phone||'—'}</td><td>{r.city_town||'—'}</td><td>{r._error||'Ready'}</td></tr>)}</tbody></table></div><button type="button" className="btn btn-primary" disabled={importing||!importPreview.some(r=>!r._error)} onClick={confirmImport}>{importing?'Importing…':'Import valid rows'}</button></>}</section>}
     {showManualForm && admin && <form className="crm4-manual-form" onSubmit={submitManualEnquiry}>
       <div className="crm4-section-title"><div><h2><UserPlus size={17}/> Add manual enquiry</h2><p>Record a phone, walk-in or offline customer enquiry directly in CRM.</p></div><button type="button" className="btn btn-outline" onClick={() => setShowManualForm(false)} aria-label="Close form"><X size={15}/> Close</button></div>
       <div className="crm4-manual-grid">
