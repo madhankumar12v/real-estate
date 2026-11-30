@@ -510,11 +510,11 @@ async function youtubeAccessToken(env){
 }
 async function youtubeApi(token,path,params={}){const u=new URL("https://www.googleapis.com/youtube/v3/"+path);for(const [k,v] of Object.entries(params))u.searchParams.set(k,String(v));const r=await fetch(u.toString(),{headers:{Authorization:"Bearer "+token,Accept:"application/json"}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error?.message||"YouTube Data API request failed.");return d;}
 
-function isFacebookPropertyLead(v){return /(available|availability|price|rate|cost|budget|size|sq\\.?\\s*ft|sqft|location|where|address|contact|phone|mobile|number|interested|details|plot|land|property|site visit|விலை|ரேட்|எவ்வளவு|அளவு|சைஸ்|இடம்|எங்கே|முகவரி|தொடர்பு|போன்|மொபைல்|நம்பர்|எண்|விவரம்|கிடைக்குமா|இருக்கா|நிலம்|மனை|பிளாட்|சைட்|வாங்க)/i.test(String(v||""));}
+function isFacebookPropertyLead(v){return /(available|availability|price|rate|cost|budget|size|sqft|square feet|location|where|address|contact|phone|mobile|number|interested|details|plot|land|property|site visit|விலை|ரேட்|எவ்வளவு|அளவு|சைஸ்|இடம்|எங்கே|முகவரி|தொடர்பு|போன்|மொபைல்|நம்பர்|எண்|விவரம்|கிடைக்குமா|இருக்கா|நிலம்|மனை|பிளாட்|சைட்|வாங்க)/i.test(String(v||""));}
 async function facebookGraphGet(env,path,params={}){
  const token=String(env.FACEBOOK_PAGE_ACCESS_TOKEN||"").trim();
  if(!token)throw new Error("Facebook comment reading needs FACEBOOK_PAGE_ACCESS_TOKEN in Cloudflare Worker secrets.");
- const u=new URL("https://graph.facebook.com/"+(env.FACEBOOK_GRAPH_API_VERSION||API_VERSION)+"/"+String(path).replace(/^\\//,""));
+ const u=new URL("https://graph.facebook.com/"+(env.FACEBOOK_GRAPH_API_VERSION||API_VERSION)+"/"+String(path));
  for(const [k,v] of Object.entries({...params,access_token:token}))u.searchParams.set(k,String(v));
  const r=await fetch(u.toString(),{headers:{Accept:"application/json"}}),d=await r.json().catch(()=>({}));
  if(!r.ok||d.error){const e=d.error||{};if([10,200].includes(Number(e.code)))throw new Error("Meta denied comment access. Grant pages_read_engagement and pages_read_user_content, regenerate the Page token with these permissions, update FACEBOOK_PAGE_ACCESS_TOKEN in Cloudflare and redeploy. "+String(e.message||"").slice(0,180));if(Number(e.code)===190)throw new Error("Facebook Page token is expired or invalid. Refresh it in Cloudflare. "+String(e.message||"").slice(0,150));throw new Error("Facebook Graph API: "+String(e.message||"Comment sync failed").slice(0,300));}
@@ -678,7 +678,7 @@ async function handleApi(request,env){
    return json({success:true});
   }
   if(request.method==="POST"&&path==="/api/facebook/leads/convert"){
-   const b=await request.json().catch(()=>null),phone=String(b?.buyer_phone||"").replace(/\\D/g,"");
+   const b=await request.json().catch(()=>null),phone=String(b?.buyer_phone||"").replace(/[^0-9]/g,"");
    if(!b?.comment_id||phone.length<7||phone.length>15)throw new HttpError("Enter a valid customer mobile number before converting this lead.");
    const found=await serviceRequest(env,"facebook_comment_leads?select=*&comment_id=eq."+encodeURIComponent(b.comment_id)+"&limit=1"),lead=found?.[0];
    if(!lead)throw new HttpError("Facebook lead not found.",404);
