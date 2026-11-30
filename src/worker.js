@@ -574,9 +574,11 @@ async function publishDailyContentForPlatform(env,platform){
 }
 async function runDailyContentAutomation(env){
   if(!env.SUPABASE_SERVICE_ROLE_KEY)return {enabled:false,reason:"service_role_not_configured"};
-  const generated=await generateDailyContentPost(env);
   const settings=await serviceRequest(env,"social_automation_settings?select=enabled&id=eq.1&limit=1");
-  if(!settings?.[0]?.enabled)return {enabled:false,generated,published:[]};
+  if(!settings?.[0]?.enabled)return {enabled:false,reason:"social_automation_paused"};
+  const clock=getIndiaClock();
+  if(clock.hour<10||clock.hour>=22)return {enabled:true,quietHours:true,published:[]};
+  const generated=await generateDailyContentPost(env);
   const facebook=await publishDailyContentForPlatform(env,"facebook");
   const instagram=await publishDailyContentForPlatform(env,"instagram");
   return {enabled:true,generated,published:[facebook,instagram],destination:"Facebook + Instagram",cadence:"one organic content post per India calendar day"};
