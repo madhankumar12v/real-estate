@@ -191,7 +191,7 @@ export default function CRMPage({ user, profile }) {
     budget_range: ['budget','budget range'], heard_about: ['source','enquiry source','referral source','how did you hear about us'],
     message: ['notes','message','remarks','comments'], status: ['status','stage','lead status'], follow_up_at: ['follow-up date','follow up date','followup date']
   }
-  const importHeader = value => String(value || '').trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\\s+/g,' ')
+  const importHeader = value => String(value || '').trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\s+/g,' ')
   const importValue = (row, field) => { const key = Object.keys(row).find(k => importAliases[field].includes(importHeader(k))); return key ? row[key] : '' }
   const handleImportFile = async file => {
     setImportNotice(''); setImportPreview([]);
@@ -204,7 +204,7 @@ export default function CRMPage({ user, profile }) {
       const seen = new Set();
       const prepared = raw.map((r, i) => {
         const name = String(importValue(r,'buyer_name') || '').trim();
-        const digits = String(importValue(r,'buyer_phone') || '').replace(/\\D/g,'');
+        const digits = String(importValue(r,'buyer_phone') || '').replace(/\D/g,'');
         const mobile = digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits.length === 11 && digits.startsWith('0') ? digits.slice(1) : digits;
         const key = mobile.length === 10 ? mobile : '';
         const duplicate = key && (seen.has(key) || rows.some(old => phoneKey(old.buyer_phone) === key));
@@ -214,7 +214,7 @@ export default function CRMPage({ user, profile }) {
         const sourceText = importHeader(importValue(r,'heard_about'));
         const source = ({website:'website',property:'property',whatsapp:'whatsapp',phone:'phone','phone call':'phone','99acres':'99acres','99 acres':'99acres',olx:'olx'})[sourceText] || 'other';
         const followText = importValue(r,'follow_up_at'); const followDate = followText ? new Date(followText) : null;
-        return { _line:i+2, _error:!name?'Missing customer name':!/^([6-9]\\d{9})$/.test(mobile)?'Invalid Indian mobile number':duplicate?'Duplicate mobile number':'',
+        return { _line:i+2, _error:!name?'Missing customer name':!/^([6-9]\d{9})$/.test(mobile)?'Invalid Indian mobile number':duplicate?'Duplicate mobile number':'',
           buyer_name:name, buyer_phone:key?'+91'+mobile:'', city_town:String(importValue(r,'city_town')||'').trim()||null,
           interest:String(importValue(r,'interest')||'').trim()||null, budget_range:String(importValue(r,'budget_range')||'').trim()||null,
           heard_about:String(importValue(r,'heard_about')||'').trim()||null, message:String(importValue(r,'message')||'').trim()||null,
