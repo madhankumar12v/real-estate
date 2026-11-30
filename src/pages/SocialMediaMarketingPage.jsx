@@ -39,6 +39,7 @@ export default function SocialMediaMarketingPage({ user }) {
   }
   const statusLabel=status=>({LIVE:'LIVE',EXPIRED:'EXPIRED',NOT_CONFIGURED:'NOT CONFIGURED',ACTION_REQUIRED:'ACTION REQUIRED',CHECK_FAILED:'CHECK FAILED',PUBLISH_PERMISSION_UNVERIFIED:'PERMISSIONS UNVERIFIED',VERIFIED:'VERIFIED',UNVERIFIED:'UNVERIFIED',NOT_CHECKED:'NOT CHECKED'}[status]||'NOT CHECKED')
   const statusColor=status=>status==='LIVE'?'#18794e':status==='EXPIRED'||status==='ACTION_REQUIRED'?'#b42318':'#8a5a12'
+  const openChannel=(event,id)=>{event.preventDefault();const section=document.getElementById(id);if(section){section.open=true;section.scrollIntoView({behavior:'smooth',block:'start'})}}
   return <section className="section page-section social-marketing-page">
     <header className="social-marketing-header">
       <div>
@@ -61,10 +62,10 @@ export default function SocialMediaMarketingPage({ user }) {
     </section>
 
     <nav className="social-channel-grid" aria-label="Social media channels">
-      <a className="social-channel-card facebook" href="#social-facebook"><span className="social-channel-icon"><Facebook size={22}/></span><span><b>Facebook</b><small>Property posts &amp; queue</small></span><span className="social-channel-arrow">→</span></a>
-      <a className="social-channel-card instagram" href="#social-instagram"><span className="social-channel-icon"><Instagram size={22}/></span><span><b>Instagram</b><small>Images, reels &amp; queue</small></span><span className="social-channel-arrow">→</span></a>
-      <a className="social-channel-card youtube" href="#social-youtube"><span className="social-channel-icon"><Youtube size={22}/></span><span><b>YouTube Shorts</b><small>Automatic property videos</small></span><span className="social-channel-arrow">→</span></a>
-      <a className="social-channel-card content" href="#social-daily-content"><span className="social-channel-icon"><BookOpen size={22}/></span><span><b>Daily Content &amp; Engagement</b><small>SEO, local reach &amp; useful posts</small></span><span className="social-channel-arrow">→</span></a>
+      <a className="social-channel-card facebook" href="#social-facebook" onClick={event=>openChannel(event,'social-facebook')}><span className="social-channel-icon"><Facebook size={22}/></span><span><b>Facebook</b><small>Property posts &amp; queue</small></span><span className="social-channel-arrow">→</span></a>
+      <a className="social-channel-card instagram" href="#social-instagram" onClick={event=>openChannel(event,'social-instagram')}><span className="social-channel-icon"><Instagram size={22}/></span><span><b>Instagram</b><small>Images, reels &amp; queue</small></span><span className="social-channel-arrow">→</span></a>
+      <a className="social-channel-card youtube" href="#social-youtube" onClick={event=>openChannel(event,'social-youtube')}><span className="social-channel-icon"><Youtube size={22}/></span><span><b>YouTube Shorts</b><small>Automatic property videos</small></span><span className="social-channel-arrow">→</span></a>
+      <a className="social-channel-card content" href="#social-daily-content" onClick={event=>openChannel(event,'social-daily-content')}><span className="social-channel-icon"><BookOpen size={22}/></span><span><b>Daily Content &amp; Engagement</b><small>SEO, local reach &amp; useful posts</small></span><span className="social-channel-arrow">→</span></a>
     </nav>
 
     <div className="social-marketing-accordion">
