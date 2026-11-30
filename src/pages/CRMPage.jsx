@@ -159,6 +159,18 @@ export default function CRMPage({ user, profile }) {
     if (duplicatePhoneRows.length && !window.confirm('This mobile number already exists on ' + duplicatePhoneRows.length + ' CRM record(s). Add another enquiry anyway?')) return
     setManualSaving(true)
     setMessage('')
+    const sourceByChannel = {
+      'Manual / Walk-in': 'manual',
+      'Phone call': 'phone',
+      'WhatsApp': 'whatsapp',
+      'Referral': 'referral',
+      'Channel Partner': 'channel_partner',
+      'Facebook': 'facebook',
+      'Instagram': 'instagram',
+      'YouTube': 'youtube',
+      'Website': 'website',
+      'Other': 'other'
+    }
     const payload = {
       buyer_name: name,
       buyer_phone: '+91' + tenDigits,
@@ -167,21 +179,26 @@ export default function CRMPage({ user, profile }) {
       budget_range: manualDraft.budget_range || null,
       heard_about: manualDraft.heard_about || 'Manual / Walk-in',
       message: manualDraft.message.trim() || null,
-      source: 'manual',
+      source: sourceByChannel[manualDraft.heard_about] || 'manual',
       status: 'new',
       assigned_to: manualDraft.assigned_to || null
     }
-    const result = await supabase.from('enquiries').insert(payload).select('id').single()
-    if (result.error) {
-      setMessage('Unable to add enquiry: ' + result.error.message)
-    } else {
-      setMessage('Manual enquiry added successfully.')
+    try {
+      // Do not request a returned row here: Supabase INSERT can be permitted by RLS
+      // while SELECT on the inserted row is restricted. The old .select().single()
+      // caused valid inserts to be reported as failures under those policies.
+      const { error } = await supabase.from('enquiries').insert(payload)
+      if (error) throw error
       setManualDraft({ buyer_name: '', buyer_phone: '', city_town: '', interest: 'Plots / Land', budget_range: '', heard_about: 'Manual / Walk-in', message: '', assigned_to: '' })
       setShowManualForm(false)
       setPeriod('all')
       await load()
+      setMessage('Manual enquiry saved successfully.')
+    } catch (error) {
+      setMessage('Unable to save enquiry: ' + (error?.message || 'Please check your connection and database permissions.'))
+    } finally {
+      setManualSaving(false)
     }
-    setManualSaving(false)
   }
 
   const update = async (id, patch) => {
@@ -216,12 +233,12 @@ export default function CRMPage({ user, profile }) {
         <label>City / Town<input value={manualDraft.city_town} onChange={event => setManualDraft({ ...manualDraft, city_town: event.target.value })} placeholder="e.g. Vellore, Katpadi"/></label>
         <label>Interested in<select value={manualDraft.interest} onChange={event => setManualDraft({ ...manualDraft, interest: event.target.value })}><option>Plots / Land</option><option>Residential Property</option><option>Commercial Property</option><option>General enquiry</option><option>Other</option></select></label>
         <label>Budget<select value={manualDraft.budget_range} onChange={event => setManualDraft({ ...manualDraft, budget_range: event.target.value })}><option value="">Not specified</option><option>Below ₹5L</option><option>₹6–10L</option><option>₹10–15L</option><option>₹15–20L</option><option>₹20–30L</option><option>Above ₹30L</option></select></label>
-        <label>Enquiry source<select value={manualDraft.heard_about} onChange={event => setManualDraft({ ...manualDraft, heard_about: event.target.value })}><option>Manual / Walk-in</option><option>Phone call</option><option>WhatsApp</option><option>Referral</option><option>Channel Partner</option><option>Other</option></select></label>
+        <label>Enquiry source<select value={manualDraft.heard_about} onChange={event => setManualDraft({ ...manualDraft, heard_about: event.target.value })}><option>Manual / Walk-in</option><option>Phone call</option><option>WhatsApp</option><option>Referral</option><option>Channel Partner</option><option>Facebook</option><option>Instagram</option><option>YouTube</option><option>Website</option><option>Other</option></select></label>
         <label>Assign agent<select value={manualDraft.assigned_to} onChange={event => setManualDraft({ ...manualDraft, assigned_to: event.target.value })}><option value="">Unassigned</option>{agents.map(agent => <option key={agent.id} value={agent.id}>{agent.full_name || 'Agent'}</option>)}</select></label>
         <label className="crm4-manual-notes">Notes / requirement<textarea rows="3" value={manualDraft.message} onChange={event => setManualDraft({ ...manualDraft, message: event.target.value })} placeholder="Customer requirement, preferred location, call details…"/></label>
       </div>
       {duplicatePhoneRows.length > 0 && <p className="crm4-duplicate-warning">This number already appears on {duplicatePhoneRows.length} CRM record(s). You can still add a separate enquiry after confirmation; existing records will not be changed.</p>}
-      <div className="crm4-manual-footer"><small>New entries are saved as <b>New</b> and source <b>Manual</b>.</small><button type="submit" className="btn btn-primary" disabled={manualSaving}>{manualSaving ? 'Saving…' : 'Save Enquiry'}</button></div>
+      <div className="crm4-manual-footer"><small>New entries are saved as <b>New</b>; source reports use the selected channel.</small><button type="submit" className="btn btn-primary" disabled={manualSaving}>{manualSaving ? 'Saving…' : 'Save Enquiry'}</button></div>
     </form>}
     {busy ? <div className="crm4-loading">Loading your CRM performance…</div> : <>
       <div className="crm4-summary"><span>{periodLabel}</span><span>{admin ? 'Administrator view · all permitted enquiries' : 'Agent view · enquiries assigned to you'}</span></div>
