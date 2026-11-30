@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Clock3, ExternalLink, Pause, Play, RefreshCw, Youtube, ChevronDown } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
-const PAGE_SIZE = 50
+const PAGE_SIZE = 3
 const statusLabel = (status, attempts = 0) => {
   if (status === 'pending' && attempts > 0) return 'Retry scheduled'
   return ({
@@ -236,7 +236,10 @@ export default function YouTubeShortsAutomationPanel({ user }) {
           {post.video_url && <a href={post.video_url} target="_blank" rel="noreferrer" aria-label="Open published Short"><ExternalLink size={15}/></a>}
           {post.last_error && <small className="youtube-shorts-error">Error recorded: {indiaTime(post.updated_at)} · {post.last_error}</small>}
         </article>) : <p className="muted">No YouTube Shorts have been queued yet. The next automation run will scan approved listings automatically.</p>}
-        {hasMore && <button className="btn btn-outline youtube-shorts-more" type="button" disabled={loadingMore} onClick={loadMore}><ChevronDown size={14}/>{loadingMore ? 'Loading…' : 'Load older queue records'}</button>}
+        <div className="youtube-shorts-history-actions">
+          {hasMore && <button className="btn btn-outline youtube-shorts-more" type="button" disabled={loadingMore} onClick={loadMore}><ChevronDown size={14}/>{loadingMore ? 'Loading…' : 'Show more history'}</button>}
+          {posts.length > 3 && <button className="btn btn-outline youtube-shorts-more" type="button" disabled={loadingMore} onClick={() => { setPosts(current => current.slice(0, 3)); setHasMore(true) }}>Show less</button>}
+        </div>
       </div>
       <small className="youtube-shorts-footnote"><Clock3 size={13}/> The YouTube queue is checked hourly through GitHub Actions. Each property's seven-day cooldown is enforced independently, including manual workflow runs. Existing Facebook and Instagram workflows are independent.</small>
     </>}
@@ -255,7 +258,7 @@ export default function YouTubeShortsAutomationPanel({ user }) {
       .youtube-shorts-history{display:grid;gap:8px;margin-top:15px}.youtube-shorts-rotation{margin-top:15px}.youtube-shorts-history-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}.youtube-shorts-history-heading b{font-size:13px;color:#20364b}.youtube-shorts-history-heading small{font-size:10px;color:#718078}
       .youtube-shorts-history article{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:10px;border:1px solid #edf1ef;border-radius:8px}.youtube-shorts-history article.youtube-property-row{grid-template-columns:minmax(0,1fr) auto;align-items:start}.youtube-property-row .youtube-shorts-item-main{gap:5px}.youtube-property-row .youtube-shorts-item-main small{overflow-wrap:anywhere}.youtube-property-row .youtube-shorts-item-main small b{font-weight:700}.youtube-shorts-item-main{display:grid;gap:4px;min-width:0}.youtube-shorts-history article strong{font-size:12px;color:#40564b;overflow-wrap:anywhere}.youtube-shorts-history article small{font-size:10px;color:#718078;line-height:1.45}.youtube-shorts-history article>a{display:grid;place-items:center;color:#2764a5}.youtube-shorts-history article>.youtube-shorts-error{grid-column:1/-1;color:#b42318;overflow-wrap:anywhere}
       .youtube-shorts-status{font-size:10px;font-weight:700;white-space:nowrap}.youtube-shorts-status.status-published{color:#18794e}.youtube-shorts-status.status-failed,.youtube-shorts-status.status-review_required,.youtube-shorts-status.status-rejected{color:#b42318}.youtube-shorts-status.status-pending,.youtube-shorts-status.status-processing{color:#8a5a12}
-      .youtube-shorts-more{justify-self:center;margin-top:5px}.youtube-shorts-footnote{display:flex;align-items:center;gap:5px;margin-top:12px}
+      .youtube-shorts-history-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.youtube-shorts-more{justify-self:center;margin-top:5px}.youtube-shorts-footnote{display:flex;align-items:center;gap:5px;margin-top:12px}
       @media(max-width:760px){.youtube-shorts-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
       @media(max-width:560px){.youtube-shorts-schedule{grid-template-columns:1fr}.youtube-shorts-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.youtube-shorts-history article{grid-template-columns:minmax(0,1fr) auto}.youtube-shorts-history article>a{grid-column:2}.youtube-shorts-privacy{align-items:flex-start;flex-direction:column}}
     `}
