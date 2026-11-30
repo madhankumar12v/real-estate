@@ -37,6 +37,30 @@ export default function YouTubeShortsAutomationPanel({ user }) {
   const [rotationVisibleCount, setRotationVisibleCount] = useState(PAGE_SIZE)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const [connection, setConnection] = useState(null)
+  const [checkingConnection, setCheckingConnection] = useState(false)
+  const [connectionError, setConnectionError] = useState('')
+
+  const checkYouTubeConnection = async () => {
+    setCheckingConnection(true)
+    setConnectionError('')
+    try {
+      const { data, error: sessionError } = await supabase.auth.getSession()
+      if (sessionError) throw sessionError
+      if (!data.session?.access_token) throw new Error('Your session has expired. Please sign in again.')
+      const response = await fetch('/api/youtube/check-connection', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + data.session.access_token }
+      })
+      const result = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(result.error || 'YouTube connection check failed.')
+      setConnection(result)
+    } catch (err) {
+      setConnectionError(err?.message || 'Could not check YouTube connection.')
+    } finally {
+      setCheckingConnection(false)
+    }
+  }
 
   const load = async () => {
     setBusy(true)
@@ -154,6 +178,23 @@ export default function YouTubeShortsAutomationPanel({ user }) {
       <button className="btn btn-outline" type="button" onClick={load} disabled={busy}><RefreshCw size={14}/>{busy ? 'Refreshing…' : 'Refresh'}</button>
     </div>
 
+    <section className="youtube-connection-card" aria-label="YouTube channel connection">
+      <div className="youtube-connection-heading">
+        <div><b>YouTube channel connection</b><small>Uses the saved Cloudflare secrets to request a short-lived access token and read your channel. No token values are shown or stored in the dashboard.</small></div>
+        <button className="btn btn-outline" type="button" onClick={checkYouTubeConnection} disabled={checkingConnection}><RefreshCw size={14}/>{checkingConnection ? 'Checking…' : 'Check YouTube Connection'}</button>
+      </div>
+      <div className="youtube-connection-result">
+        <span className={'youtube-connection-status '+(connection?.status==='LIVE'?'is-live':connection?'is-warning':'')}>{connection?.status || 'NOT CHECKED'}</span>
+        <div>
+          <strong>{connection?.channel?.title || (connection?.status==='LIVE'?'YouTube channel verified':'')}</strong>
+          <p>{connection?.message || 'Run a check to verify the saved refresh token and channel access.'}</p>
+          {connection?.checkedAt && <small>Last checked: {indiaTime(connection.checkedAt)}</small>}
+        </div>
+      </div>
+      {connectionError && <p className="youtube-connection-error" role="alert">{connectionError}</p>}
+      <small className="youtube-connection-secrets">Required Cloudflare secrets: YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET and YOUTUBE_REFRESH_TOKEN. YOUTUBE_CHANNEL_ID is optional but recommended to detect connecting the wrong channel. This check does not upload or publish a video.</small>
+    </section>
+
     {error && <p className="social-token-error" role="alert">{error}</p>}
     {message && <p className="youtube-shorts-success" role="status">{message}</p>}
 
@@ -252,6 +293,22 @@ export default function YouTubeShortsAutomationPanel({ user }) {
     </>}
     <style>{`
       .youtube-shorts-panel{margin-top:16px;padding:15px;border:1px solid #e4ece8;border-radius:12px;background:#fff}
+      .youtube-connection-card{margin:14px 0;padding:15px;border:1px solid #e4ece8;border-radius:11px;background:#fbfdfc}
+      .youtube-connection-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+      .youtube-connection-heading>div{display:grid;gap:5px;min-width:0;flex:1}
+      .youtube-connection-heading b{font-size:14px;color:#20364b}
+      .youtube-connection-heading small,.youtube-connection-secrets{font-size:11px;line-height:1.55;color:#718078}
+      .youtube-connection-result{display:flex;align-items:flex-start;gap:12px;margin-top:13px;padding:12px;border:1px solid #e8eeeb;border-radius:9px;background:#fff}
+      .youtube-connection-status{flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:.04em;padding:6px 9px;border-radius:20px;background:#f1f3f2;color:#69756e}
+      .youtube-connection-status.is-live{background:#eaf7ee;color:#217343}
+      .youtube-connection-status.is-warning{background:#fff5e6;color:#936018}
+      .youtube-connection-result>div{min-width:0;flex:1}
+      .youtube-connection-result strong{font-size:13px;color:#20364b}
+      .youtube-connection-result p{margin:3px 0 0;font-size:12px;line-height:1.5;color:#65756b}
+      .youtube-connection-result small{display:block;margin-top:6px;font-size:10px;color:#718078}
+      .youtube-connection-secrets{display:block;margin-top:11px}
+      .youtube-connection-error{margin:9px 0 0;color:#b42318;font-size:12px}
+
       .youtube-shorts-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
       .youtube-shorts-heading>div{display:grid;gap:5px}.youtube-shorts-heading b{display:flex;align-items:center;gap:7px;color:#20364b;font-size:14px}.youtube-shorts-heading small,.youtube-shorts-note,.youtube-shorts-footnote{font-size:11px;line-height:1.55;color:#718078}
       .youtube-shorts-control-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:14px;padding:13px;border:1px solid #e8eeeb;border-radius:10px;background:#fbfdfc}
