@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { PauseCircle, PlayCircle, RefreshCw, ShieldCheck, Facebook, Instagram, Check, X, Trash2, ExternalLink, CalendarDays, Eye, MessageCircle, Users } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
-export default function SocialAutomationPage({user, platformFilter = null, overviewOnly = false, settingsOnly = false, historyOnly = false}){
+export default function SocialAutomationPage({user, platformFilter = null, overviewOnly = false, settingsOnly = false, historyOnly = false, propertyManagerOnly = false}){
   const [settings,setSettings]=useState(null)
   const [runtime,setRuntime]=useState(null)
   const [counts,setCounts]=useState({facebookQueued:0,instagramQueued:0,facebookFailed:0,instagramFailed:0,facebookRejected:0,instagramRejected:0,facebookReview:0,instagramReview:0,facebookPublished:0,instagramPublished:0})
@@ -155,7 +155,7 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
   return <section className="section page-section instagram-publishing-page">
     {notice&&<div className="instagram-publishing-notice" role="status">{notice}</div>}
     {error&&<div className="instagram-publishing-error" role="alert">{error}</div>}
-    {!platformFilter&&!overviewOnly&&!historyOnly&&<>
+    {!propertyManagerOnly&&!platformFilter&&!overviewOnly&&!historyOnly&&<>
     <div className="instagram-publishing-heading">
       <div><span className="eyebrow">MRSA PROPERTIES · ADMIN</span><h1>Auto Marketing 3.0</h1><p className="muted">All currently admin-approved properties are automatically queued for Facebook and Instagram. The scheduler publishes every 15 minutes during 10:00 AM–10:00 PM IST, with a rolling 7-day property cycle.</p></div>
       <div className="instagram-publishing-actions"><button className="btn btn-outline" onClick={load} disabled={loading}><RefreshCw size={15}/> Refresh</button><Link className="btn btn-outline" to="/admin">← Admin dashboard</Link></div>
@@ -359,7 +359,7 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
       </div>:<div className="instagram-empty" style={{marginTop:14}}>No property posts or queue items found.</div>}
     </section>
     </>}
-    {!overviewOnly&&!settingsOnly&&<section className="instagram-publishing-panel" style={{marginTop:18}}>
+    {!propertyManagerOnly&&!overviewOnly&&!settingsOnly&&<section className="instagram-publishing-panel" style={{marginTop:18}}>
       <h2 style={{margin:'0 0 6px'}}>History · Recently posted</h2>
       <p className="muted" style={{margin:0}}>Latest published property posts across both platforms.</p>
       {[...visibleRows].filter(row=>row.latest).sort((a,b)=>new Date(b.latest.published_at||0)-new Date(a.latest.published_at||0)).slice(0,8).length?<div style={{display:'grid',gap:10,marginTop:14}}>
