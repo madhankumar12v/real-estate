@@ -52,7 +52,7 @@ const downloadReport = (rows, agents, periodLabel) => {
     ['Agent', 'Total', 'Closed', 'Interested', 'Open'],
     ...[...new Set(rows.map(row => row.assigned_to || 'unassigned'))].map(id => {
       const mine = rows.filter(row => (row.assigned_to || 'unassigned') === id)
-      return [id === 'unassigned' ? 'Unassigned' : agentName(id), mine.length, mine.filter(row => normaliseStage(row.status) === 'Closed').length, mine.filter(row => normaliseStage(row.status) === 'Hot').length, mine.filter(row => !['closed', 'not_interested'].includes(normaliseStage(row.status))).length]
+      return [id === 'unassigned' ? 'Unassigned' : agentName(id), mine.length, mine.filter(row => normaliseStage(row.status) === 'Closed').length, mine.filter(row => normaliseStage(row.status) === 'Hot').length, mine.filter(row => !['Closed', 'Not_interested'].includes(normaliseStage(row.status))).length]
     })
   ]
   const content = '\uFEFF' + sections.map(line => line.map(csvCell).join(',')).join('\r\n')
@@ -134,7 +134,7 @@ export default function CRMPage({ user, profile }) {
   const stats = useMemo(() => {
     const total = periodRows.length
     const count = stage => periodRows.filter(row => normaliseStage(row.status) === stage).length
-    const closed = count('closed')
+    const closed = count('Closed')
     const active = periodRows.filter(row => !['closed', 'not_interested'].includes(normaliseStage(row.status))).length
     const previousStart = periodStart ? new Date(periodStart.getTime() - (period === '7d' ? 7 : period === '30d' ? 30 : 90) * 86400000) : null
     const previous = previousStart ? rows.filter(row => {
