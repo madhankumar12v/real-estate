@@ -12,7 +12,7 @@ export default function FacebookPublishingPage(){
         <p className="muted">Facebook publishing is fully automated for website-approved properties. Posts follow the automatic 7-day property rotation; no manual post creation or separate social approval is needed.</p>
       </div>
       <div className="instagram-publishing-actions">
-        <Link className="btn btn-outline" to="/admin">← Admin dashboard</Link>
+        <Link className="btn btn-outline" to="/admin/facebook-leads">Facebook Comment Leads</Link><Link className="btn btn-outline" to="/admin">← Admin dashboard</Link>
       </div>
     </div>
     <SocialAutomationPage propertyManagerOnly />
