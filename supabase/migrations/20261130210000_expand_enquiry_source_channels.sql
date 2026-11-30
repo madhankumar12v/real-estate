@@ -16,5 +16,7 @@ alter table public.enquiries
     'channel_partner',
     'facebook',
     'instagram',
-    'youtube'
+    'youtube',
+    '99acres',
+    'olx'
   ));
