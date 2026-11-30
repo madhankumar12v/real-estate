@@ -102,3 +102,11 @@
 .crm4-record-notes summary{cursor:pointer;color:var(--green);font-size:12px;font-weight:700;list-style-position:inside}
 .crm4-record-notes textarea{margin-top:10px;min-height:220px}
 @media(max-width:650px){.crm4-bulkbar{align-items:stretch}.crm4-bulkbar>*{width:100%}.crm4-bulkbar>span{margin:0}.crm4-pagination-top{align-items:flex-start;flex-direction:column}.crm4-pagination{justify-content:space-between}.crm4-pagination .btn{padding:8px 10px}}
+
+
+/* CRM 4.1: duplicate visibility and reliable long-note editing. */
+.crm4-duplicate-flag{display:inline-block!important;width:fit-content;margin-top:6px;padding:5px 8px;border-radius:6px;background:#fff7ed;color:#9a3412!important;font-weight:700}
+.crm4-notes-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+.crm4-notes-footer small{color:var(--muted);font-size:11px;font-weight:400}
+.crm4-notes-footer .btn{white-space:nowrap}
+@media(max-width:560px){.crm4-notes-footer{align-items:stretch;flex-direction:column}.crm4-notes-footer .btn{width:100%}}
