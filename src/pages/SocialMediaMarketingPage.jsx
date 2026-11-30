@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Facebook, Instagram, Youtube, LayoutDashboard, History, ShieldCheck, Settings2, Wrench, ChevronDown, Clock3, RefreshCw, BookOpen, MapPin, MessageSquareText, Sparkles, CalendarDays } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import SocialAutomationPage from './SocialAutomationPage'
+import DailyContentAutomationPanel from './DailyContentAutomationPanel'
 import YouTubeShortsAutomationPanel from './YouTubeShortsAutomationPanel'
 
 export default function SocialMediaMarketingPage({ user }) {
@@ -127,7 +128,7 @@ export default function SocialMediaMarketingPage({ user }) {
             <details id="social-daily-content" className="social-marketing-accordion-item">
         <summary><span className="social-marketing-accordion-icon content"><BookOpen size={18}/></span><span className="social-marketing-accordion-copy"><b>Daily Content &amp; Engagement</b><small>Daily image and text content for organic reach, local discovery and website visits.</small></span><ChevronDown className="social-marketing-chevron" size={19}/></summary>
         <div className="social-marketing-accordion-body">
-          <div className="daily-content-intro"><div><span className="eyebrow">ORGANIC CONTENT STUDIO</span><h2>Make MrSa useful every day</h2><p>Build trust with buyers through helpful, original posts—not only property advertisements.</p></div><span className="daily-content-status">Publishing not connected</span></div>
+          <div className="daily-content-intro"><div><span className="eyebrow">ORGANIC CONTENT STUDIO</span><h2>Make MrSa useful every day</h2><p>Build trust with buyers through helpful, original posts—not only property advertisements.</p></div><span className="daily-content-status">Daily publishing</span></div>
           <div className="daily-content-grid">
             <article><span><MapPin size={17}/></span><b>Local property insights</b><p>Vellore, Katpadi, Ranipet, Arcot and nearby area highlights, connectivity and locality guides.</p></article>
             <article><span><ShieldCheck size={17}/></span><b>Buyer education</b><p>Plot document checks, patta, approvals, registration, site visits and safe buying tips.</p></article>
@@ -135,16 +136,7 @@ export default function SocialMediaMarketingPage({ user }) {
             <article><span><MessageSquareText size={17}/></span><b>Engagement posts</b><p>Polls, questions, quizzes, festival greetings and prompts that invite genuine discussion.</p></article>
           </div>
           <div className="daily-content-calendar"><h3><CalendarDays size={17}/> Suggested weekly content rotation</h3><div><b>Monday</b><span>Local area spotlight</span></div><div><b>Tuesday</b><span>Buyer education / document tip</span></div><div><b>Wednesday</b><span>Property feature or project highlight</span></div><div><b>Thursday</b><span>Real-estate FAQ or myth vs fact</span></div><div><b>Friday</b><span>Engagement question or poll</span></div><div><b>Saturday</b><span>Local market and investment insight</span></div><div><b>Sunday</b><span>Weekly recap and brand/community post</span></div></div>
-          <section className="daily-content-monitor" aria-label="Daily content publishing monitor">
-            <div className="daily-content-monitor-heading"><div><b>Daily Content publishing monitor</b><small>Destination setup and queue health</small></div><span>NOT CONFIGURED</span></div>
-            <div className="daily-content-monitor-grid">
-              <article><b>Facebook</b><strong>Not connected</strong><small>Daily content queue not created</small></article>
-              <article><b>Instagram</b><strong>Not connected</strong><small>Daily content queue not created</small></article>
-              <article><b>Published</b><strong>—</strong><small>No daily-content publish records</small></article>
-              <article><b>Queue / Failed / Rejected</b><strong>—</strong><small>No daily-content status records</small></article>
-            </div>
-            <p>Daily Content is currently a planning workspace only. It will not publish until its own content-generation, media, queue, destination-dispatch and history workflow is added. Existing Facebook/Instagram property posts and YouTube Shorts continue independently.</p>
-          </section>
+          <DailyContentAutomationPanel />
           <div className="daily-content-note"><b>SEO approach:</b> Link useful posts to relevant MrSa website pages or articles, use natural Vellore-area keywords, write original captions and add descriptive image alt text on the website. Social posts can support discovery and referral traffic, but do not directly guarantee higher Google rankings.</div>
           <div className="daily-content-build-note"><b>Automation status:</b> This section establishes the content plan only. Daily content generation, image creation, platform-specific scheduling and publishing still need a dedicated workflow and storage; no posts will be published by this section yet.</div>
         </div>
