@@ -63,8 +63,8 @@ export default function PlatformPropertyBreakdown({ platform }) {
   const successful = posts => posts.filter(post => post.status === 'published' || post.permalink)
   const latestPublished = posts => successful(posts).filter(post => post.published_at)
     .sort((a, b) => new Date(b.published_at) - new Date(a.published_at))[0] || null
-  const latestQueue = posts => posts.filter(post => ['publishing', 'approved', 'draft', 'failed', 'review_required'].includes(post.status))
-    .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))[0] || null
+  const latestQueue = posts => [...posts]
+    .sort((a, b) => new Date(b.updated_at || b.created_at || b.published_at || 0) - new Date(a.updated_at || a.created_at || a.published_at || 0))[0] || null
   const dateTime = value => value ? new Date(value).toLocaleString('en-IN', {
     timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short'
   }) + ' IST' : 'Not posted yet'
@@ -76,10 +76,14 @@ export default function PlatformPropertyBreakdown({ platform }) {
   const queueLabel = post => {
     if (!post) return 'No active queue item'
     return ({
+      published: 'Published successfully',
       publishing: 'Publishing now',
-      approved: 'Queued · waiting for publisher',
+      approved: 'Waiting for the next publishing run',
+      queued: 'Waiting for the next publishing run',
+      waiting: 'Waiting for the next publishing run',
+      retry_scheduled: 'Retry scheduled',
       draft: 'Draft · not approved',
-      failed: 'Failed · manual review needed',
+      failed: post.next_attempt_at && new Date(post.next_attempt_at).getTime() > Date.now() ? 'Retry scheduled' : 'Failed · review needed',
       review_required: 'Verify in Meta · locked'
     })[post.status] || 'No active queue item'
   }
@@ -100,7 +104,7 @@ export default function PlatformPropertyBreakdown({ platform }) {
           return <article className="mrsa-property-breakdown-card" key={row.id}>
             <div className="mrsa-property-breakdown-heading">
               <div><b>{row.title}</b><small>{row.city || 'Tamil Nadu'}</small></div>
-              <div className="mrsa-property-total"><strong>{published.length}</strong><small>Published posts</small></div>
+              <div className="mrsa-property-total"><strong>{published.length}</strong><small>Successful posts</small></div>
             </div>
             <div className="mrsa-property-platform-grid" style={{gridTemplateColumns:'1fr'}}>
               <div className="mrsa-property-platform">
@@ -108,6 +112,7 @@ export default function PlatformPropertyBreakdown({ platform }) {
                 <small>Last posted: {dateTime(latest?.published_at)}</small>
                 <small>Next eligible: {nextEligible(latest)}</small>
                 <small>Queue: {queueLabel(active)}</small>
+                {active?.status === 'published' && <small>Details: Latest queue record was published successfully</small>}
                 {active?.last_error && <small className="mrsa-property-error">Details: {active.last_error}</small>}
                 {active?.attempt_count > 0 && <small>Attempts: {active.attempt_count}</small>}
                 {active?.next_attempt_at && <small>Scheduled / next attempt: {dateTime(active.next_attempt_at)}</small>}
