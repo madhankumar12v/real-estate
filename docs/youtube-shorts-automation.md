@@ -1,15 +1,16 @@
 # MrSa automatic YouTube Shorts setup
 
-This workflow creates a vertical 9:16 photo-motion Short from each eligible approved listing and publishes at most one successful Short every Sunday at 10:30 AM India time (once every 7 days).
+This workflow checks the approved-property queue every hour and publishes at most one successful public Short per run. Each listing has its own seven-day cooldown, so another eligible listing can publish on the next hourly run.
 
 ## What it does
 
-- Scans approved listings and queues each listing once when it has at least two public HTTPS property photos.
+- Scans approved listings hourly and queues each eligible listing when it has at least two public HTTPS property photos.
+- Re-queues a previously published listing after its own seven-day cooldown while preserving every prior published queue row as history.
 - Renders a short 1080 × 1920 MP4 with gentle zoom, MrSa branding, property title/location/rate/contact details, and a quiet original synthesized audio bed.
 - Adds English metadata and a Tamil-friendly description.
 - Verifies the configured YouTube channel before upload.
 - Publishes with YouTube visibility set to **Public** and records the video URL, status, privacy and errors in Supabase.
-- If a listing fails to render or upload, records the error and continues to the next eligible listing in the same weekly run. Temporary errors are retried on a later weekly run; ambiguous upload outcomes are held as `review_required` to prevent duplicates.
+- If a listing fails to render or upload, records the error and continues to the next eligible listing in the same hourly run. Temporary errors are retried; ambiguous upload outcomes are held as `review_required` to prevent duplicates.
 - Does not read, update, delete, or retry any Facebook/Instagram queue rows.
 
 This is template-based image animation, not generative AI footage. It does not call a paid AI video provider.
@@ -49,8 +50,8 @@ The database setting is disabled by default, so an administrator must enable aut
 
 ## Schedule and limits
 
-- Scheduled run: every Sunday at 10:30 AM Asia/Kolkata (7-day interval).
-- Maximum: one successfully published Short in any rolling seven-day period. The runner also enforces this cooldown for manual workflow dispatches. If a queue item fails, the runner continues through the next due items (up to 50 per run) until one succeeds or the batch is exhausted.
+- Scheduled run: every hour through GitHub Actions (`0 * * * *` UTC; :30 minutes past each hour in India).
+- Maximum: one successfully published Short per hourly run. The seven-day cooldown applies separately to each listing, not globally to the channel. The database prevents duplicate active queue rows, and the runner also enforces one active run at a time. If a queue item fails, the runner continues through due items (up to 50 per run) until one succeeds or the batch is exhausted.
 - Eligible source: approved listing with at least two public HTTPS photos.
 - Output: vertical 1080 × 1920, about 8–24 seconds, suitable for Shorts.
 - Deterministic failures are retried up to three attempts; each failed item is skipped so another property can proceed. Ambiguous network outcomes become `review_required` to prevent duplicate uploads.
