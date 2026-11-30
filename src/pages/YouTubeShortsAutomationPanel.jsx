@@ -50,8 +50,8 @@ export default function YouTubeShortsAutomationPanel({ user }) {
           .select('id,listing_id,status,attempt_count,next_attempt_at,processing_started_at,video_id,video_url,last_error,created_at,updated_at,published_at,listing:listings(title,city)')
           .order('created_at', { ascending: false }).range(0, PAGE_SIZE - 1),
         supabase.from('youtube_shorts')
-          .select('listing_id,status,created_at,published_at,listing:listings(title,city)')
-          .not('listing_id', 'is', null).order('published_at', { ascending: false }).limit(1000),
+          .select('id,listing_id,status,attempt_count,next_attempt_at,processing_started_at,published_at,last_error,created_at,updated_at,listing:listings(title,city)')
+          .not('listing_id', 'is', null).order('updated_at', { ascending: false }).limit(1000),
         ...statuses.map(status => supabase.from('youtube_shorts').select('id', { count: 'exact', head: true }).eq('status', status))
       ])
       if (settingResult.error) throw settingResult.error
@@ -120,16 +120,28 @@ export default function YouTubeShortsAutomationPanel({ user }) {
   const latestPublished = settings?.last_published_at || posts.find(post => post.status === 'published')?.published_at
   const propertyCycles = Object.values((rotationRows || []).reduce((groups, row) => {
     const key = row.listing_id
-    if (!groups[key]) groups[key] = { listingId: key, title: row.listing?.title || 'Property listing', city: row.listing?.city || 'Location not available', publishedCount: 0, latestPublished: null, activeStatus: null, latestFailure: null }
+    if (!groups[key]) groups[key] = {
+      listingId: key,
+      title: row.listing?.title || 'Property listing',
+      city: row.listing?.city || 'Location not available',
+      publishedCount: 0,
+      latestPublished: null,
+      latestQueueRecord: null,
+      latestError: null
+    }
     const item = groups[key]
     if (row.status === 'published') {
       item.publishedCount += 1
-      if (!item.latestPublished || new Date(row.published_at) > new Date(item.latestPublished)) item.latestPublished = row.published_at
+      if (!item.latestPublished || new Date(row.published_at || 0) > new Date(item.latestPublished)) item.latestPublished = row.published_at
     }
-    if (['pending', 'processing', 'review_required'].includes(row.status)) item.activeStatus = row.status
-    if (row.status === 'failed' && (!item.latestFailure || new Date(row.created_at) > new Date(item.latestFailure))) item.latestFailure = row.created_at
+    if (!item.latestQueueRecord || new Date(row.updated_at || row.created_at || 0) > new Date(item.latestQueueRecord.updated_at || item.latestQueueRecord.created_at || 0)) {
+      item.latestQueueRecord = row
+    }
+    if (row.last_error && (!item.latestError || new Date(row.updated_at || row.created_at || 0) > new Date(item.latestError.updated_at || item.latestError.created_at || 0))) {
+      item.latestError = row
+    }
     return groups
-  }, {})).sort((a,b) => new Date(b.latestPublished || 0) - new Date(a.latestPublished || 0) || a.title.localeCompare(b.title))
+  }, {})).sort((a,b) => new Date(b.latestPublished || b.latestQueueRecord?.updated_at || 0) - new Date(a.latestPublished || a.latestQueueRecord?.updated_at || 0) || a.title.localeCompare(b.title))
   const cooldownEnd = value => value ? new Date(new Date(value).getTime() + 7 * 24 * 60 * 60 * 1000).toISOString() : null
   const nextRun = settings?.next_run_at || nextHourlySlot(new Date())
 
@@ -186,10 +198,24 @@ export default function YouTubeShortsAutomationPanel({ user }) {
         {propertyCycles.length ? propertyCycles.map(item => {
           const nextEligible = cooldownEnd(item.latestPublished)
           const cooldownActive = nextEligible && new Date(nextEligible) > new Date()
-          const state = item.activeStatus === 'processing' ? 'Creating video' : item.activeStatus === 'review_required' ? 'Needs review' : item.activeStatus === 'pending' ? 'Queued / waiting' : cooldownActive ? '7-day cooldown' : item.latestPublished ? 'Cooldown complete' : 'No successful publish yet'
-          return <article key={item.listingId}>
-            <div className="youtube-shorts-item-main"><strong>{item.title}</strong><small>{item.city} · Successful Shorts: {item.publishedCount}</small><small>Last published: {indiaTime(item.latestPublished)} · Next eligible after: {indiaTime(nextEligible)}</small></div>
-            <span className={'youtube-shorts-status ' + (cooldownActive ? 'status-pending' : 'status-published')}>{state}</span>
+          const queueRecord = item.latestQueueRecord
+          const queueStatus = queueRecord?.status || 'not_queued'
+          const queueLabel = queueStatus === 'not_queued' ? 'Not queued' : statusLabel(queueStatus, queueRecord?.attempt_count)
+          const detailText = queueRecord?.last_error || (queueStatus === 'not_queued' ? 'No YouTube queue record' : queueStatus === 'pending' ? 'Waiting for the next hourly publishing run' : queueStatus === 'processing' ? 'Video creation or publishing is in progress' : queueStatus === 'published' ? 'Latest queue record was published successfully' : queueStatus === 'rejected' ? 'Publishing was rejected' : queueStatus === 'failed' ? 'Publishing attempt failed' : queueStatus === 'review_required' ? 'Requires manual verification; automatic retry is paused' : queueLabel)
+          const scheduledAttempt = queueRecord?.next_attempt_at || (queueStatus === 'pending' ? nextRun : null)
+          const errorRecord = item.latestError
+          return <article key={item.listingId} className="youtube-property-row">
+            <div className="youtube-shorts-item-main">
+              <strong>{item.title}</strong>
+              <small>{item.city} · Successful Shorts: {item.publishedCount}</small>
+              <small>Last posted: {indiaTime(item.latestPublished)}</small>
+              <small>Next eligible: {indiaTime(nextEligible)}{cooldownActive ? ' · 7-day cooldown active' : ''}</small>
+              <small>Queue: <b className={'youtube-shorts-status status-' + queueStatus}>{queueLabel}</b></small>
+              <small>Details: {detailText}</small>
+              <small>Scheduled / next attempt: {indiaTime(scheduledAttempt)}</small>
+              {errorRecord?.last_error && <small className="youtube-shorts-error">Error recorded: {indiaTime(errorRecord.updated_at || errorRecord.created_at)} · {errorRecord.last_error}</small>}
+            </div>
+            <span className={'youtube-shorts-status ' + (queueStatus === 'failed' || queueStatus === 'rejected' || queueStatus === 'review_required' ? 'status-failed' : cooldownActive ? 'status-pending' : queueStatus === 'published' ? 'status-published' : 'status-pending')}>{queueStatus === 'failed' ? 'Failed' : queueStatus === 'rejected' ? 'Rejected' : queueStatus === 'review_required' ? 'Needs review' : cooldownActive ? '7-day cooldown' : item.latestPublished ? 'Cooldown complete' : queueLabel}</span>
           </article>
         }) : <p className="muted">No property rotation history is available yet.</p>}
       </div>
@@ -227,7 +253,7 @@ export default function YouTubeShortsAutomationPanel({ user }) {
       .youtube-shorts-stats span{display:grid;gap:3px;padding:11px;border:1px solid #e8eeeb;border-radius:9px;background:#fbfdfc;min-width:0}.youtube-shorts-stats b{font-size:20px;color:#20364b}.youtube-shorts-stats small{font-size:10px;color:#718078}
       .youtube-shorts-run{display:grid;gap:5px;margin-top:13px;padding:12px;border:1px solid #e8eeeb;border-radius:9px;background:#fbfdfc}.youtube-shorts-run>b{font-size:12px;color:#20364b}.youtube-shorts-run>small,.youtube-shorts-run>p{font-size:10px;color:#718078;margin:0;line-height:1.5}.youtube-shorts-run-status{font-size:11px;font-weight:700}.run-success{color:#18794e}.run-failed{color:#b42318}.run-running{color:#8a5a12}.run-never_run{color:#718078}
       .youtube-shorts-history{display:grid;gap:8px;margin-top:15px}.youtube-shorts-rotation{margin-top:15px}.youtube-shorts-history-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}.youtube-shorts-history-heading b{font-size:13px;color:#20364b}.youtube-shorts-history-heading small{font-size:10px;color:#718078}
-      .youtube-shorts-history article{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:10px;border:1px solid #edf1ef;border-radius:8px}.youtube-shorts-item-main{display:grid;gap:4px;min-width:0}.youtube-shorts-history article strong{font-size:12px;color:#40564b;overflow-wrap:anywhere}.youtube-shorts-history article small{font-size:10px;color:#718078;line-height:1.45}.youtube-shorts-history article>a{display:grid;place-items:center;color:#2764a5}.youtube-shorts-history article>.youtube-shorts-error{grid-column:1/-1;color:#b42318;overflow-wrap:anywhere}
+      .youtube-shorts-history article{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:10px;border:1px solid #edf1ef;border-radius:8px}.youtube-shorts-history article.youtube-property-row{grid-template-columns:minmax(0,1fr) auto;align-items:start}.youtube-property-row .youtube-shorts-item-main{gap:5px}.youtube-property-row .youtube-shorts-item-main small{overflow-wrap:anywhere}.youtube-property-row .youtube-shorts-item-main small b{font-weight:700}.youtube-shorts-item-main{display:grid;gap:4px;min-width:0}.youtube-shorts-history article strong{font-size:12px;color:#40564b;overflow-wrap:anywhere}.youtube-shorts-history article small{font-size:10px;color:#718078;line-height:1.45}.youtube-shorts-history article>a{display:grid;place-items:center;color:#2764a5}.youtube-shorts-history article>.youtube-shorts-error{grid-column:1/-1;color:#b42318;overflow-wrap:anywhere}
       .youtube-shorts-status{font-size:10px;font-weight:700;white-space:nowrap}.youtube-shorts-status.status-published{color:#18794e}.youtube-shorts-status.status-failed,.youtube-shorts-status.status-review_required,.youtube-shorts-status.status-rejected{color:#b42318}.youtube-shorts-status.status-pending,.youtube-shorts-status.status-processing{color:#8a5a12}
       .youtube-shorts-more{justify-self:center;margin-top:5px}.youtube-shorts-footnote{display:flex;align-items:center;gap:5px;margin-top:12px}
       @media(max-width:760px){.youtube-shorts-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
