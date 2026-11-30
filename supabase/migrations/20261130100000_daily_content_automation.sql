@@ -1,4 +1,13 @@
 -- Daily organic content automation for Facebook and Instagram.
+-- Keep YouTube's monitoring vocabulary aligned across channels.
+-- This only permits an explicit rejected state; no existing queue row is changed.
+alter table public.youtube_shorts
+  drop constraint if exists youtube_shorts_status_check;
+alter table public.youtube_shorts
+  add constraint youtube_shorts_status_check
+  check (status in ('pending','processing','published','failed','review_required','rejected'));
+
+
 -- Additive only. Existing property queues and publishing history are untouched.
 
 create table if not exists public.daily_content_posts (
