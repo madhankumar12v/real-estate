@@ -41,8 +41,9 @@ export default function SocialMediaMarketingPage({user}) {
       setChecking(false)
     }
   }
-  const connectionCard = (name,result,icon) => <article className="social-meta-card">
+  const connectionCard = (name,result,icon,accountName) => <article className="social-meta-card">
     <div className="social-meta-card-heading">{icon}<b>{name} account</b><span className={'social-meta-status '+((result?.status==='LIVE')?'is-live':result?'is-warning':'')}>{statusLabel(result?.status)}</span></div>
+    <strong className="social-meta-account-name">{result?.pageName || result?.username || result?.accountName || result?.name || accountName}</strong>
     <p>{result?.message || 'Run a connection check to verify the saved token.'}</p>
     {result?.publishing?.message && <small>Publishing permissions: {result.publishing.message}</small>}
   </article>
@@ -72,8 +73,8 @@ export default function SocialMediaMarketingPage({user}) {
       </div>
       {connectionError && <div className="instagram-publishing-error" role="alert">{connectionError}</div>}
       <div className="social-meta-grid">
-        {connectionCard('Facebook Page',connection?.facebook,<Facebook size={18}/>)}
-        {connectionCard('Instagram',connection?.instagram,<Instagram size={18}/>)}
+        {connectionCard('Facebook Page',connection?.facebook,<Facebook size={18}/>,'Mrsa Wealth Properties')}
+        {connectionCard('Instagram',connection?.instagram,<Instagram size={18}/>,'@mrsa_wealth_properties')}
       </div>
       <p className="social-meta-footnote">LIVE requires Meta to confirm both account access and the platform’s required publishing permissions. Permission verification uses Meta’s read-only token debugger; it does not publish a test post. Configure META_APP_ID and META_APP_SECRET in Cloudflare to enable permission-level checks.</p>
       {connection?.checkedAt && <small className="social-last-checked">Last checked: {new Date(connection.checkedAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})} IST</small>}
@@ -106,7 +107,7 @@ export default function SocialMediaMarketingPage({user}) {
       .social-meta-status{font-size:10px;font-weight:750;letter-spacing:.04em;padding:5px 8px;border-radius:20px;background:#f1f3f2;color:#69756e}
       .social-meta-status.is-live{background:#eaf7ee;color:#217343}
       .social-meta-status.is-warning{background:#fff5e6;color:#936018}
-      .social-meta-card p{margin:10px 0 0;color:#65756b;font-size:12px;line-height:1.5}
+      .social-meta-account-name{display:block;margin-top:10px;color:#263d30;font-size:14px;overflow-wrap:anywhere}.social-meta-card p{margin:7px 0 0;color:#65756b;font-size:12px;line-height:1.5}
       .social-meta-card small{display:block;margin-top:7px;color:#758279;font-size:11px;line-height:1.5}
       .social-meta-footnote,.social-last-checked{display:block;margin:12px 0 0;color:#748078;font-size:11px;line-height:1.55}
       .social-dashboard-section .instagram-publishing-heading{display:none}
