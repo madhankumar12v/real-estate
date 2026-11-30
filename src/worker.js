@@ -522,7 +522,7 @@ async function facebookGraphGet(env,path,params={}){
 async function syncFacebookCommentLeads(env){
  if(!env.SUPABASE_SERVICE_ROLE_KEY)throw new Error("SUPABASE_SERVICE_ROLE_KEY is not configured.");
  const pageId=String(env.FACEBOOK_PAGE_ID||"").trim();if(!pageId)throw new Error("FACEBOOK_PAGE_ID is missing from Cloudflare Worker variables.");
- const checkedAt=new Date().toISOString(),cutoff=Date.now()-30*86400000;let scanned=0,matched=0,postsScanned=0,skippedOld=0;
+ const checkedAt=new Date().toISOString(),cutoff=Date.now()-30*86400000;let scanned=0,detected=0,saved=0,postsScanned=0,skippedOld=0;
  try{
   const page=await facebookGraphGet(env,pageId,{fields:"id,name"});
   const postData=await facebookGraphGet(env,pageId+"/posts",{fields:"id,message,permalink_url,created_time",limit:20});
@@ -534,19 +534,21 @@ async function syncFacebookCommentLeads(env){
     scanned++;const txt=String(c.message||"").trim(),published=c.created_time||null;
     if(published&&new Date(published).getTime()<cutoff){skippedOld++;continue;}
     if(!txt||!isFacebookPropertyLead(txt))continue;
-    matched++;
-    await serviceRequest(env,"facebook_comment_leads?on_conflict=comment_id",{method:"POST",prefer:"resolution=merge-duplicates,return=minimal",body:{
+    detected++;
+    const persisted=await serviceRequest(env,"facebook_comment_leads?on_conflict=comment_id",{method:"POST",prefer:"resolution=merge-duplicates,return=representation",body:{
      comment_id:c.id,post_id:post.id,post_message:String(post.message||"").slice(0,2000),post_url:post.permalink_url||null,
      comment_url:c.permalink_url||post.permalink_url||null,author_name:c.from?.name||"Facebook user",author_id:c.from?.id||null,
      comment_text:txt,comment_published_at:published
     }});
+    if(!Array.isArray(persisted)||!persisted.some(row=>String(row.comment_id)===String(c.id)))throw new Error("Facebook detected a potential enquiry but Supabase did not confirm saving comment "+String(c.id)+". Check facebook_comment_leads table and database permissions.");
+    saved++;
    }
   }
-  const result={status:"success",page:page.name||"Facebook Page",postsScanned,scanned,matched,skippedOld,checkedAt};
-  await serviceRequest(env,"facebook_comment_sync_state?id=eq.1",{method:"PATCH",body:{last_sync_at:checkedAt,last_sync_status:"success",last_sync_message:"Scanned "+scanned+" comments across "+postsScanned+" recent Page posts; imported "+matched+" potential property enquiries."}}).catch(()=>{});
+  const result={status:"success",page:page.name||"Facebook Page",postsScanned,scanned,matched:detected,saved,skippedOld,checkedAt};
+  await serviceRequest(env,"facebook_comment_sync_state?id=eq.1",{method:"PATCH",body:{last_sync_at:checkedAt,last_sync_status:"success",last_sync_message:"Scanned "+scanned+" comments across "+postsScanned+" recent Page posts; detected "+detected+" potential enquiries and confirmed "+saved+" saved/upserted in the dashboard database."}}).catch(()=>{});
   return result;
  }catch(error){
-  await serviceRequest(env,"facebook_comment_sync_state?id=eq.1",{method:"PATCH",body:{last_sync_at:checkedAt,last_sync_status:"failed",last_sync_message:String(error?.message||"Facebook comment sync failed").slice(0,900)}}).catch(()=>{});
+  await serviceRequest(env,"facebook_comment_sync_state?id=eq.1",{method:"PATCH",body:{last_sync_at:checkedAt,last_sync_status:"failed",last_sync_message:"Sync failed after scanning "+scanned+" comments; "+detected+" potential enquiries detected and "+saved+" confirmed saved. "+String(error?.message||"Facebook comment sync failed").slice(0,700)}}).catch(()=>{});
   throw error;
  }
 }
