@@ -83,3 +83,22 @@
 .crm4-record-notes textarea:focus{outline:2px solid rgba(39,134,106,.18);border-color:var(--green)}
 @media(max-width:850px){.crm4-record{grid-template-columns:minmax(0,1fr)}.crm4-record-notes{grid-column:1/-1}}
 @media(max-width:560px){.crm4-record-notes textarea{min-height:240px;font-size:15px}}
+
+
+/* Scalable enquiry workspace: compact records, batch actions and paging. */
+.crm4-bulkbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px;background:#f7faf8;border:1px solid var(--line);border-radius:10px;margin:0 0 10px}
+.crm4-bulkbar>span{font-size:12px;color:var(--muted);font-weight:700;margin-right:auto}
+.crm4-bulkbar select,.crm4-pagination-top select{border:1px solid var(--line);border-radius:7px;padding:9px 10px;background:#fff;color:var(--navy);font-size:12px}
+.crm4-select-page,.crm4-row-select{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}
+.crm4-select-page input,.crm4-row-select input{width:16px;height:16px;accent-color:var(--green)}
+.crm4-pagination-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px;color:var(--muted);font-size:12px}
+.crm4-pagination-top label{display:flex;align-items:center;gap:8px}
+.crm4-pagination{display:flex;align-items:center;justify-content:center;gap:14px;padding:16px 0 2px;color:var(--muted);font-size:12px}
+.crm4-record-list{gap:8px}
+.crm4-record{padding:12px;gap:12px}
+.crm4-record-main{min-width:0}
+.crm4-row-select{margin-bottom:7px}
+.crm4-record-notes{border-top:1px solid #eef1f2;padding-top:9px}
+.crm4-record-notes summary{cursor:pointer;color:var(--green);font-size:12px;font-weight:700;list-style-position:inside}
+.crm4-record-notes textarea{margin-top:10px;min-height:220px}
+@media(max-width:650px){.crm4-bulkbar{align-items:stretch}.crm4-bulkbar>*{width:100%}.crm4-bulkbar>span{margin:0}.crm4-pagination-top{align-items:flex-start;flex-direction:column}.crm4-pagination{justify-content:space-between}.crm4-pagination .btn{padding:8px 10px}}
