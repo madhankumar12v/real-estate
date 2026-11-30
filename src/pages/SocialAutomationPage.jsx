@@ -10,7 +10,6 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
   const [propertyHistory,setPropertyHistory]=useState({facebook:[],instagram:[]})
   const [queuePosts,setQueuePosts]=useState({facebook:[],instagram:[]})
   const [dailyReport,setDailyReport]=useState({visitors:0,sessions:0,pageViews:0,whatsappClicks:0,enquiries:0,facebookToday:0,instagramToday:0})
-  const [propertyBreakdownVisibleCount,setPropertyBreakdownVisibleCount]=useState(3)
   const [workingPost,setWorkingPost]=useState('')
   const [rejectingPost,setRejectingPost]=useState(null)
   const [rejectReason,setRejectReason]=useState('')
@@ -210,39 +209,6 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
         <article className="mrsa-status-card"><span><i className="mrsa-status-dot failed"/> Facebook verify first</span><strong>{counts.facebookReview}</strong><small>Check Meta before retrying</small></article>
         <article className="mrsa-status-card"><span><i className="mrsa-status-dot failed"/> Instagram verify first</span><strong>{counts.instagramReview}</strong><small>Check Meta before retrying</small></article>
       </div>
-      <div className="mrsa-overview-table-head"><div><h3>Property-wise breakdown</h3><p className="muted">Published count, 7-day eligibility and actual queue state by platform. “Eligible now” does not mean a post is already queued.</p></div><span>{propertyRows.length} properties tracked</span></div>
-      <div className="mrsa-property-breakdown-list">
-        {propertyRows.length?propertyRows.slice(0,propertyBreakdownVisibleCount).map(row=>{
-          const facebookCount=row.facebook.filter(post=>post.status==='published'||post.permalink).length;
-          const instagramCount=row.instagram.filter(post=>post.status==='published'||post.permalink).length;
-          const total=facebookCount+instagramCount;
-          const latest=[...row.facebook.map(post=>({...post,platform:'Facebook'})),...row.instagram.map(post=>({...post,platform:'Instagram'}))].filter(post=>post.status==='published'||post.permalink).sort((a,b)=>new Date(b.published_at||0)-new Date(a.published_at||0))[0];
-          const platformDetails=(platform,posts,count)=> <div className="mrsa-property-platform">
-            <div className="mrsa-property-platform-title"><b>{platform==='facebook'?<Facebook size={15} color="#1877f2"/>:<Instagram size={15} color="#b43d83"/>}{platform==='facebook'?'Facebook':'Instagram'}</b><strong className={'mrsa-count '+(platform==='facebook'?'mrsa-count-facebook':'mrsa-count-instagram')}>{count} published</strong></div>
-            <small>Last posted: {formatPostedDate(latestSuccessful(posts)?.published_at)}</small>
-            <small>Next eligible: {formatNextEligible(latestSuccessful(posts)?.published_at)}</small>
-            <small>Queue: {platformQueueState(posts)}</small>
-            {platformQueueReason(posts)&&<small className="mrsa-property-error">Details: {platformQueueReason(posts)}</small>}
-            {latestQueueItem(posts)?.next_attempt_at&&<small>Scheduled / next attempt: {formatPostedDate(latestQueueItem(posts).next_attempt_at)}</small>}
-            {latestQueueItem(posts)?.last_attempt_at&&<small>Last attempt: {formatPostedDate(latestQueueItem(posts).last_attempt_at)}</small>}
-            {latestQueueItem(posts)?.last_error&&<small className="mrsa-property-error">Error recorded: {formatPostedDate(latestQueueItem(posts).updated_at||latestQueueItem(posts).last_attempt_at)}</small>}
-          </div>;
-          return <article className="mrsa-property-breakdown-card" key={row.id}>
-            <div className="mrsa-property-breakdown-heading"><div><b>{row.title}</b><small>{row.city||'Tamil Nadu'}</small></div><div className="mrsa-property-total"><strong>{total}</strong><small>Total posts</small></div></div>
-            <div className="mrsa-property-platform-grid">
-              {platformDetails('facebook',row.facebook,facebookCount)}
-              {platformDetails('instagram',row.instagram,instagramCount)}
-            </div>
-            <div className="mrsa-property-mix"><div className="mrsa-mix-track"><i className="mrsa-mix-facebook" style={{width:total?facebookCount/total*100+'%':'0%'}}/><i className="mrsa-mix-instagram" style={{width:total?instagramCount/total*100+'%':'0%'}}/></div><small>{latest?'Last posted: '+formatPostedDate(latest.published_at||latest.created_at):'Not published yet'}</small></div>
-          </article>
-        }):<div className="mrsa-overview-empty">{loading?'Loading property publishing data…':'No published property posts found yet. Once approved posts are published, they will appear here.'}</div>}
-      </div>
-      <div className="mrsa-property-breakdown-actions">
-        {propertyBreakdownVisibleCount<propertyRows.length&&<button className="btn btn-outline" type="button" onClick={()=>setPropertyBreakdownVisibleCount(current=>Math.min(current+3,propertyRows.length))}>Show more properties</button>}
-        {propertyBreakdownVisibleCount>3&&<button className="btn btn-outline" type="button" onClick={()=>setPropertyBreakdownVisibleCount(3)}>Show less</button>}
-      </div>
-      <div className="mrsa-property-grand-total"><b>Grand total</b><span>Facebook: {overviewMetrics.facebook}</span><span>Instagram: {overviewMetrics.instagram}</span><strong>{overviewMetrics.total} total published posts</strong></div>
-      <div className="mrsa-overview-legend"><span><i className="mrsa-legend-facebook"/> Facebook</span><span><i className="mrsa-legend-instagram"/> Instagram</span><small>Only successfully published posts are counted. Drafts, pending approvals and failed posts are excluded.</small></div>
       <style>{`
         .mrsa-daily-report{margin:26px 0 28px;padding:18px;border:1px solid #e5ece8;border-radius:14px;background:#f8fbf9}
         .mrsa-daily-report-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px}
