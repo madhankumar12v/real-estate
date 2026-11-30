@@ -509,7 +509,47 @@ async function youtubeAccessToken(env){
  const r=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:String(env.YOUTUBE_CLIENT_ID||""),client_secret:String(env.YOUTUBE_CLIENT_SECRET||""),refresh_token:String(env.YOUTUBE_REFRESH_TOKEN||""),grant_type:"refresh_token"}).toString()});const d=await r.json().catch(()=>({}));if(!r.ok||!d.access_token)throw new Error(d.error_description||d.error||"YouTube token refresh failed.");return d.access_token;
 }
 async function youtubeApi(token,path,params={}){const u=new URL("https://www.googleapis.com/youtube/v3/"+path);for(const [k,v] of Object.entries(params))u.searchParams.set(k,String(v));const r=await fetch(u.toString(),{headers:{Authorization:"Bearer "+token,Accept:"application/json"}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error?.message||"YouTube Data API request failed.");return d;}
-function isYoutubePropertyLead(v){return /(available|availability|price|rate|cost|budget|size|sq\.?\s*ft|sqft|location|where|address|contact|phone|mobile|number|interested|details|plot|land|property|site visit|விலை|ரேட்|எவ்வளவு|அளவு|சைஸ்|இடம்|எங்கே|முகவரி|தொடர்பு|போன்|மொபைல்|நம்பர்|எண்|விவரம்|கிடைக்குமா|இருக்கா|நிலம்|மனை|பிளாட்|சைட்|வாங்க)/i.test(String(v||"").toLowerCase());}
+
+function isFacebookPropertyLead(v){return /(available|availability|price|rate|cost|budget|size|sq\\.?\\s*ft|sqft|location|where|address|contact|phone|mobile|number|interested|details|plot|land|property|site visit|விலை|ரேட்|எவ்வளவு|அளவு|சைஸ்|இடம்|எங்கே|முகவரி|தொடர்பு|போன்|மொபைல்|நம்பர்|எண்|விவரம்|கிடைக்குமா|இருக்கா|நிலம்|மனை|பிளாட்|சைட்|வாங்க)/i.test(String(v||""));}
+async function facebookGraphGet(env,path,params={}){
+ const token=String(env.FACEBOOK_PAGE_ACCESS_TOKEN||"").trim();
+ if(!token)throw new Error("Facebook comment reading needs FACEBOOK_PAGE_ACCESS_TOKEN in Cloudflare Worker secrets.");
+ const u=new URL("https://graph.facebook.com/"+(env.FACEBOOK_GRAPH_API_VERSION||API_VERSION)+"/"+String(path).replace(/^\\//,""));
+ for(const [k,v] of Object.entries({...params,access_token:token}))u.searchParams.set(k,String(v));
+ const r=await fetch(u.toString(),{headers:{Accept:"application/json"}}),d=await r.json().catch(()=>({}));
+ if(!r.ok||d.error){const e=d.error||{};if([10,200].includes(Number(e.code)))throw new Error("Meta denied comment access. Grant pages_read_engagement and pages_read_user_content, regenerate the Page token with these permissions, update FACEBOOK_PAGE_ACCESS_TOKEN in Cloudflare and redeploy. "+String(e.message||"").slice(0,180));if(Number(e.code)===190)throw new Error("Facebook Page token is expired or invalid. Refresh it in Cloudflare. "+String(e.message||"").slice(0,150));throw new Error("Facebook Graph API: "+String(e.message||"Comment sync failed").slice(0,300));}
+ return d;
+}
+async function syncFacebookCommentLeads(env){
+ if(!env.SUPABASE_SERVICE_ROLE_KEY)throw new Error("SUPABASE_SERVICE_ROLE_KEY is not configured.");
+ const pageId=String(env.FACEBOOK_PAGE_ID||"").trim();if(!pageId)throw new Error("FACEBOOK_PAGE_ID is missing from Cloudflare Worker variables.");
+ const checkedAt=new Date().toISOString(),cutoff=Date.now()-30*86400000;let scanned=0,matched=0,postsScanned=0,skippedOld=0;
+ try{
+  const page=await facebookGraphGet(env,pageId,{fields:"id,name"});
+  const postData=await facebookGraphGet(env,pageId+"/posts",{fields:"id,message,permalink_url,created_time",limit:20});
+  for(const post of postData.data||[]){
+   if(post.created_time&&new Date(post.created_time).getTime()<cutoff)continue;postsScanned++;
+   const comments=await facebookGraphGet(env,post.id+"/comments",{fields:"id,message,from,created_time,permalink_url",filter:"stream",limit:100});
+   for(const c of comments.data||[]){
+    scanned++;const txt=String(c.message||"").trim(),published=c.created_time||null;
+    if(published&&new Date(published).getTime()<cutoff){skippedOld++;continue;}
+    if(!txt||!isFacebookPropertyLead(txt))continue;matched++;
+    await serviceRequest(env,"facebook_comment_leads?on_conflict=comment_id",{method:"POST",prefer:"resolution=merge-duplicates,return=minimal",body:{
+     comment_id:c.id,post_id:post.id,post_message:String(post.message||"").slice(0,2000),post_url:post.permalink_url||null,
+     comment_url:c.permalink_url||post.permalink_url||null,author_name:c.from?.name||"Facebook user",author_id:c.from?.id||null,
+     comment_text:txt,comment_published_at:published
+    }});
+   }
+  }
+  const result={status:"success",page:page.name||"Facebook Page",postsScanned,scanned,matched,skippedOld,checkedAt};
+  await serviceRequest(env,"facebook_comment_sync_state?id=eq.1",{method:"PATCH",body:{last_sync_at:checkedAt,last_sync_status:"success",last_sync_message:"Scanned "+scanned+" comments across "+postsScanned+" recent Page posts; imported "+matched+" potential property enquiries."}}).catch(()=>{});
+  return result;
+ }catch(error){
+  await serviceRequest(env,"facebook_comment_sync_state?id=eq.1",{method:"PATCH",body:{last_sync_at:checkedAt,last_sync_status:"failed",last_sync_message:String(error?.message||"Facebook comment sync failed").slice(0,900)}}).catch(()=>{});
+  throw error;
+ }
+}
+\nfunction isYoutubePropertyLead(v){return /(available|availability|price|rate|cost|budget|size|sq\.?\s*ft|sqft|location|where|address|contact|phone|mobile|number|interested|details|plot|land|property|site visit|விலை|ரேட்|எவ்வளவு|அளவு|சைஸ்|இடம்|எங்கே|முகவரி|தொடர்பு|போன்|மொபைல்|நம்பர்|எண்|விவரம்|கிடைக்குமா|இருக்கா|நிலம்|மனை|பிளாட்|சைட்|வாங்க)/i.test(String(v||"").toLowerCase());}
 async function syncYoutubeCommentLeads(env){
  if(!env.SUPABASE_SERVICE_ROLE_KEY)throw new Error("SUPABASE_SERVICE_ROLE_KEY is not configured.");
  const token=await youtubeAccessToken(env);const ch=await youtubeApi(token,"channels",{part:"contentDetails,snippet",mine:"true",maxResults:1});const channel=ch.items?.[0];if(!channel)throw new Error("No YouTube channel is available for this Google account.");
@@ -622,6 +662,35 @@ async function handleApi(request,env){
       supabaseRequest(env,token,"listings?select=id,title,city,district,locality,status&status=eq.approved&order=title.asc&limit=1000")
     ]);
     return json({facebook:facebook||[],instagram:instagram||[],approvedListings:approvedListings||[]});
+  }
+
+
+  if(request.method==="GET"&&path==="/api/facebook/leads"){
+   const rows=await serviceRequest(env,"facebook_comment_leads?select=*&order=comment_published_at.desc&limit=500");
+   const state=await serviceRequest(env,"facebook_comment_sync_state?select=last_sync_at,last_sync_status,last_sync_message&id=eq.1&limit=1");
+   return json({leads:rows||[],sync:state?.[0]||null});
+  }
+  if(request.method==="POST"&&path==="/api/facebook/leads/sync")return json(await syncFacebookCommentLeads(env));
+  if(request.method==="POST"&&path==="/api/facebook/leads/status"){
+   const b=await request.json().catch(()=>null);
+   if(!b?.comment_id||!["new","contacted","interested","not_interested"].includes(b.status))throw new HttpError("Invalid Facebook lead status.");
+   await serviceRequest(env,"facebook_comment_leads?comment_id=eq."+encodeURIComponent(b.comment_id),{method:"PATCH",body:{lead_status:b.status}});
+   return json({success:true});
+  }
+  if(request.method==="POST"&&path==="/api/facebook/leads/convert"){
+   const b=await request.json().catch(()=>null),phone=String(b?.buyer_phone||"").replace(/\\D/g,"");
+   if(!b?.comment_id||phone.length<7||phone.length>15)throw new HttpError("Enter a valid customer mobile number before converting this lead.");
+   const found=await serviceRequest(env,"facebook_comment_leads?select=*&comment_id=eq."+encodeURIComponent(b.comment_id)+"&limit=1"),lead=found?.[0];
+   if(!lead)throw new HttpError("Facebook lead not found.",404);
+   if(lead.crm_enquiry_id)return json({success:true,alreadyConverted:true,enquiryId:lead.crm_enquiry_id});
+   const created=await serviceRequest(env,"enquiries",{method:"POST",prefer:"return=representation",body:{
+    buyer_name:lead.author_name||"Facebook user",buyer_phone:phone,buyer_email:null,
+    message:"Facebook comment: "+lead.comment_text+"\\nFacebook post: "+(lead.post_url||"")+"\\nOriginal comment: "+(lead.comment_url||""),
+    source:"facebook",status:"new"
+   }});
+   const id=created?.[0]?.id;if(!id)throw new Error("CRM enquiry was not returned.");
+   await serviceRequest(env,"facebook_comment_leads?comment_id=eq."+encodeURIComponent(b.comment_id),{method:"PATCH",body:{lead_status:"converted",crm_enquiry_id:id,converted_at:new Date().toISOString()}});
+   return json({success:true,enquiryId:id});
   }
 
   if(request.method==="GET"&&path==="/api/youtube/leads"){
@@ -996,7 +1065,7 @@ export default {
     const clock=getIndiaClock(new Date(controller.scheduledTime||Date.now()));
     if(clock.minute%15!==0) return;
     ctx.waitUntil((async()=>{
-      try{const leadSync=await syncYoutubeCommentLeads(env);console.log("MrSa YouTube comment lead sync:",JSON.stringify(leadSync));}catch(error){console.error("MrSa YouTube comment lead sync:",error?.message||error);}
+      try{const leadSync=await syncYoutubeCommentLeads(env);console.log("MrSa YouTube comment lead sync:",JSON.stringify(leadSync));}catch(error){console.error("MrSa YouTube comment lead sync:",error?.message||error);}\n      try{const facebookLeadSync=await syncFacebookCommentLeads(env);console.log("MrSa Facebook comment lead sync:",JSON.stringify(facebookLeadSync));}catch(error){console.error("MrSa Facebook comment lead sync:",error?.message||error);}
       // Reconcile eligible approved plots every scheduled cycle so missing queue
       // records are backfilled promptly, not only at the daily 10:00 IST run.
       const batch=await generateDailySocialDrafts(env);
