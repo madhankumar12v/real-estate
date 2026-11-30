@@ -260,7 +260,7 @@ export default function CRMPage({ user, profile }) {
 
   return <section className="section page-section crm4">
     <div className="crm4-heading">
-      <div><span className="eyebrow">MRSA SALES WORKSPACE · 4.0</span><h1>Enquiry CRM</h1><p className="muted">A clearer view of leads, agent activity and follow-up priorities.</p></div>
+      <div><span className="eyebrow">MRSA SALES WORKSPACE · 4.1</span><h1>Enquiry CRM</h1><p className="muted">A clearer view of leads, agent activity and follow-up priorities.</p></div>
       <div className="crm4-toolbar">
         <select aria-label="Report period" value={period} onChange={event => setPeriod(event.target.value)}><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option><option value="90d">Last 90 days</option><option value="all">All records</option></select>
         {admin && <button className="btn btn-primary" onClick={() => setShowManualForm(value => !value)}><UserPlus size={15}/> Add Enquiry</button>}
