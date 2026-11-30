@@ -300,7 +300,7 @@ async function main() {
   // publish on the next hourly run without being blocked by another listing's history.
 
   // Inspect a bounded batch. A failed property is recorded and skipped so the next
-  // eligible property can still publish during this same weekly run.
+  // eligible property can still publish during this same hourly run.
   const due = await db('youtube_shorts?select=id,listing_id,attempt_count&status=eq.pending&next_attempt_at=lte.' + encodeURIComponent(new Date().toISOString()) + '&order=created_at.asc&limit=50');
   if (!due?.length) {
     console.log('No due approved property Shorts are waiting.');
