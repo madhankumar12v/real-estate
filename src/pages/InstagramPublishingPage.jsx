@@ -18,6 +18,7 @@ async function getSessionToken(){
 export default function InstagramPublishingPage(){
   const [listings,setListings]=useState([])
   const [posts,setPosts]=useState([])
+  const [publishedHistory,setPublishedHistory]=useState([])
   const [selectedId,setSelectedId]=useState('')
   const [caption,setCaption]=useState('')
   const [loading,setLoading]=useState(true)
@@ -36,14 +37,30 @@ export default function InstagramPublishingPage(){
   const load=async()=>{
     setLoading(true);setError('')
     try{
-      const [listingData,postData]=await Promise.all([api('/api/instagram/listings'),api('/api/instagram/posts')])
+      const [listingData,postData,historyData]=await Promise.all([
+        api('/api/instagram/listings'),
+        api('/api/instagram/posts'),
+        api('/api/social-automation/property-history')
+      ])
       setListings(listingData.listings||[])
       setPosts(postData.posts||[])
+      setPublishedHistory(historyData.instagram||[])
       if(!selectedId&&listingData.listings?.length){setSelectedId(listingData.listings[0].id);setCaption(defaultCaption(listingData.listings[0]))}
     }catch(err){setError(err.message||'Could not load Instagram publishing data.')}
     finally{setLoading(false)}
   }
   useEffect(()=>{load()},[])
+  const propertyTiming=useMemo(()=>{
+    const grouped={}
+    for(const post of publishedHistory){
+      if(!post.listing_id||!(post.status==='published'||post.permalink)||!post.published_at)continue
+      const current=grouped[post.listing_id]
+      if(!current||new Date(post.published_at)>new Date(current))grouped[post.listing_id]=post.published_at
+    }
+    return grouped
+  },[publishedHistory])
+  const dateTime=value=>value?new Date(value).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})+' IST':'—'
+  const nextEligible=value=>value?new Date(new Date(value).getTime()+7*24*60*60*1000).toISOString():null
   const chooseListing=id=>{
     setSelectedId(id)
     const item=listings.find(row=>row.id===id)
@@ -99,6 +116,10 @@ export default function InstagramPublishingPage(){
             <div className="instagram-post-top"><b>{post.listing?.title||'Property post'}</b><span className={'instagram-status instagram-status-'+post.status}>{post.status}</span></div>
             <p className="instagram-post-caption">{post.caption}</p>
             <div className="instagram-post-meta">{post.created_at?new Date(post.created_at).toLocaleString('en-IN'):''}{post.last_error?' · '+post.last_error:''}</div>
+            <div className="instagram-post-meta" style={{display:'grid',gap:3,marginTop:5}}>
+              <span>Last posted: {dateTime(propertyTiming[post.listing_id])}</span>
+              <span>Next eligible: {propertyTiming[post.listing_id]?dateTime(nextEligible(propertyTiming[post.listing_id])):'Eligible now · no successful post recorded'}</span>
+            </div>
             {post.permalink&&<a className="text-link" href={post.permalink} target="_blank" rel="noreferrer">View Instagram post <ExternalLink size={13}/></a>}
             <div className="instagram-post-actions">
               {(!post.auto_generated&&(['draft','failed'].includes(post.status)||(post.status==='approved'&&(!post.approved_at||!post.approved_by))))||(post.auto_generated&&post.status==='failed')?<button className="btn btn-outline" title={post.auto_generated?'Retry automatic post':'Approve this post'} aria-label={post.auto_generated?'Retry automatic Instagram post':'Approve Instagram post'} disabled={workingId===post.id} onClick={()=>act(post.id,'approve')}>{post.auto_generated?'Retry':'Approve'} <Check size={15}/></button>:post.status==='approved'&&!post.auto_generated?<button className="btn btn-outline" title="Approved by admin" aria-label="Instagram post approved" disabled><Check size={15}/></button>:null}
