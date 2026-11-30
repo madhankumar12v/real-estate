@@ -10,7 +10,8 @@ const statusLabel = (status, attempts = 0) => {
     processing: 'Creating video',
     published: 'Published',
     failed: 'Failed',
-    review_required: 'Needs review'
+    review_required: 'Needs review',
+    rejected: 'Rejected'
   }[status] || status || 'Unknown')
 }
 const indiaTime = value => value
@@ -28,7 +29,7 @@ export default function YouTubeShortsAutomationPanel({ user }) {
   const [settings, setSettings] = useState(null)
   const [posts, setPosts] = useState([])
   const [rotationRows, setRotationRows] = useState([])
-  const [counts, setCounts] = useState({ pending: 0, processing: 0, published: 0, failed: 0, review_required: 0, total: 0 })
+  const [counts, setCounts] = useState({ pending: 0, processing: 0, published: 0, failed: 0, rejected: 0, review_required: 0, total: 0 })
   const [busy, setBusy] = useState(false)
   const [saving, setSaving] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -40,7 +41,7 @@ export default function YouTubeShortsAutomationPanel({ user }) {
     setBusy(true)
     setError('')
     try {
-      const statuses = ['pending', 'processing', 'published', 'failed', 'review_required']
+      const statuses = ['pending', 'processing', 'published', 'failed', 'rejected', 'review_required']
       const [settingResult, postsResult, rotationResult, ...countResults] = await Promise.all([
         supabase.from('youtube_automation_settings')
           .select('id,enabled,privacy_status,updated_at,last_run_started_at,last_run_finished_at,last_run_status,last_run_message,last_scan_at,last_published_at,next_run_at')
@@ -56,7 +57,7 @@ export default function YouTubeShortsAutomationPanel({ user }) {
       if (settingResult.error) throw settingResult.error
       if (postsResult.error) throw postsResult.error
       if (rotationResult.error) throw rotationResult.error
-      const nextCounts = { pending: 0, processing: 0, published: 0, failed: 0, review_required: 0, total: 0 }
+      const nextCounts = { pending: 0, processing: 0, published: 0, failed: 0, rejected: 0, review_required: 0, total: 0 }
       statuses.forEach((status, index) => {
         if (countResults[index].error) throw countResults[index].error
         nextCounts[status] = countResults[index].count || 0
@@ -167,6 +168,7 @@ export default function YouTubeShortsAutomationPanel({ user }) {
         <span><b>{counts.processing}</b><small>Processing</small></span>
         <span><b>{counts.published}</b><small>Published</small></span>
         <span><b>{counts.failed}</b><small>Failed</small></span>
+        <span><b>{counts.rejected}</b><small>Rejected</small></span>
         <span><b>{counts.review_required}</b><small>Needs review</small></span>
       </div>
 
@@ -198,15 +200,15 @@ export default function YouTubeShortsAutomationPanel({ user }) {
           <div className="youtube-shorts-item-main">
             <strong>{post.listing?.title || 'Property listing'}</strong>
             <small>{post.listing?.city || 'Location not available'} · Queue added: {indiaTime(post.created_at)}</small>
-            <small>Attempts: {post.attempt_count || 0} · Last updated: {indiaTime(post.updated_at)}</small>
+            <small>Attempts: {post.attempt_count || 0} · Last status update: {indiaTime(post.updated_at)}</small>
             {post.status === 'processing' && <small>Started: {indiaTime(post.processing_started_at)}</small>}
-            {post.status === 'pending' && post.attempt_count > 0 && <small>Next retry: {indiaTime(post.next_attempt_at)}</small>}
+            {post.next_attempt_at && ['pending','failed'].includes(post.status) && <small>Scheduled / next retry: {indiaTime(post.next_attempt_at)}</small>}
             {post.status === 'published' && <small>Published: {indiaTime(post.published_at)}</small>}
-            {post.status === 'failed' && <small>Last attempt: {indiaTime(post.updated_at)}</small>}
+            {post.status === 'failed' && <small>Last error recorded: {indiaTime(post.updated_at)}</small>}
           </div>
           <span className={'youtube-shorts-status status-' + post.status}>{statusLabel(post.status, post.attempt_count)}</span>
           {post.video_url && <a href={post.video_url} target="_blank" rel="noreferrer" aria-label="Open published Short"><ExternalLink size={15}/></a>}
-          {post.last_error && <small className="youtube-shorts-error">Error: {post.last_error}</small>}
+          {post.last_error && <small className="youtube-shorts-error">Error recorded: {indiaTime(post.updated_at)} · {post.last_error}</small>}
         </article>) : <p className="muted">No YouTube Shorts have been queued yet. The next automation run will scan approved listings automatically.</p>}
         {hasMore && <button className="btn btn-outline youtube-shorts-more" type="button" disabled={loadingMore} onClick={loadMore}><ChevronDown size={14}/>{loadingMore ? 'Loading…' : 'Load older queue records'}</button>}
       </div>
@@ -221,12 +223,12 @@ export default function YouTubeShortsAutomationPanel({ user }) {
       .youtube-shorts-schedule{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.youtube-shorts-schedule>div{display:grid;gap:5px;padding:11px;border:1px solid #e8eeeb;border-radius:9px;background:#fbfdfc;min-width:0}.youtube-shorts-schedule small{font-size:9px;color:#718078;font-weight:700}.youtube-shorts-schedule strong{font-size:12px;color:#20364b;overflow-wrap:anywhere}
       .youtube-shorts-privacy{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:13px;font-size:12px;color:#40564b}.youtube-shorts-privacy strong{color:#18794e}
       .youtube-shorts-note{margin:10px 0 0}.youtube-shorts-success{color:#18794e;font-size:12px}
-      .youtube-shorts-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:14px}
+      .youtube-shorts-stats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:14px}
       .youtube-shorts-stats span{display:grid;gap:3px;padding:11px;border:1px solid #e8eeeb;border-radius:9px;background:#fbfdfc;min-width:0}.youtube-shorts-stats b{font-size:20px;color:#20364b}.youtube-shorts-stats small{font-size:10px;color:#718078}
       .youtube-shorts-run{display:grid;gap:5px;margin-top:13px;padding:12px;border:1px solid #e8eeeb;border-radius:9px;background:#fbfdfc}.youtube-shorts-run>b{font-size:12px;color:#20364b}.youtube-shorts-run>small,.youtube-shorts-run>p{font-size:10px;color:#718078;margin:0;line-height:1.5}.youtube-shorts-run-status{font-size:11px;font-weight:700}.run-success{color:#18794e}.run-failed{color:#b42318}.run-running{color:#8a5a12}.run-never_run{color:#718078}
       .youtube-shorts-history{display:grid;gap:8px;margin-top:15px}.youtube-shorts-rotation{margin-top:15px}.youtube-shorts-history-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}.youtube-shorts-history-heading b{font-size:13px;color:#20364b}.youtube-shorts-history-heading small{font-size:10px;color:#718078}
       .youtube-shorts-history article{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:10px;border:1px solid #edf1ef;border-radius:8px}.youtube-shorts-item-main{display:grid;gap:4px;min-width:0}.youtube-shorts-history article strong{font-size:12px;color:#40564b;overflow-wrap:anywhere}.youtube-shorts-history article small{font-size:10px;color:#718078;line-height:1.45}.youtube-shorts-history article>a{display:grid;place-items:center;color:#2764a5}.youtube-shorts-history article>.youtube-shorts-error{grid-column:1/-1;color:#b42318;overflow-wrap:anywhere}
-      .youtube-shorts-status{font-size:10px;font-weight:700;white-space:nowrap}.youtube-shorts-status.status-published{color:#18794e}.youtube-shorts-status.status-failed,.youtube-shorts-status.status-review_required{color:#b42318}.youtube-shorts-status.status-pending,.youtube-shorts-status.status-processing{color:#8a5a12}
+      .youtube-shorts-status{font-size:10px;font-weight:700;white-space:nowrap}.youtube-shorts-status.status-published{color:#18794e}.youtube-shorts-status.status-failed,.youtube-shorts-status.status-review_required,.youtube-shorts-status.status-rejected{color:#b42318}.youtube-shorts-status.status-pending,.youtube-shorts-status.status-processing{color:#8a5a12}
       .youtube-shorts-more{justify-self:center;margin-top:5px}.youtube-shorts-footnote{display:flex;align-items:center;gap:5px;margin-top:12px}
       @media(max-width:760px){.youtube-shorts-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
       @media(max-width:560px){.youtube-shorts-schedule{grid-template-columns:1fr}.youtube-shorts-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.youtube-shorts-history article{grid-template-columns:minmax(0,1fr) auto}.youtube-shorts-history article>a{grid-column:2}.youtube-shorts-privacy{align-items:flex-start;flex-direction:column}}
