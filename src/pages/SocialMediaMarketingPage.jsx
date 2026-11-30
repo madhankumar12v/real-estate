@@ -138,7 +138,7 @@ export default function SocialMediaMarketingPage({ user }) {
           <div className="daily-content-calendar"><h3><CalendarDays size={17}/> Suggested weekly content rotation</h3><div><b>Monday</b><span>Local area spotlight</span></div><div><b>Tuesday</b><span>Buyer education / document tip</span></div><div><b>Wednesday</b><span>Property feature or project highlight</span></div><div><b>Thursday</b><span>Real-estate FAQ or myth vs fact</span></div><div><b>Friday</b><span>Engagement question or poll</span></div><div><b>Saturday</b><span>Local market and investment insight</span></div><div><b>Sunday</b><span>Weekly recap and brand/community post</span></div></div>
           <DailyContentAutomationPanel />
           <div className="daily-content-note"><b>SEO approach:</b> Link useful posts to relevant MrSa website pages or articles, use natural Vellore-area keywords, write original captions and add descriptive image alt text on the website. Social posts can support discovery and referral traffic, but do not directly guarantee higher Google rankings.</div>
-          <div className="daily-content-build-note"><b>Automation status:</b> This section establishes the content plan only. Daily content generation, image creation, platform-specific scheduling and publishing still need a dedicated workflow and storage; no posts will be published by this section yet.</div>
+          <div className="daily-content-build-note"><b>Automation status:</b> One daily content post is generated from an approved property photo and published independently to Facebook and Instagram. The dashboard records each platform status and error. Custom AI artwork is not generated; YouTube continues its separate property Shorts rotation.</div>
         </div>
       </details>
 
