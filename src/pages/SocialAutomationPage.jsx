@@ -359,7 +359,7 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
       </div>:<div className="instagram-empty" style={{marginTop:14}}>No property posts or queue items found.</div>}
     </section>
     </>}
-    {!propertyManagerOnly&&!overviewOnly&&!settingsOnly&&<section className="instagram-publishing-panel" style={{marginTop:18}}>
+    {!overviewOnly&&!settingsOnly&&<section className="instagram-publishing-panel" style={{marginTop:18}}>
       <h2 style={{margin:'0 0 6px'}}>History · Recently posted</h2>
       <p className="muted" style={{margin:0}}>Latest published property posts across both platforms.</p>
       {[...visibleRows].filter(row=>row.latest).sort((a,b)=>new Date(b.latest.published_at||0)-new Date(a.latest.published_at||0)).slice(0,8).length?<div style={{display:'grid',gap:10,marginTop:14}}>
