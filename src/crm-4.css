@@ -74,3 +74,10 @@
 .crm4-manual-footer small{color:var(--muted);font-size:11px}
 .crm4-duplicate-warning{padding:10px 12px;border-radius:8px;background:#fff7ed;color:#9a3412;font-size:12px;margin:12px 0 0}
 @media(max-width:560px){.crm4-manual-grid{grid-template-columns:1fr}.crm4-manual-notes{grid-column:auto}.crm4-manual-footer{align-items:flex-start;flex-direction:column}.crm4-manual-footer .btn{width:100%}}
+
+
+/* Lead notes: readable full-width field with room for longer text */
+.crm4-record-notes{display:grid;grid-column:1/-1;gap:7px;margin:12px 0;color:var(--navy);font-size:12px;font-weight:600}
+.crm4-record-notes textarea{display:block;width:100%;min-width:0;min-height:150px;box-sizing:border-box;resize:vertical;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:9px;padding:12px 14px;background:#fff;color:var(--navy);font:inherit;font-size:14px;font-weight:400;line-height:1.6}
+.crm4-record-notes textarea:focus{outline:2px solid rgba(39,134,106,.18);border-color:var(--green)}
+@media(max-width:560px){.crm4-record-notes textarea{min-height:180px;font-size:14px}}
