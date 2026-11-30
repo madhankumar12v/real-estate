@@ -38,14 +38,14 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
       if(!igQueueResponse.ok)throw new Error(igQueueData.error||'Could not load Instagram approval queue.')
       setQueuePosts({facebook:fbQueueData.posts||[],instagram:igQueueData.posts||[]})
       const [fbQueued,igQueued,fbFailed,igFailed,fbRejected,igRejected,fbReview,igReview,fbPublished,igPublished]=await Promise.all([
-        supabase.from('facebook_posts').select('id',{count:'exact',head:true}).eq('auto_generated',true).in('status',['draft','approved','publishing']),
-        supabase.from('instagram_posts').select('id',{count:'exact',head:true}).eq('auto_generated',true).in('status',['draft','approved','publishing']),
-        supabase.from('facebook_posts').select('id',{count:'exact',head:true}).eq('auto_generated',true).eq('status','failed'),
-        supabase.from('instagram_posts').select('id',{count:'exact',head:true}).eq('auto_generated',true).eq('status','failed'),
-        supabase.from('facebook_posts').select('id',{count:'exact',head:true}).eq('auto_generated',true).eq('status','rejected'),
-        supabase.from('instagram_posts').select('id',{count:'exact',head:true}).eq('auto_generated',true).eq('status','rejected'),
-        supabase.from('facebook_posts').select('id',{count:'exact',head:true}).eq('auto_generated',true).eq('status','review_required'),
-        supabase.from('instagram_posts').select('id',{count:'exact',head:true}).eq('auto_generated',true).eq('status','review_required'),
+        supabase.from('facebook_posts').select('id',{count:'exact',head:true}).in('status',['draft','approved','publishing']),
+        supabase.from('instagram_posts').select('id',{count:'exact',head:true}).in('status',['draft','approved','publishing']),
+        supabase.from('facebook_posts').select('id',{count:'exact',head:true}).eq('status','failed'),
+        supabase.from('instagram_posts').select('id',{count:'exact',head:true}).eq('status','failed'),
+        supabase.from('facebook_posts').select('id',{count:'exact',head:true}).eq('status','rejected'),
+        supabase.from('instagram_posts').select('id',{count:'exact',head:true}).eq('status','rejected'),
+        supabase.from('facebook_posts').select('id',{count:'exact',head:true}).eq('status','review_required'),
+        supabase.from('instagram_posts').select('id',{count:'exact',head:true}).eq('status','review_required'),
         supabase.from('facebook_posts').select('id',{count:'exact',head:true}).eq('status','published'),
         supabase.from('instagram_posts').select('id',{count:'exact',head:true}).eq('status','published')
       ])
@@ -241,14 +241,14 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
                   <small className="mrsa-last-post">Last posted: {formatPostedDate(latestSuccessful(row.facebook)?.published_at)}</small>
                   <small className="mrsa-last-post">Next eligible: {formatNextEligible(latestSuccessful(row.facebook)?.published_at)}</small>
                   <small className="mrsa-last-post">Queue: {platformQueueState(row.facebook)}</small>
-                  {platformQueueReason(row.facebook)&&<small className="mrsa-last-post" title={platformQueueReason(row.facebook)}>Details: {platformQueueReason(row.facebook)}</small>}
+                  {platformQueueReason(row.facebook)&&<small className="mrsa-last-post" title={platformQueueReason(row.facebook)}>Details: {platformQueueReason(row.facebook)}</small>}{latestQueueItem(row.facebook)?.next_attempt_at&&<small className="mrsa-last-post">Scheduled / next attempt: {formatPostedDate(latestQueueItem(row.facebook).next_attempt_at)}</small>}{latestQueueItem(row.facebook)?.last_attempt_at&&<small className="mrsa-last-post">Last attempt: {formatPostedDate(latestQueueItem(row.facebook).last_attempt_at)}</small>}{latestQueueItem(row.facebook)?.last_error&&<small className="mrsa-last-post" style={{color:'#9a5b45'}}>Error recorded: {formatPostedDate(latestQueueItem(row.facebook).updated_at||latestQueueItem(row.facebook).last_attempt_at)}</small>}
                 </td>
                 <td>
                   <span className="mrsa-count mrsa-count-instagram">{instagramCount}</span>
                   <small className="mrsa-last-post">Last posted: {formatPostedDate(latestSuccessful(row.instagram)?.published_at)}</small>
                   <small className="mrsa-last-post">Next eligible: {formatNextEligible(latestSuccessful(row.instagram)?.published_at)}</small>
                   <small className="mrsa-last-post">Queue: {platformQueueState(row.instagram)}</small>
-                  {platformQueueReason(row.instagram)&&<small className="mrsa-last-post" title={platformQueueReason(row.instagram)}>Details: {platformQueueReason(row.instagram)}</small>}
+                  {platformQueueReason(row.instagram)&&<small className="mrsa-last-post" title={platformQueueReason(row.instagram)}>Details: {platformQueueReason(row.instagram)}</small>}{latestQueueItem(row.instagram)?.next_attempt_at&&<small className="mrsa-last-post">Scheduled / next attempt: {formatPostedDate(latestQueueItem(row.instagram).next_attempt_at)}</small>}{latestQueueItem(row.instagram)?.last_attempt_at&&<small className="mrsa-last-post">Last attempt: {formatPostedDate(latestQueueItem(row.instagram).last_attempt_at)}</small>}{latestQueueItem(row.instagram)?.last_error&&<small className="mrsa-last-post" style={{color:'#9a5b45'}}>Error recorded: {formatPostedDate(latestQueueItem(row.instagram).updated_at||latestQueueItem(row.instagram).last_attempt_at)}</small>}
                 </td>
                 <td><b className="mrsa-total-count">{total}</b></td>
                 <td><div className="mrsa-mix-track"><i className="mrsa-mix-facebook" style={{width:total?facebookCount/total*100+'%':'0%'}}/><i className="mrsa-mix-instagram" style={{width:total?instagramCount/total*100+'%':'0%'}}/></div><small className="mrsa-last-post">{latest?'Last posted: '+new Date(latest.published_at||latest.created_at).toLocaleDateString('en-IN'):'Not published yet'}</small></td>
@@ -373,10 +373,10 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
                       <div className="instagram-post-meta" style={{display:'grid',gap:3,marginTop:6}}>
                         {post.created_at&&<span>Added to queue: {new Date(post.created_at).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})} IST</span>}
                         {post.auto_generated&&<span>Automatic publishing · No separate social approval</span>}{post.approved_at&&!post.auto_generated&&<span>Approved at: {new Date(post.approved_at).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})} IST</span>}
-                        {post.published_at&&<span>Published at: {new Date(post.published_at).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})} IST</span>}
+                        {post.published_at&&<span>Published at: {new Date(post.published_at).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})} IST</span>}{post.next_attempt_at&&['draft','approved','failed'].includes(post.status)&&<span>Next scheduled / retry: {new Date(post.next_attempt_at).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})} IST</span>}{post.last_attempt_at&&<span>Last attempt: {new Date(post.last_attempt_at).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})} IST</span>}{post.processing_started_at&&<span>Processing started: {new Date(post.processing_started_at).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})} IST</span>}
                       </div>
                       {post.permalink&&<a className="text-link" href={post.permalink} target="_blank" rel="noreferrer">View published post <ExternalLink size={12}/></a>}
-                      {post.last_error&&<div className="instagram-post-meta" style={{marginTop:5,color:'#9a5b45'}}>{post.last_error}</div>}
+                      {post.last_error&&<div className="instagram-post-meta" style={{marginTop:5,color:'#9a5b45'}}><b>Error · {formatPostedDate(post.updated_at||post.last_attempt_at)}</b><br/>{post.last_error}</div>}
                       {post.status==='rejected'&&post.last_error&&<div className="instagram-post-meta" style={{marginTop:7,color:'#9a5b45'}}><b>Rejection reason:</b> {post.last_error}</div>}
                       {!post.auto_generated&&['draft','approved','failed'].includes(post.status)&&<div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:10}}>
                         <button className="btn btn-primary" style={{padding:'8px 13px',fontSize:12}} disabled={workingPost===post.platform+':'+post.id||post.status==='approved'&&post.approved_at&&post.approved_by} onClick={()=>actOnPost(post.platform,post.id,'approve')}><Check size={14}/>{workingPost===post.platform+':'+post.id?'Please wait…':post.status==='approved'?'Approved':'Approve & queue'}</button>
