@@ -503,6 +503,26 @@ async function checkYouTubeConnection(env){
 }
 
 
+
+async function youtubeAccessToken(env){
+ const r=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:String(env.YOUTUBE_CLIENT_ID||""),client_secret:String(env.YOUTUBE_CLIENT_SECRET||""),refresh_token:String(env.YOUTUBE_REFRESH_TOKEN||""),grant_type:"refresh_token"}).toString()});const d=await r.json().catch(()=>({}));if(!r.ok||!d.access_token)throw new Error(d.error_description||d.error||"YouTube token refresh failed.");return d.access_token;
+}
+async function youtubeApi(token,path,params={}){const u=new URL("https://www.googleapis.com/youtube/v3/"+path);for(const [k,v] of Object.entries(params))u.searchParams.set(k,String(v));const r=await fetch(u.toString(),{headers:{Authorization:"Bearer "+token,Accept:"application/json"}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error?.message||"YouTube Data API request failed.");return d;}
+function isYoutubePropertyLead(v){return /(available|availability|price|rate|cost|budget|size|sq\.?\s*ft|sqft|location|where|address|contact|phone|mobile|number|interested|details|plot|land|property|site visit|விலை|ரேட்|எவ்வளவு|அளவு|சைஸ்|இடம்|எங்கே|முகவரி|தொடர்பு|போன்|மொபைல்|நம்பர்|எண்|விவரம்|கிடைக்குமா|இருக்கா|நிலம்|மனை|பிளாட்|சைட்|வாங்க)/i.test(String(v||"").toLowerCase());}
+async function syncYoutubeCommentLeads(env){
+ if(!env.SUPABASE_SERVICE_ROLE_KEY)throw new Error("SUPABASE_SERVICE_ROLE_KEY is not configured.");
+ const token=await youtubeAccessToken(env);const ch=await youtubeApi(token,"channels",{part:"contentDetails,snippet",mine:"true",maxResults:1});const channel=ch.items?.[0];if(!channel)throw new Error("No YouTube channel is available for this Google account.");
+ const uploads=channel.contentDetails?.relatedPlaylists?.uploads;if(!uploads)throw new Error("YouTube uploads playlist was not found.");
+ const videos=await youtubeApi(token,"playlistItems",{part:"snippet,contentDetails",playlistId:uploads,maxResults:20});let scanned=0,matched=0,skippedOld=0;const cutoff=Date.now()-30*86400000;
+ for(const item of videos.items||[]){const videoId=item.contentDetails?.videoId;if(!videoId)continue;let threads;try{threads=await youtubeApi(token,"commentThreads",{part:"snippet",videoId,maxResults:100,order:"time",textFormat:"plainText"});}catch(e){if(/disabled comments|commentsDisabled/i.test(e.message))continue;throw e;}
+  for(const thread of threads.items||[]){scanned++;const c=thread.snippet?.topLevelComment,s=c?.snippet||{},txt=String(s.textDisplay||s.textOriginal||"").trim(),published=s.publishedAt||null;if(published&&new Date(published).getTime()<cutoff){skippedOld++;continue;}if(!txt||!isYoutubePropertyLead(txt))continue;matched++;
+   await serviceRequest(env,"youtube_comment_leads?on_conflict=comment_id",{method:"POST",prefer:"resolution=merge-duplicates,return=minimal",body:{comment_id:c.id,video_id:videoId,video_title:item.snippet?.title||"YouTube video",video_url:"https://www.youtube.com/watch?v="+videoId,author_name:s.authorDisplayName||"YouTube user",author_channel_id:s.authorChannelId?.value||null,comment_text:txt,comment_published_at:published,comment_updated_at:s.updatedAt||published}});
+  }
+ }
+ const result={status:"success",channel:channel.snippet?.title||"YouTube channel",scanned,matched,skippedOld,checkedAt:new Date().toISOString()};
+ await serviceRequest(env,"youtube_comment_sync_state?id=eq.1",{method:"PATCH",body:{last_sync_at:result.checkedAt,last_sync_status:"success",last_sync_message:"Scanned "+scanned+" comments; imported "+matched+" property enquiries."}}).catch(()=>{});return result;
+}
+
 const DAILY_CONTENT_TOPICS = [
   {key:"buyer-document-check",title:"Before buying a plot, check the documents",body:"Before paying an advance, verify the parent documents, patta, survey details, layout approval and access road. Visit the site and confirm the details with the relevant authorities. சொத்து வாங்கும் முன் ஆவணங்களை சரிபார்க்கவும்."},
   {key:"vellore-locality",title:"Know the locality before choosing a property",body:"Compare road access, nearby schools, hospitals, transport and everyday facilities before choosing a location. Visit the area at different times and understand the surroundings. இடத்தை நேரில் பார்த்து முடிவு செய்யுங்கள்."},
@@ -602,6 +622,19 @@ async function handleApi(request,env){
     ]);
     return json({facebook:facebook||[],instagram:instagram||[],approvedListings:approvedListings||[]});
   }
+
+  if(request.method==="GET"&&path==="/api/youtube/leads"){
+   const rows=await serviceRequest(env,"youtube_comment_leads?select=*&order=comment_published_at.desc&limit=500");const state=await serviceRequest(env,"youtube_comment_sync_state?select=last_sync_at,last_sync_status,last_sync_message&id=eq.1&limit=1");return json({leads:rows||[],sync:state?.[0]||null});
+  }
+  if(request.method==="POST"&&path==="/api/youtube/leads/sync")return json(await syncYoutubeCommentLeads(env));
+  if(request.method==="POST"&&path==="/api/youtube/leads/status"){const b=await request.json().catch(()=>null);if(!b?.comment_id||!["new","contacted","interested","not_interested"].includes(b.status))throw new HttpError("Invalid YouTube lead status.");await serviceRequest(env,"youtube_comment_leads?comment_id=eq."+encodeURIComponent(b.comment_id),{method:"PATCH",body:{lead_status:b.status}});return json({success:true});}
+  if(request.method==="POST"&&path==="/api/youtube/leads/convert"){
+   const b=await request.json().catch(()=>null),phone=String(b?.buyer_phone||"").replace(/\D/g,"");if(!b?.comment_id||phone.length<7||phone.length>15)throw new HttpError("Enter a valid customer mobile number before converting this lead.");
+   const found=await serviceRequest(env,"youtube_comment_leads?select=*&comment_id=eq."+encodeURIComponent(b.comment_id)+"&limit=1"),lead=found?.[0];if(!lead)throw new HttpError("YouTube lead not found.",404);if(lead.crm_enquiry_id)return json({success:true,alreadyConverted:true,enquiryId:lead.crm_enquiry_id});
+   const created=await serviceRequest(env,"enquiries",{method:"POST",prefer:"return=representation",body:{buyer_name:lead.author_name||"YouTube user",buyer_phone:phone,buyer_email:null,message:"YouTube comment: "+lead.comment_text+"\nVideo: "+lead.video_title+"\nComment: "+lead.video_url+"&lc="+encodeURIComponent(lead.comment_id),source:"youtube",status:"new"}});
+   const id=created?.[0]?.id;if(!id)throw new Error("CRM enquiry was not returned.");await serviceRequest(env,"youtube_comment_leads?comment_id=eq."+encodeURIComponent(b.comment_id),{method:"PATCH",body:{lead_status:"converted",crm_enquiry_id:id,converted_at:new Date().toISOString()}});return json({success:true,enquiryId:id});
+  }
+
   if(request.method==="POST"&&path==="/api/youtube/check-connection") return json(await checkYouTubeConnection(env));
   if(request.method==="POST"&&path==="/api/social-automation/check-connections"){
     return json(await checkSocialConnections(env));
@@ -962,6 +995,7 @@ export default {
     const clock=getIndiaClock(new Date(controller.scheduledTime||Date.now()));
     if(clock.minute%15!==0) return;
     ctx.waitUntil((async()=>{
+      try{const leadSync=await syncYoutubeCommentLeads(env);console.log("MrSa YouTube comment lead sync:",JSON.stringify(leadSync));}catch(error){console.error("MrSa YouTube comment lead sync:",error?.message||error);}
       // Reconcile eligible approved plots every scheduled cycle so missing queue
       // records are backfilled promptly, not only at the daily 10:00 IST run.
       const batch=await generateDailySocialDrafts(env);
