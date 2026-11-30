@@ -173,12 +173,26 @@ export default function YouTubeShortsAutomationPanel({ user }) {
       <div className="youtube-shorts-run">
         <b>Automation health</b>
         <span className={'youtube-shorts-run-status run-' + (settings.last_run_status || 'never_run')}>{settings.last_run_status === 'success' ? 'Last run successful' : settings.last_run_status === 'failed' ? 'Last run failed' : settings.last_run_status === 'running' ? 'Run in progress' : 'No run recorded yet'}</span>
-        <small>Runner result (recorded by publisher): {settings.last_run_status || 'never_run'}</small>\n        <small>Started: {indiaTime(settings.last_run_started_at)} · Finished: {indiaTime(settings.last_run_finished_at)}</small>
+        <small>Runner result (recorded by publisher): {settings.last_run_status || 'never_run'}</small>
+        <small>Started: {indiaTime(settings.last_run_started_at)} · Finished: {indiaTime(settings.last_run_finished_at)}</small>
         <small>Queue last scanned: {indiaTime(settings.last_scan_at)}</small>
         {settings.last_run_message && <p>{settings.last_run_message}</p>}
       </div>
 
-      <div className="youtube-shorts-history youtube-shorts-rotation">\n        <div className="youtube-shorts-history-heading"><b>Property-wise 7-day rotation</b><small>{propertyCycles.length} properties · latest 1,000 queue records</small></div>\n        {propertyCycles.length ? propertyCycles.map(item => {\n          const nextEligible = cooldownEnd(item.latestPublished)\n          const cooldownActive = nextEligible && new Date(nextEligible) > new Date()\n          const state = item.activeStatus === 'processing' ? 'Creating video' : item.activeStatus === 'review_required' ? 'Needs review' : item.activeStatus === 'pending' ? 'Queued / waiting' : cooldownActive ? '7-day cooldown' : item.latestPublished ? 'Cooldown complete' : 'No successful publish yet'\n          return <article key={item.listingId}>\n            <div className="youtube-shorts-item-main"><strong>{item.title}</strong><small>{item.city} · Successful Shorts: {item.publishedCount}</small><small>Last published: {indiaTime(item.latestPublished)} · Next eligible after: {indiaTime(nextEligible)}</small></div>\n            <span className={'youtube-shorts-status ' + (cooldownActive ? 'status-pending' : 'status-published')}>{state}</span>\n          </article>\n        }) : <p className="muted">No property rotation history is available yet.</p>}\n      </div>\n\n      <div className="youtube-shorts-history">
+      <div className="youtube-shorts-history youtube-shorts-rotation">
+        <div className="youtube-shorts-history-heading"><b>Property-wise 7-day rotation</b><small>{propertyCycles.length} properties · latest 1,000 queue records</small></div>
+        {propertyCycles.length ? propertyCycles.map(item => {
+          const nextEligible = cooldownEnd(item.latestPublished)
+          const cooldownActive = nextEligible && new Date(nextEligible) > new Date()
+          const state = item.activeStatus === 'processing' ? 'Creating video' : item.activeStatus === 'review_required' ? 'Needs review' : item.activeStatus === 'pending' ? 'Queued / waiting' : cooldownActive ? '7-day cooldown' : item.latestPublished ? 'Cooldown complete' : 'No successful publish yet'
+          return <article key={item.listingId}>
+            <div className="youtube-shorts-item-main"><strong>{item.title}</strong><small>{item.city} · Successful Shorts: {item.publishedCount}</small><small>Last published: {indiaTime(item.latestPublished)} · Next eligible after: {indiaTime(nextEligible)}</small></div>
+            <span className={'youtube-shorts-status ' + (cooldownActive ? 'status-pending' : 'status-published')}>{state}</span>
+          </article>
+        }) : <p className="muted">No property rotation history is available yet.</p>}
+      </div>
+
+      <div className="youtube-shorts-history">
         <div className="youtube-shorts-history-heading"><b>Complete YouTube Shorts queue & history</b><small>{posts.length} of {counts.total} records shown</small></div>
         {posts.length ? posts.map(post => <article key={post.id}>
           <div className="youtube-shorts-item-main">
