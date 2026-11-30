@@ -336,7 +336,7 @@ export default function CRMPage({ user, profile }) {
         <select aria-label="Report period" value={period} onChange={event => setPeriod(event.target.value)}><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option><option value="90d">Last 90 days</option><option value="all">All records</option></select>
         {admin && <button className="btn btn-primary" onClick={() => setShowManualForm(value => !value)}><UserPlus size={15}/> Add Enquiry</button>}
         {admin && <button className="btn btn-outline" onClick={() => setShowImport(value => !value)}><FileUp size={15}/> Import Excel / CSV</button>}
-        {admin && <button className="btn btn-outline" onClick={exportEnquiries} disabled={!rows.length}><Download size={15}/> Export enquiries</button>
+        {admin && <button className="btn btn-outline" onClick={exportEnquiries} disabled={!rows.length}><Download size={15}/> Export enquiries</button>}
         <button className="btn btn-outline" onClick={load} disabled={busy}><RefreshCw size={15}/> Refresh</button>
         <button className="btn btn-primary" onClick={() => downloadReport(periodRows, agents, periodLabel)} disabled={!periodRows.length}><Download size={15}/> Export report</button>
       </div>
