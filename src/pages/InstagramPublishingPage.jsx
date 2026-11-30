@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Instagram, RefreshCw, Send, CheckCircle2, ShieldCheck, ExternalLink, Check, X, Trash2 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import PlatformPropertyBreakdown from '../components/PlatformPropertyBreakdown'
 
 const money = value => value == null ? 'Price on request' : new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(Number(value)||0)
 const defaultCaption = listing => {
@@ -134,6 +135,7 @@ export default function InstagramPublishingPage(){
         </article>)}</div>:<div className="instagram-empty">No Instagram drafts yet. Create one from an approved property.</div>}
       </article>
     </div>
+    <PlatformPropertyBreakdown platform="instagram" />
     <div className="instagram-setup-note"><b><ShieldCheck size={14} style={{verticalAlign:'-3px'}}/> Publishing safeguards</b><br/>Only administrators can access this page. The server rechecks that the property is still admin-approved and that its image is publicly reachable JPEG. Auto-generated posts need no separate social approval; manual drafts still do. The Instagram access token stays in Cloudflare secrets.</div>
   </section>
 }
