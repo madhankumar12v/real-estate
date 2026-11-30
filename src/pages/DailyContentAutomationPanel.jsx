@@ -28,8 +28,8 @@ export default function DailyContentAutomationPanel() {
       const [fbP,igP,fbQ,igQ,fbF,igF,fbR,igR,fbV,igV] = await Promise.all([
         supabase.from('daily_content_posts').select('id',{count:'exact',head:true}).eq('facebook_status','published'),
         supabase.from('daily_content_posts').select('id',{count:'exact',head:true}).eq('instagram_status','published'),
-        supabase.from('daily_content_posts').select('id',{count:'exact',head:true}).eq('facebook_status','queued'),
-        supabase.from('daily_content_posts').select('id',{count:'exact',head:true}).eq('instagram_status','queued'),
+        supabase.from('daily_content_posts').select('id',{count:'exact',head:true}).in('facebook_status',['queued','publishing']),
+        supabase.from('daily_content_posts').select('id',{count:'exact',head:true}).in('instagram_status',['queued','publishing']),
         supabase.from('daily_content_posts').select('id',{count:'exact',head:true}).eq('facebook_status','failed'),
         supabase.from('daily_content_posts').select('id',{count:'exact',head:true}).eq('instagram_status','failed'),
         supabase.from('daily_content_posts').select('id',{count:'exact',head:true}).eq('facebook_status','rejected'),
