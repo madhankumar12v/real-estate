@@ -117,6 +117,28 @@ export default function PlatformPropertyBreakdown({ platform }) {
     </div>
     <div className="mrsa-property-grand-total"><b>{label} grand total</b><span>{rows.length} properties tracked</span><strong>{totalPublished} successfully published posts</strong></div>
     <p className="instagram-post-meta" style={{marginTop:10}}>Only successfully published posts are counted. Drafts, pending approvals and failed posts are excluded.</p>
-    <style>{`.mrsa-platform-property-breakdown{margin-top:24px}.mrsa-platform-property-breakdown .mrsa-property-platform-grid{display:grid;grid-template-columns:1fr}.mrsa-platform-property-breakdown .mrsa-property-platform{border:0;padding:0}`}</style>
+    <style>{`
+      .mrsa-platform-property-breakdown{margin-top:24px;padding:clamp(16px,2.5vw,26px);border:1px solid #e5ece8;border-radius:18px;background:#fff}
+      .mrsa-platform-property-breakdown .mrsa-property-breakdown-list{display:grid;gap:12px;margin-top:18px}
+      .mrsa-platform-property-breakdown .mrsa-property-breakdown-card{display:grid;gap:12px;min-width:0;padding:15px;border:1px solid #e7eeea;border-radius:12px;background:#fff}
+      .mrsa-platform-property-breakdown .mrsa-property-breakdown-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;min-width:0}
+      .mrsa-platform-property-breakdown .mrsa-property-breakdown-heading>div:first-child{display:grid;gap:4px;min-width:0}
+      .mrsa-platform-property-breakdown .mrsa-property-breakdown-heading b{color:#20364b;font-size:13px;overflow-wrap:anywhere}
+      .mrsa-platform-property-breakdown .mrsa-property-breakdown-heading small,.mrsa-platform-property-breakdown .mrsa-property-platform small{color:#829089;font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+      .mrsa-platform-property-breakdown .mrsa-property-total{display:grid;justify-items:end;gap:2px}
+      .mrsa-platform-property-breakdown .mrsa-property-total strong{color:#20364b;font-size:23px;font-variant-numeric:tabular-nums}
+      .mrsa-platform-property-breakdown .mrsa-property-platform-grid{display:grid;grid-template-columns:1fr}
+      .mrsa-platform-property-breakdown .mrsa-property-platform{display:grid;gap:6px;padding:0;border:0}
+      .mrsa-platform-property-breakdown .mrsa-property-platform-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+      .mrsa-platform-property-breakdown .mrsa-property-platform-title>b{display:flex;align-items:center;gap:7px;color:#20364b;font-size:12px}
+      .mrsa-platform-property-breakdown .mrsa-count{font-size:11px}
+      .mrsa-platform-property-breakdown .mrsa-count-facebook{color:#1877f2}.mrsa-platform-property-breakdown .mrsa-count-instagram{color:#b43d83}
+      .mrsa-platform-property-breakdown .mrsa-property-error{color:#b45335!important}
+      .mrsa-platform-property-breakdown .mrsa-property-breakdown-actions{display:flex;gap:8px;justify-content:center;margin-top:14px}
+      .mrsa-platform-property-breakdown .mrsa-property-grand-total{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px;padding:14px;border-radius:10px;background:#f5f8f6;color:#607168;font-size:12px}
+      .mrsa-platform-property-breakdown .mrsa-property-grand-total strong{margin-left:auto;color:#20364b}
+      .mrsa-platform-property-breakdown .mrsa-overview-empty{text-align:center;padding:28px;color:#77867f}
+      @media(max-width:560px){.mrsa-platform-property-breakdown .mrsa-property-grand-total strong{margin-left:0;width:100%}.mrsa-platform-property-breakdown .mrsa-property-breakdown-heading b{font-size:12px}}
+    `}</style>
   </section>
 }
