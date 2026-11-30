@@ -1,0 +1,122 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Facebook, Instagram, RefreshCw } from 'lucide-react'
+import { supabase } from '../lib/supabase'
+
+export default function PlatformPropertyBreakdown({ platform }) {
+  const isFacebook = platform === 'facebook'
+  const Icon = isFacebook ? Facebook : Instagram
+  const label = isFacebook ? 'Facebook' : 'Instagram'
+  const [history, setHistory] = useState([])
+  const [queue, setQueue] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [visibleCount, setVisibleCount] = useState(3)
+
+  const load = async () => {
+    setLoading(true); setError('')
+    try {
+      const { data } = await supabase.auth.getSession()
+      const headers = { Authorization: 'Bearer ' + (data.session?.access_token || '') }
+      const [historyResponse, queueResponse] = await Promise.all([
+        fetch('/api/social-automation/property-history', { headers }),
+        fetch('/api/' + platform + '/posts', { headers })
+      ])
+      const [historyData, queueData] = await Promise.all([
+        historyResponse.json().catch(() => ({})),
+        queueResponse.json().catch(() => ({}))
+      ])
+      if (!historyResponse.ok) throw new Error(historyData.error || 'Could not load publishing history.')
+      if (!queueResponse.ok) throw new Error(queueData.error || 'Could not load the publishing queue.')
+      setHistory(historyData[platform] || [])
+      setQueue(queueData.posts || [])
+    } catch (err) {
+      setError(err.message || 'Could not load property publishing details.')
+    } finally { setLoading(false) }
+  }
+  useEffect(() => { load() }, [platform])
+
+  const rows = useMemo(() => {
+    const grouped = new Map()
+    for (const post of [...history, ...queue]) {
+      const key = post.listing_id || post.listing?.id
+      if (!key) continue
+      if (!grouped.has(key)) grouped.set(key, {
+        id: key, title: post.listing?.title || 'Property listing',
+        city: post.listing?.city || post.listing?.district || '',
+        posts: []
+      })
+      const row = grouped.get(key)
+      if (!row.posts.some(item => item.id === post.id)) row.posts.push(post)
+      if (post.listing?.title) row.title = post.listing.title
+      if (post.listing?.city || post.listing?.district) row.city = post.listing.city || post.listing.district
+    }
+    return [...grouped.values()].sort((a, b) => a.title.localeCompare(b.title))
+  }, [history, queue])
+
+  const successful = posts => posts.filter(post => post.status === 'published' || post.permalink)
+  const latestPublished = posts => successful(posts).filter(post => post.published_at)
+    .sort((a, b) => new Date(b.published_at) - new Date(a.published_at))[0] || null
+  const latestQueue = posts => posts.filter(post => ['publishing', 'approved', 'draft', 'failed', 'review_required'].includes(post.status))
+    .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))[0] || null
+  const dateTime = value => value ? new Date(value).toLocaleString('en-IN', {
+    timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short'
+  }) + ' IST' : 'Not posted yet'
+  const nextEligible = post => {
+    if (!post?.published_at) return 'Eligible now'
+    const eligible = new Date(post.published_at).getTime() + 7 * 86400000
+    return eligible <= Date.now() ? 'Eligible now' : dateTime(new Date(eligible).toISOString())
+  }
+  const queueLabel = post => {
+    if (!post) return 'No active queue item'
+    return ({
+      publishing: 'Publishing now',
+      approved: 'Queued · waiting for publisher',
+      draft: 'Draft · not approved',
+      failed: 'Failed · manual review needed',
+      review_required: 'Verify in Meta · locked'
+    })[post.status] || 'No active queue item'
+  }
+  const totalPublished = rows.reduce((sum, row) => sum + successful(row.posts).length, 0)
+
+  return <section className="instagram-publishing-panel mrsa-overview-dashboard mrsa-platform-property-breakdown">
+    <div className="mrsa-overview-heading">
+      <div><span className="eyebrow">PROPERTY PERFORMANCE</span><h2 style={{margin:'7px 0 4px'}}><Icon size={20} style={{verticalAlign:'-4px',marginRight:7}}/>{label} · Property-wise breakdown</h2><p className="muted" style={{margin:0}}>Published count, 7-day eligibility and actual {label} queue state. “Eligible now” does not mean a post is already queued.</p></div>
+      <button className="btn btn-outline" onClick={load} disabled={loading}><RefreshCw size={15}/>{loading ? 'Refreshing…' : 'Refresh data'}</button>
+    </div>
+    {error && <div className="instagram-publishing-error" role="alert" style={{marginTop:14}}>{error}</div>}
+    <div className="mrsa-property-breakdown-list">
+      {loading ? <div className="mrsa-overview-empty">Loading {label} property publishing data…</div> :
+        rows.length ? rows.slice(0, visibleCount).map(row => {
+          const published = successful(row.posts)
+          const latest = latestPublished(row.posts)
+          const active = latestQueue(row.posts)
+          return <article className="mrsa-property-breakdown-card" key={row.id}>
+            <div className="mrsa-property-breakdown-heading">
+              <div><b>{row.title}</b><small>{row.city || 'Tamil Nadu'}</small></div>
+              <div className="mrsa-property-total"><strong>{published.length}</strong><small>Published posts</small></div>
+            </div>
+            <div className="mrsa-property-platform-grid" style={{gridTemplateColumns:'1fr'}}>
+              <div className="mrsa-property-platform">
+                <div className="mrsa-property-platform-title"><b><Icon size={15}/>{label}</b><strong className={'mrsa-count ' + (isFacebook ? 'mrsa-count-facebook' : 'mrsa-count-instagram')}>{published.length} published</strong></div>
+                <small>Last posted: {dateTime(latest?.published_at)}</small>
+                <small>Next eligible: {nextEligible(latest)}</small>
+                <small>Queue: {queueLabel(active)}</small>
+                {active?.last_error && <small className="mrsa-property-error">Details: {active.last_error}</small>}
+                {active?.attempt_count > 0 && <small>Attempts: {active.attempt_count}</small>}
+                {active?.next_attempt_at && <small>Scheduled / next attempt: {dateTime(active.next_attempt_at)}</small>}
+                {active?.last_attempt_at && <small>Last attempt: {dateTime(active.last_attempt_at)}</small>}
+                {active?.last_error && <small className="mrsa-property-error">Error recorded: {dateTime(active.updated_at || active.last_attempt_at)}</small>}
+              </div>
+            </div>
+          </article>
+        }) : <div className="mrsa-overview-empty">No {label} property posts or queue records found.</div>}
+    </div>
+    <div className="mrsa-property-breakdown-actions">
+      {visibleCount < rows.length && <button className="btn btn-outline" type="button" onClick={() => setVisibleCount(value => Math.min(value + 3, rows.length))}>Show more properties</button>}
+      {visibleCount > 3 && <button className="btn btn-outline" type="button" onClick={() => setVisibleCount(3)}>Show less</button>}
+    </div>
+    <div className="mrsa-property-grand-total"><b>{label} grand total</b><span>{rows.length} properties tracked</span><strong>{totalPublished} successfully published posts</strong></div>
+    <p className="instagram-post-meta" style={{marginTop:10}}>Only successfully published posts are counted. Drafts, pending approvals and failed posts are excluded.</p>
+    <style>{`.mrsa-platform-property-breakdown{margin-top:24px}.mrsa-platform-property-breakdown .mrsa-property-platform-grid{display:grid;grid-template-columns:1fr}.mrsa-platform-property-breakdown .mrsa-property-platform{border:0;padding:0}`}</style>
+  </section>
+}
