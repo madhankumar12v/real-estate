@@ -6,9 +6,9 @@ import {
 } from 'lucide-react'
 import '../crm-4.css'
 
-const stages = ['open', 'hot', 'cold', 'loan_needed', 'booking', 'rnr', 'closed', 'not_interested']
-const normaliseStage = value => ({ new: 'open', contacted: 'open', interested: 'hot', not_interested: 'not_interested' }[value] || value || 'open')
-const stageLabel = value => ({ loan_needed: 'Loan Needed', not_interested: 'Not Interested', rnr: 'RNR' }[value] || String(value || 'Open').replaceAll('_', ' ').replace(/\\b\\w/g, c => c.toUpperCase()))
+const stages = ['New', 'Wrong Enquiry', 'Not_interested', 'Follow-up', 'Hot', 'Cold', 'Loan_needed', 'Booking', 'RNR', 'Closed']
+const normaliseStage = value => ({ new: 'New', contacted: 'New', interested: 'Hot', not_interested: 'Not_interested', hot: 'Hot', cold: 'Cold', loan_needed: 'Loan_needed', booking: 'Booking', rnr: 'RNR', closed: 'Closed' }[String(value || '').trim()] || value || 'New')
+const stageLabel = value => ({ open: 'Open (legacy)', 'Wrong Enquiry': 'Wrong Enquiry', Not_interested: 'Not_interested', 'Follow-up': 'Follow-up', Loan_needed: 'Loan_needed' }[value] || String(value || 'New'))
 const toLocalInput = value => {
   if (!value) return ''
   const date = new Date(value)
@@ -209,8 +209,9 @@ export default function CRMPage({ user, profile }) {
         const key = mobile.length === 10 ? mobile : '';
         const duplicate = key && (seen.has(key) || rows.some(old => phoneKey(old.buyer_phone) === key));
         if (key) seen.add(key);
-        const statusText = importHeader(importValue(r,'status'));
-        const status = ({open:'new',hot:'interested',cold:'contacted',booking:'booking',new:'new',contacted:'contacted',interested:'interested',closed:'closed','not interested':'not_interested'})[statusText] || 'new';
+        const statusText = String(importValue(r,'status') || '').trim();
+        const statusKey = importHeader(statusText);
+        const status = ({'new':'New','wrong enquiry':'Wrong Enquiry','not interested':'Not_interested','not_interested':'Not_interested','follow up':'Follow-up','follow-up':'Follow-up','hot':'Hot','cold':'Cold','loan needed':'Loan_needed','loan_needed':'Loan_needed','booking':'Booking','rnr':'RNR','closed':'Closed','open':'New','contacted':'New','interested':'Hot'})[statusKey] || 'New';
         const sourceText = importHeader(importValue(r,'heard_about'));
         const source = ({website:'website',property:'property',whatsapp:'whatsapp',phone:'phone','phone call':'phone','99acres':'99acres','99 acres':'99acres',olx:'olx','housing.com':'housing_com','housing com':'housing_com',housing:'housing_com'})[sourceText] || 'other';
         const followText = importValue(r,'follow_up_at'); const followDate = followText ? new Date(followText) : null;
@@ -302,7 +303,7 @@ export default function CRMPage({ user, profile }) {
       heard_about: manualDraft.heard_about || 'Manual / Walk-in',
       message: manualDraft.message.trim() || null,
       source: sourceByChannel[manualDraft.heard_about] || 'manual',
-      status: 'open',
+      status: 'New',
       assigned_to: manualDraft.assigned_to || null
     }
     try {
@@ -371,7 +372,7 @@ export default function CRMPage({ user, profile }) {
         <label className="crm4-manual-notes">Notes / requirement<textarea rows="3" value={manualDraft.message} onChange={event => setManualDraft({ ...manualDraft, message: event.target.value })} placeholder="Customer requirement, preferred location, call details…"/></label>
       </div>
       {duplicatePhoneRows.length > 0 && <p className="crm4-duplicate-warning">This number already appears on {duplicatePhoneRows.length} CRM record(s). You can still add a separate enquiry after confirmation; existing records will not be changed.</p>}
-      <div className="crm4-manual-footer"><small>New entries are saved as <b>Open</b>; source reports use the selected channel.</small><button type="submit" className="btn btn-primary" disabled={manualSaving}>{manualSaving ? 'Saving…' : 'Save Enquiry'}</button></div>
+      <div className="crm4-manual-footer"><small>New entries are saved as <b>New</b>; source reports use the selected channel.</small><button type="submit" className="btn btn-primary" disabled={manualSaving}>{manualSaving ? 'Saving…' : 'Save Enquiry'}</button></div>
     </form>}
     {busy ? <div className="crm4-loading">Loading your CRM performance…</div> : <>
       <div className="crm4-summary"><span>{periodLabel}</span><span>{admin ? 'Administrator view · all permitted enquiries' : 'Agent view · enquiries assigned to you'}</span></div>
