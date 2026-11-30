@@ -72,7 +72,7 @@ export default function DailyContentAutomationPanel() {
     <div className="daily-content-history"><div className="daily-content-history-head"><b>Daily content queue &amp; publishing history</b><small>{rows.length} latest daily records</small></div>
       {rows.length ? <div className="daily-content-table-wrap"><table><thead><tr><th>Content / property</th><th>Publish date</th><th>Facebook</th><th>Instagram</th></tr></thead><tbody>{rows.map(row => <tr key={row.id}><td><b>{row.title}</b><small>{row.listing?.title || 'Approved listing'} · {row.listing?.city || 'Vellore region'}</small><small>Queued: {timeIndia(row.created_at)} · Scheduled: {timeIndia(row.scheduled_at)}</small></td><td>{row.publish_date}</td><td>{statusCell('facebook', row)}</td><td>{statusCell('instagram', row)}</td></tr>)}</tbody></table></div> : <p className="muted">{loading ? 'Loading daily content records…' : 'No daily content has been generated yet. The next scheduled Worker cycle will create today’s post if an approved listing with a public HTTPS photo is available.'}</p>}
     </div>
-    <style>{\`
+    <style>{`
       .daily-content-automation{margin:15px 0;padding:15px;border:1px solid #e8eeeb;border-radius:11px;background:#fff}
       .daily-content-monitor-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
       .daily-content-monitor-heading>div{display:grid;gap:4px}.daily-content-monitor-heading b{font-size:13px;color:#20364b}.daily-content-monitor-heading small{font-size:10px;color:#718078}
@@ -84,6 +84,6 @@ export default function DailyContentAutomationPanel() {
       .daily-content-platform-cell{display:grid;gap:4px;min-width:155px}.daily-content-platform-cell small{font-size:9px;color:#718078;line-height:1.45}.daily-content-platform-cell a{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#2764a5}.daily-content-status-text{font-size:10px}.daily-content-status-text.status-published{color:#18794e}.daily-content-status-text.status-failed,.daily-content-status-text.status-review_required{color:#b42318}.daily-content-status-text.status-queued,.daily-content-status-text.status-publishing{color:#8a5a12}.daily-content-error{color:#b42318!important;overflow-wrap:anywhere}
       @media(max-width:760px){.daily-content-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
       @media(max-width:520px){.daily-content-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    \`}</style>
+    `}</style>
   </section>
 }
