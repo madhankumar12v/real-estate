@@ -33,6 +33,7 @@ export default function YouTubeShortsAutomationPanel({ user }) {
   const [busy, setBusy] = useState(false)
   const [saving, setSaving] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
+  const [visiblePropertyCount, setVisiblePropertyCount] = useState(3)
   const [hasMore, setHasMore] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
@@ -195,7 +196,7 @@ export default function YouTubeShortsAutomationPanel({ user }) {
 
       <div className="youtube-shorts-history youtube-shorts-rotation">
         <div className="youtube-shorts-history-heading"><b>Property-wise 7-day rotation</b><small>{propertyCycles.length} properties · latest 1,000 queue records</small></div>
-        {propertyCycles.length ? propertyCycles.map(item => {
+        {propertyCycles.length ? propertyCycles.slice(0, visiblePropertyCount).map(item => {
           const nextEligible = cooldownEnd(item.latestPublished)
           const cooldownActive = nextEligible && new Date(nextEligible) > new Date()
           const queueRecord = item.latestQueueRecord
@@ -218,6 +219,10 @@ export default function YouTubeShortsAutomationPanel({ user }) {
             <span className={'youtube-shorts-status ' + (queueStatus === 'failed' || queueStatus === 'rejected' || queueStatus === 'review_required' ? 'status-failed' : cooldownActive ? 'status-pending' : queueStatus === 'published' ? 'status-published' : 'status-pending')}>{queueStatus === 'failed' ? 'Failed' : queueStatus === 'rejected' ? 'Rejected' : queueStatus === 'review_required' ? 'Needs review' : cooldownActive ? '7-day cooldown' : item.latestPublished ? 'Cooldown complete' : queueLabel}</span>
           </article>
         }) : <p className="muted">No property rotation history is available yet.</p>}
+        {propertyCycles.length > 3 && <div className="youtube-shorts-history-actions">
+          {visiblePropertyCount < propertyCycles.length && <button className="btn btn-outline youtube-shorts-more" type="button" onClick={() => setVisiblePropertyCount(current => Math.min(current + 3, propertyCycles.length))}><ChevronDown size={14}/>Show more properties</button>}
+          {visiblePropertyCount > 3 && <button className="btn btn-outline youtube-shorts-more" type="button" onClick={() => setVisiblePropertyCount(3)}>Show less</button>}
+        </div>}
       </div>
 
       <div className="youtube-shorts-history">
