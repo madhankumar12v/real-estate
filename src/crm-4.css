@@ -110,3 +110,5 @@
 .crm4-notes-footer small{color:var(--muted);font-size:11px;font-weight:400}
 .crm4-notes-footer .btn{white-space:nowrap}
 @media(max-width:560px){.crm4-notes-footer{align-items:stretch;flex-direction:column}.crm4-notes-footer .btn{width:100%}}
+
+.crm4-import-panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 18px}.crm4-import-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.crm4-import-meta{font-size:12px;color:var(--muted);margin:12px 0}.crm4-import-table-wrap{overflow:auto;max-height:340px;margin:12px 0;border:1px solid var(--line);border-radius:8px}.crm4-import-table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}.crm4-import-table th,.crm4-import-table td{padding:9px;border-bottom:1px solid #eef1f2;text-align:left}.crm4-import-table th{position:sticky;top:0;background:#f7faf8;color:var(--navy)}

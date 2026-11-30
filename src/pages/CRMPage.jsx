@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import {
   RefreshCw, MessageCircle, Users, Clock3, CheckCircle2, TrendingUp,
-  Download, Search, CalendarClock, AlertCircle, BarChart3, Target, UserPlus, X
+  Download, Search, CalendarClock, AlertCircle, BarChart3, Target, UserPlus, X, FileUp
 } from 'lucide-react'
 import '../crm-4.css'
 
@@ -77,6 +77,10 @@ export default function CRMPage({ user, profile }) {
   const [busy, setBusy] = useState(true)
   const [savingId, setSavingId] = useState('')
   const [showManualForm, setShowManualForm] = useState(false)
+  const [showImport, setShowImport] = useState(false)
+  const [importPreview, setImportPreview] = useState([])
+  const [importNotice, setImportNotice] = useState('')
+  const [importing, setImporting] = useState(false)
   const [manualSaving, setManualSaving] = useState(false)
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(25)
@@ -181,6 +185,84 @@ export default function CRMPage({ user, profile }) {
     await load()
   }
 
+  const importAliases = {
+    buyer_name: ['customer name','buyer name','name','full name'], buyer_phone: ['mobile number','mobile','phone number','phone','contact number'],
+    city_town: ['city / town','city town','city','town','location'], interest: ['interested in','interest','requirement','property type'],
+    budget_range: ['budget','budget range'], heard_about: ['source','enquiry source','referral source','how did you hear about us'],
+    message: ['notes','message','remarks','comments'], status: ['status','stage','lead status'], follow_up_at: ['follow-up date','follow up date','followup date']
+  }
+  const importHeader = value => String(value || '').trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\\s+/g,' ')
+  const importValue = (row, field) => { const key = Object.keys(row).find(k => importAliases[field].includes(importHeader(k))); return key ? row[key] : '' }
+  const handleImportFile = async file => {
+    setImportNotice(''); setImportPreview([]);
+    if (!file) return;
+    try {
+      const XLSX = await import('xlsx');
+      const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      const raw = XLSX.utils.sheet_to_json(sheet, { defval: '', raw: false });
+      const seen = new Set();
+      const prepared = raw.map((r, i) => {
+        const name = String(importValue(r,'buyer_name') || '').trim();
+        const digits = String(importValue(r,'buyer_phone') || '').replace(/\\D/g,'');
+        const mobile = digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits.length === 11 && digits.startsWith('0') ? digits.slice(1) : digits;
+        const key = mobile.length === 10 ? mobile : '';
+        const duplicate = key && (seen.has(key) || rows.some(old => phoneKey(old.buyer_phone) === key));
+        if (key) seen.add(key);
+        const statusText = importHeader(importValue(r,'status'));
+        const status = ({open:'new',hot:'interested',cold:'contacted',new:'new',contacted:'contacted',interested:'interested',closed:'closed','not interested':'not_interested'})[statusText] || 'new';
+        const sourceText = importHeader(importValue(r,'heard_about'));
+        const source = ({website:'website',property:'property',whatsapp:'whatsapp',phone:'phone','phone call':'phone'})[sourceText] || 'other';
+        const followText = importValue(r,'follow_up_at'); const followDate = followText ? new Date(followText) : null;
+        return { _line:i+2, _error:!name?'Missing customer name':!/^([6-9]\\d{9})$/.test(mobile)?'Invalid Indian mobile number':duplicate?'Duplicate mobile number':'',
+          buyer_name:name, buyer_phone:key?'+91'+mobile:'', city_town:String(importValue(r,'city_town')||'').trim()||null,
+          interest:String(importValue(r,'interest')||'').trim()||null, budget_range:String(importValue(r,'budget_range')||'').trim()||null,
+          heard_about:String(importValue(r,'heard_about')||'').trim()||null, message:String(importValue(r,'message')||'').trim()||null,
+          source, status, assigned_to:null, follow_up_at:followDate && !Number.isNaN(followDate.getTime()) ? followDate.toISOString() : null };
+      }).filter(r => r.buyer_name || r.buyer_phone || r.city_town || r.message);
+      setImportPreview(prepared);
+      if (!prepared.length) setImportNotice('No customer rows found. Check the header row and data.');
+    } catch (error) { setImportNotice('Could not read this file: ' + (error.message || 'Unsupported file.')); }
+  }
+  const confirmImport = async () => {
+    const valid = importPreview.filter(r => !r._error);
+    if (!valid.length) { setImportNotice('No valid rows to import.'); return; }
+    setImporting(true); setImportNotice(''); let count = 0;
+    try {
+      for (let i=0; i<valid.length; i+=50) {
+        const batch = valid.slice(i,i+50).map(({_line,_error,...record}) => record);
+        const { error } = await supabase.from('enquiries').insert(batch);
+        if (error) throw new Error('Batch failed after '+count+' saved rows: '+error.message);
+        count += batch.length;
+      }
+      setImportNotice('Imported '+count+' new enquiries. Skipped '+(importPreview.length-count)+' invalid or duplicate rows.');
+      setImportPreview([]); setPeriod('all'); await load();
+    } catch (error) { setImportNotice(error.message || 'Import failed.'); }
+    finally { setImporting(false); }
+  }
+  const downloadImportTemplate = () => {
+    const csv = '\\uFEFFCustomer Name,Mobile Number,City / Town,Interested In,Budget,Source,Status,Follow-up Date,Notes\\r\\nExample Customer,9876543210,Vellore,Plots / Land,Below ₹5L,Website,new,,Sample note';
+    const url = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+    const a = document.createElement('a'); a.href=url; a.download='mrsa-crm-import-template.csv'; a.click(); URL.revokeObjectURL(url);
+  }
+  const exportEnquiries = () => {
+    const headers = ['Customer Name','Mobile Number','City / Town','Interested In','Budget','Source','Status','Assigned Agent','Follow-up Date','Notes'];
+    const values = rows.map(r => [r.buyer_name,r.buyer_phone,r.city_town,r.interest,r.budget_range,r.source,normaliseStage(r.status),agents.find(a=>a.id===r.assigned_to)?.full_name||'Unassigned',r.follow_up_at,r.message]);
+    const csv = '\\uFEFF'+[headers,...values].map(line=>line.map(csvCell).join(',')).join('\\r\\n');
+    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'})); const a=document.createElement('a'); a.href=url; a.download='mrsa-crm-enquiries.csv'; a.click(); URL.revokeObjectURL(url);
+  }
+
+  const exportExcelEnquiries = async () => {
+    const XLSX = await import('xlsx');
+    const data = rows.map(r => ({'Customer Name':r.buyer_name,'Mobile Number':r.buyer_phone,'City / Town':r.city_town||'','Interested In':r.interest||'','Budget':r.budget_range||'','Source':r.source||'','Status':normaliseStage(r.status),'Assigned Agent':agents.find(a=>a.id===r.assigned_to)?.full_name||'Unassigned','Follow-up Date':r.follow_up_at||'','Notes':r.message||''}));
+    const wb = XLSX.utils.book_new(); const ws = XLSX.utils.json_to_sheet(data); XLSX.utils.book_append_sheet(wb,ws,'CRM Enquiries'); XLSX.writeFile(wb,'mrsa-crm-enquiries.xlsx');
+  }
+  const downloadExcelTemplate = async () => {
+    const XLSX = await import('xlsx');
+    const wb = XLSX.utils.book_new(); const ws = XLSX.utils.aoa_to_sheet([['Customer Name','Mobile Number','City / Town','Interested In','Budget','Source','Status','Follow-up Date','Notes'],['Example Customer','9876543210','Vellore','Plots / Land','Below ₹5L','Website','new','','Sample note']]);
+    XLSX.utils.book_append_sheet(wb,ws,'Import Template'); XLSX.writeFile(wb,'mrsa-crm-import-template.xlsx');
+  }
+
   const manualPhoneDigits = manualDraft.buyer_phone.replace(/\D/g, '')
   const duplicatePhoneRows = manualPhoneDigits.length >= 10
     ? rows.filter(row => String(row.buyer_phone || '').replace(/\D/g, '').slice(-10) === manualPhoneDigits.slice(-10))
@@ -264,11 +346,15 @@ export default function CRMPage({ user, profile }) {
       <div className="crm4-toolbar">
         <select aria-label="Report period" value={period} onChange={event => setPeriod(event.target.value)}><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option><option value="90d">Last 90 days</option><option value="all">All records</option></select>
         {admin && <button className="btn btn-primary" onClick={() => setShowManualForm(value => !value)}><UserPlus size={15}/> Add Enquiry</button>}
+        {admin && <button className="btn btn-outline" onClick={() => setShowImport(value => !value)}><FileUp size={15}/> Import Excel / CSV</button>}
+        {admin && <button className="btn btn-outline" onClick={exportEnquiries} disabled={!rows.length}><Download size={15}/> Export CSV</button>}
+        {admin && <button className="btn btn-outline" onClick={exportExcelEnquiries} disabled={!rows.length}><Download size={15}/> Export Excel</button>}
         <button className="btn btn-outline" onClick={load} disabled={busy}><RefreshCw size={15}/> Refresh</button>
         <button className="btn btn-primary" onClick={() => downloadReport(periodRows, agents, periodLabel)} disabled={!periodRows.length}><Download size={15}/> Export report</button>
       </div>
     </div>
     {message && <p className="notice" role="status">{message}</p>}
+    {showImport && admin && <section className="crm4-import-panel"><div className="crm4-section-title"><div><h2>Import Excel / CSV</h2><p>Upload a file, review duplicates and validation, then confirm import.</p></div><button type="button" className="btn btn-outline" onClick={() => setShowImport(false)}>Close</button></div><div className="crm4-import-actions"><input type="file" accept=".xlsx,.xls,.csv" onChange={e => handleImportFile(e.target.files?.[0])}/><button type="button" className="btn btn-outline" onClick={downloadImportTemplate}>CSV template</button><button type="button" className="btn btn-outline" onClick={downloadExcelTemplate}>Excel template</button></div>{importNotice && <p className="notice" role="status">{importNotice}</p>}{importPreview.length>0 && <><p className="crm4-import-meta">{importPreview.filter(r=>!r._error).length} ready · {importPreview.filter(r=>r._error).length} skipped / invalid</p><div className="crm4-import-table-wrap"><table className="crm4-import-table"><thead><tr><th>Row</th><th>Name</th><th>Mobile</th><th>City</th><th>Validation</th></tr></thead><tbody>{importPreview.slice(0,40).map(r=><tr key={r._line}><td>{r._line}</td><td>{r.buyer_name||'—'}</td><td>{r.buyer_phone||'—'}</td><td>{r.city_town||'—'}</td><td>{r._error||'Ready'}</td></tr>)}</tbody></table></div><button type="button" className="btn btn-primary" disabled={importing||!importPreview.some(r=>!r._error)} onClick={confirmImport}>{importing?'Importing…':'Import valid rows'}</button></>}</section>}
     {showManualForm && admin && <form className="crm4-manual-form" onSubmit={submitManualEnquiry}>
       <div className="crm4-section-title"><div><h2><UserPlus size={17}/> Add manual enquiry</h2><p>Record a phone, walk-in or offline customer enquiry directly in CRM.</p></div><button type="button" className="btn btn-outline" onClick={() => setShowManualForm(false)} aria-label="Close form"><X size={15}/> Close</button></div>
       <div className="crm4-manual-grid">
