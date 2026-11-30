@@ -6,8 +6,9 @@ import {
 } from 'lucide-react'
 import '../crm-4.css'
 
-const stages = ['new', 'contacted', 'interested', 'closed', 'not_interested']
-const stageLabel = value => value.replaceAll('_', ' ').replace(/\b\w/g, c => c.toUpperCase())
+const stages = ['open', 'hot', 'cold', 'loan_needed', 'rnr', 'closed', 'not_interested']
+const normaliseStage = value => ({ new: 'open', contacted: 'open', interested: 'hot', not_interested: 'not_interested' }[value] || value || 'open')
+const stageLabel = value => ({ loan_needed: 'Loan Needed', not_interested: 'Not Interested', rnr: 'RNR' }[value] || String(value || 'Open').replaceAll('_', ' ').replace(/\\b\\w/g, c => c.toUpperCase()))
 const toLocalInput = value => {
   if (!value) return ''
   const date = new Date(value)
@@ -29,14 +30,14 @@ const normaliseIndianPhone = value => {
 const csvCell = value => '"' + String(value ?? '').replaceAll('"', '""') + '"'
 const downloadReport = (rows, agents, periodLabel) => {
   const agentName = id => agents.find(agent => agent.id === id)?.full_name || 'Unassigned'
-  const counts = stages.map(stage => [stageLabel(stage), rows.filter(row => row.status === stage).length])
+  const counts = stages.map(stage => [stageLabel(stage), rows.filter(row => normaliseStage(row.status) === stage).length])
   const sections = [
     ['MrSa Properties CRM Performance Report', periodLabel],
     [],
     ['KPI', 'Count'],
     ['Total enquiries', rows.length],
     ...counts,
-    ['Overdue follow-ups', rows.filter(row => row.follow_up_at && new Date(row.follow_up_at) < new Date() && !['closed', 'not_interested'].includes(row.status)).length],
+    ['Overdue follow-ups', rows.filter(row => row.follow_up_at && new Date(row.follow_up_at) < new Date() && !['closed', 'not_interested'].includes(normaliseStage(row.status))).length],
     [],
     ['Enquiry source', 'Count'],
     ...Object.entries(rows.reduce((acc, row) => { const key = row.source || 'Unknown'; acc[key] = (acc[key] || 0) + 1; return acc }, {})),
@@ -50,7 +51,7 @@ const downloadReport = (rows, agents, periodLabel) => {
     ['Agent', 'Total', 'Closed', 'Interested', 'Open'],
     ...[...new Set(rows.map(row => row.assigned_to || 'unassigned'))].map(id => {
       const mine = rows.filter(row => (row.assigned_to || 'unassigned') === id)
-      return [id === 'unassigned' ? 'Unassigned' : agentName(id), mine.length, mine.filter(row => row.status === 'closed').length, mine.filter(row => row.status === 'interested').length, mine.filter(row => !['closed', 'not_interested'].includes(row.status)).length]
+      return [id === 'unassigned' ? 'Unassigned' : agentName(id), mine.length, mine.filter(row => normaliseStage(row.status) === 'closed').length, mine.filter(row => normaliseStage(row.status) === 'hot').length, mine.filter(row => !['closed', 'not_interested'].includes(normaliseStage(row.status))).length]
     })
   ]
   const content = '\uFEFF' + sections.map(line => line.map(csvCell).join(',')).join('\r\n')
@@ -120,18 +121,18 @@ export default function CRMPage({ user, profile }) {
   const periodRows = useMemo(() => rows.filter(row => !periodStart || new Date(row.created_at) >= periodStart), [rows, period, periodStart?.getTime()])
   const stats = useMemo(() => {
     const total = periodRows.length
-    const count = status => periodRows.filter(row => row.status === status).length
+    const count = stage => periodRows.filter(row => normaliseStage(row.status) === stage).length
     const closed = count('closed')
-    const active = periodRows.filter(row => ['contacted', 'interested'].includes(row.status)).length
+    const active = periodRows.filter(row => !['closed', 'not_interested'].includes(normaliseStage(row.status))).length
     const previousStart = periodStart ? new Date(periodStart.getTime() - (period === '7d' ? 7 : period === '30d' ? 30 : 90) * 86400000) : null
     const previous = previousStart ? rows.filter(row => {
       const date = new Date(row.created_at)
       return date >= previousStart && date < periodStart
     }).length : null
-    return { total, new: count('new'), contacted: count('contacted'), interested: count('interested'), closed, notInterested: count('not_interested'), active, conversion: total ? (closed / total) * 100 : 0, previous, change: previous === null ? null : total - previous }
+    return { total, open: count('open'), hot: count('hot'), cold: count('cold'), loan_needed: count('loan_needed'), rnr: count('rnr'), closed, notInterested: count('not_interested'), active, conversion: total ? (closed / total) * 100 : 0, previous, change: previous === null ? null : total - previous }
   }, [periodRows, rows, period, periodStart?.getTime()])
 
-  const overdue = rows.filter(row => row.follow_up_at && new Date(row.follow_up_at) < now && !['closed', 'not_interested'].includes(row.status))
+  const overdue = rows.filter(row => row.follow_up_at && new Date(row.follow_up_at) < now && !['closed', 'not_interested'].includes(normaliseStage(row.status)))
   const upcoming = rows.filter(row => row.follow_up_at && new Date(row.follow_up_at) >= now && new Date(row.follow_up_at) <= new Date(now.getTime() + 7 * 86400000) && !['closed', 'not_interested'].includes(row.status)).sort((a, b) => new Date(a.follow_up_at) - new Date(b.follow_up_at))
   const sourceBreakdown = Object.entries(periodRows.reduce((acc, row) => { const key = row.source || 'Unknown'; acc[key] = (acc[key] || 0) + 1; return acc }, {})).sort((a, b) => b[1] - a[1])
   const referralBreakdown = Object.entries(periodRows.reduce((acc, row) => { const key = row.heard_about || 'Not specified'; acc[key] = (acc[key] || 0) + 1; return acc }, {})).sort((a, b) => b[1] - a[1])
@@ -142,7 +143,7 @@ export default function CRMPage({ user, profile }) {
     return { id, name: id === 'unassigned' ? 'Unassigned' : agents.find(agent => agent.id === id)?.full_name || 'Agent', total: mine.length, closed: mine.filter(row => row.status === 'closed').length, interested: mine.filter(row => row.status === 'interested').length, open: mine.filter(row => !['closed', 'not_interested'].includes(row.status)).length }
   }).sort((a, b) => b.total - a.total)
 
-  const visible = periodRows.filter(row => (filter === 'all' || row.status === filter) && [row.buyer_name, row.buyer_phone, row.city_town, row.budget_range, row.interest, row.heard_about, row.listings?.title, row.listings?.city, row.listings?.district].join(' ').toLowerCase().includes(query.toLowerCase()))
+  const visible = periodRows.filter(row => (filter === 'all' || normaliseStage(row.status) === filter) && [row.buyer_name, row.buyer_phone, row.city_town, row.budget_range, row.interest, row.heard_about, row.listings?.title, row.listings?.city, row.listings?.district].join(' ').toLowerCase().includes(query.toLowerCase()))
 
   const manualPhoneDigits = manualDraft.buyer_phone.replace(/\D/g, '')
   const duplicatePhoneRows = manualPhoneDigits.length >= 10
@@ -180,7 +181,7 @@ export default function CRMPage({ user, profile }) {
       heard_about: manualDraft.heard_about || 'Manual / Walk-in',
       message: manualDraft.message.trim() || null,
       source: sourceByChannel[manualDraft.heard_about] || 'manual',
-      status: 'new',
+      status: 'open',
       assigned_to: manualDraft.assigned_to || null
     }
     try {
@@ -244,7 +245,7 @@ export default function CRMPage({ user, profile }) {
       <div className="crm4-summary"><span>{periodLabel}</span><span>{admin ? 'Administrator view · all permitted enquiries' : 'Agent view · enquiries assigned to you'}</span></div>
       <div className="crm4-kpis">
         <article><span className="crm4-kpi-icon"><Users size={18}/></span><small>Total enquiries</small><strong>{stats.total}</strong><em>{stats.previous === null ? 'All available records' : (stats.change > 0 ? '+' : '') + stats.change + ' vs previous period'}</em></article>
-        <article><span className="crm4-kpi-icon"><Target size={18}/></span><small>New leads</small><strong>{stats.new}</strong><em>{stats.contacted} contacted · {stats.interested} interested</em></article>
+        <article><span className="crm4-kpi-icon"><Target size={18}/></span><small>New leads</small><strong>{stats.open}</strong><em>{stats.hot} hot · {stats.cold} cold</em></article>
         <article><span className="crm4-kpi-icon"><CheckCircle2 size={18}/></span><small>Closed enquiries</small><strong>{stats.closed}</strong><em>{stats.conversion.toFixed(1)}% conversion rate</em></article>
         <article><span className="crm4-kpi-icon"><Clock3 size={18}/></span><small>Overdue follow-ups</small><strong>{overdue.length}</strong><em>{upcoming.length} due in next 7 days</em></article>
       </div>
@@ -273,11 +274,11 @@ export default function CRMPage({ user, profile }) {
         </article>
       </div>
       <div className="crm4-leads">
-        <div className="crm4-section-title"><div><h2>Enquiry records</h2><p>Search, update lead stages and set the next follow-up.</p></div><span>{visible.length} records</span></div>
+        <div className="crm4-section-title"><div><h2>Enquiry records</h2><p>Search leads, update stages, add notes and set the next follow-up.</p></div><span>{visible.length} records</span></div>
         <div className="crm4-search"><label><Search size={16}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search buyer, phone, property or district"/></label><select value={filter} onChange={event => setFilter(event.target.value)}><option value="all">All stages</option>{stages.map(stage => <option key={stage} value={stage}>{stageLabel(stage)}</option>)}</select></div>
         <div className="crm4-record-list">{visible.map(row => <article className="crm4-record" key={row.id}>
-          <div className="crm4-record-main"><b>{row.buyer_name}</b><small>{row.buyer_phone} · {new Date(row.created_at).toLocaleDateString('en-IN')}</small><p>{row.listings?.title || 'General enquiry'}{row.listings?.city ? ' · ' + row.listings.city : ''}{row.listings?.district ? ' · ' + row.listings.district : ''}</p>{(row.city_town || row.interest || row.budget_range || row.heard_about) && <small className="crm4-message">{[row.city_town && `City / Town: ${row.city_town}`, row.interest && `Interested in: ${row.interest}`, row.budget_range && `Budget: ${row.budget_range}`, row.heard_about && `Heard about us: ${row.heard_about}`].filter(Boolean).join(' · ')}</small>}{row.message && <small className="crm4-message">Message: {row.message}</small>}{row.follow_up_at && <small className={new Date(row.follow_up_at) < now && !['closed', 'not_interested'].includes(row.status) ? 'crm4-overdue-text' : 'crm4-muted'}>Follow-up: {new Date(row.follow_up_at).toLocaleString('en-IN')}</small>}</div>
-          <div className="crm4-record-actions"><a className="btn btn-whatsapp" href={'https://wa.me/' + normaliseIndianPhone(row.buyer_phone) + '?text=' + encodeURIComponent('Hello ' + row.buyer_name + ', following up on your MrSa Properties enquiry.')} target="_blank" rel="noreferrer"><MessageCircle size={14}/> WhatsApp</a><label className="crm4-follow-input">Next follow-up<input type="datetime-local" value={toLocalInput(row.follow_up_at)} disabled={savingId === row.id} onChange={event => update(row.id, { follow_up_at: event.target.value ? new Date(event.target.value).toISOString() : null })}/></label><label>Lead stage<select value={row.status} disabled={savingId === row.id} onChange={event => update(row.id, { status: event.target.value })}>{stages.map(stage => <option key={stage} value={stage}>{stageLabel(stage)}</option>)}</select></label>{admin && <label>Assign agent<select value={row.assigned_to || ''} disabled={savingId === row.id} onChange={event => update(row.id, { assigned_to: event.target.value || null })}><option value="">Unassigned</option>{agents.map(agent => <option key={agent.id} value={agent.id}>{agent.full_name || 'Agent'}</option>)}</select></label>}</div>
+          <div className="crm4-record-main"><b>{row.buyer_name}</b><small>{row.buyer_phone} · {new Date(row.created_at).toLocaleDateString('en-IN')}</small><p>{row.listings?.title || 'General enquiry'}{row.listings?.city ? ' · ' + row.listings.city : ''}{row.listings?.district ? ' · ' + row.listings.district : ''}</p>{(row.city_town || row.interest || row.budget_range || row.heard_about) && <small className="crm4-message">{[row.city_town && `City / Town: ${row.city_town}`, row.interest && `Interested in: ${row.interest}`, row.budget_range && `Budget: ${row.budget_range}`, row.heard_about && `Heard about us: ${row.heard_about}`].filter(Boolean).join(' · ')}</small>}<label className="crm4-record-notes">Notes<textarea rows="2" defaultValue={row.message || ''} placeholder="Add call notes, customer requirements or next steps…" onBlur={event => { const next = event.target.value.trim(); if (next !== (row.message || '')) update(row.id, { message: next || null }) }}/></label>{row.follow_up_at && <small className={new Date(row.follow_up_at) < now && !['closed', 'not_interested'].includes(row.status) ? 'crm4-overdue-text' : 'crm4-muted'}>Follow-up: {new Date(row.follow_up_at).toLocaleString('en-IN')}</small>}</div>
+          <div className="crm4-record-actions"><a className="btn btn-whatsapp" href={'https://wa.me/' + normaliseIndianPhone(row.buyer_phone) + '?text=' + encodeURIComponent('Hello ' + row.buyer_name + ', following up on your MrSa Properties enquiry.')} target="_blank" rel="noreferrer"><MessageCircle size={14}/> WhatsApp</a><label className="crm4-follow-input">Next follow-up<input type="datetime-local" value={toLocalInput(row.follow_up_at)} disabled={savingId === row.id} onChange={event => update(row.id, { follow_up_at: event.target.value ? new Date(event.target.value).toISOString() : null })}/></label><label>Lead stage<select value={normaliseStage(row.status)} disabled={savingId === row.id} onChange={event => update(row.id, { status: event.target.value })}>{stages.map(stage => <option key={stage} value={stage}>{stageLabel(stage)}</option>)}</select></label>{admin && <label>Assign agent<select value={row.assigned_to || ''} disabled={savingId === row.id} onChange={event => update(row.id, { assigned_to: event.target.value || null })}><option value="">Unassigned</option>{agents.map(agent => <option key={agent.id} value={agent.id}>{agent.full_name || 'Agent'}</option>)}</select></label>}</div>
         </article>)}</div>
         {!visible.length && <div className="crm4-empty"><Users size={28}/><h3>No enquiries found</h3><p>Try another filter or search term.</p></div>}
       </div>
