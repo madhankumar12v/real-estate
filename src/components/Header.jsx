@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
-import { PlusCircle, LayoutDashboard, LogIn, LogOut, Menu, X, Heart, Users, ClipboardList, Handshake, Banknote, House, Building2, Briefcase, Share2 } from 'lucide-react'
+import { PlusCircle, LayoutDashboard, LogIn, LogOut, Menu, X, Heart, Users, Handshake, Banknote, House, Building2, Briefcase, Share2 } from 'lucide-react'
 import { useState } from 'react'
 export default function Header({user, profile, onSignOut}) {
  const [open,setOpen]=useState(false)
