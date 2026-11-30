@@ -127,7 +127,7 @@ export default function SocialMediaMarketingPage({ user }) {
             <details id="social-daily-content" className="social-marketing-accordion-item">
         <summary><span className="social-marketing-accordion-icon content"><BookOpen size={18}/></span><span className="social-marketing-accordion-copy"><b>Daily Content &amp; Engagement</b><small>Daily image and text content for organic reach, local discovery and website visits.</small></span><ChevronDown className="social-marketing-chevron" size={19}/></summary>
         <div className="social-marketing-accordion-body">
-          <div className="daily-content-intro"><div><span className="eyebrow">ORGANIC CONTENT STUDIO</span><h2>Make MrSa useful every day</h2><p>Build trust with buyers through helpful, original posts—not only property advertisements.</p></div><span className="daily-content-status">Content plan</span></div>
+          <div className="daily-content-intro"><div><span className="eyebrow">ORGANIC CONTENT STUDIO</span><h2>Make MrSa useful every day</h2><p>Build trust with buyers through helpful, original posts—not only property advertisements.</p></div><span className="daily-content-status">Publishing not connected</span></div>
           <div className="daily-content-grid">
             <article><span><MapPin size={17}/></span><b>Local property insights</b><p>Vellore, Katpadi, Ranipet, Arcot and nearby area highlights, connectivity and locality guides.</p></article>
             <article><span><ShieldCheck size={17}/></span><b>Buyer education</b><p>Plot document checks, patta, approvals, registration, site visits and safe buying tips.</p></article>
@@ -135,6 +135,16 @@ export default function SocialMediaMarketingPage({ user }) {
             <article><span><MessageSquareText size={17}/></span><b>Engagement posts</b><p>Polls, questions, quizzes, festival greetings and prompts that invite genuine discussion.</p></article>
           </div>
           <div className="daily-content-calendar"><h3><CalendarDays size={17}/> Suggested weekly content rotation</h3><div><b>Monday</b><span>Local area spotlight</span></div><div><b>Tuesday</b><span>Buyer education / document tip</span></div><div><b>Wednesday</b><span>Property feature or project highlight</span></div><div><b>Thursday</b><span>Real-estate FAQ or myth vs fact</span></div><div><b>Friday</b><span>Engagement question or poll</span></div><div><b>Saturday</b><span>Local market and investment insight</span></div><div><b>Sunday</b><span>Weekly recap and brand/community post</span></div></div>
+          <section className="daily-content-monitor" aria-label="Daily content publishing monitor">
+            <div className="daily-content-monitor-heading"><div><b>Daily Content publishing monitor</b><small>Destination setup and queue health</small></div><span>NOT CONFIGURED</span></div>
+            <div className="daily-content-monitor-grid">
+              <article><b>Facebook</b><strong>Not connected</strong><small>Daily content queue not created</small></article>
+              <article><b>Instagram</b><strong>Not connected</strong><small>Daily content queue not created</small></article>
+              <article><b>Published</b><strong>—</strong><small>No daily-content publish records</small></article>
+              <article><b>Queue / Failed / Rejected</b><strong>—</strong><small>No daily-content status records</small></article>
+            </div>
+            <p>Daily Content is currently a planning workspace only. It will not publish until its own content-generation, media, queue, destination-dispatch and history workflow is added. Existing Facebook/Instagram property posts and YouTube Shorts continue independently.</p>
+          </section>
           <div className="daily-content-note"><b>SEO approach:</b> Link useful posts to relevant MrSa website pages or articles, use natural Vellore-area keywords, write original captions and add descriptive image alt text on the website. Social posts can support discovery and referral traffic, but do not directly guarantee higher Google rankings.</div>
           <div className="daily-content-build-note"><b>Automation status:</b> This section establishes the content plan only. Daily content generation, image creation, platform-specific scheduling and publishing still need a dedicated workflow and storage; no posts will be published by this section yet.</div>
         </div>
@@ -182,6 +192,14 @@ export default function SocialMediaMarketingPage({ user }) {
       .social-channel-card{display:flex;align-items:center;gap:11px;min-width:0;padding:15px;border:1px solid #e2ebe6;border-radius:13px;background:#fff;color:#20364b;text-decoration:none;transition:border-color .18s,transform .18s}.social-channel-card:hover{border-color:#a9c9b8;transform:translateY(-2px)}
       .social-channel-icon{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:11px;background:#edf4f0;color:#246a51}.social-channel-card.facebook .social-channel-icon{background:#edf4ff;color:#1877f2}.social-channel-card.instagram .social-channel-icon{background:#f8eef5;color:#a13d78}.social-channel-card.youtube .social-channel-icon{background:#fff0ef;color:#c5221f}.social-channel-card.content .social-channel-icon{background:#f1efff;color:#6654b8}
       .social-channel-card>span:nth-child(2){display:grid;gap:4px;min-width:0}.social-channel-card b{font-size:13px;line-height:1.3}.social-channel-card small{font-size:10px;line-height:1.4;color:#718078}.social-channel-arrow{margin-left:auto;color:#82938a;font-size:18px}.social-marketing-accordion-item[id]{scroll-margin-top:18px}.social-marketing-accordion-icon.content{background:#f1efff;color:#6654b8}
+      .daily-content-monitor{margin:15px 0;padding:15px;border:1px solid #e8eeeb;border-radius:11px;background:#fff}
+      .daily-content-monitor-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+      .daily-content-monitor-heading>div{display:grid;gap:4px}.daily-content-monitor-heading b{font-size:13px;color:#20364b}.daily-content-monitor-heading small{font-size:10px;color:#718078}
+      .daily-content-monitor-heading>span{padding:5px 9px;border-radius:20px;background:#fff4e5;color:#8a5a12;font-size:10px;font-weight:750}
+      .daily-content-monitor-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+      .daily-content-monitor-grid article{display:grid;gap:5px;padding:11px;border:1px solid #edf1ef;border-radius:9px;background:#fbfdfc;min-width:0}
+      .daily-content-monitor-grid article b{font-size:10px;color:#718078}.daily-content-monitor-grid article strong{font-size:12px;color:#8a5a12}.daily-content-monitor-grid article small{font-size:9px;color:#89958f;line-height:1.4}
+      .daily-content-monitor>p{margin:11px 0 0;color:#687a71;font-size:10px;line-height:1.6}
       .daily-content-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}.daily-content-intro h2{margin:6px 0;color:#20364b;font-size:22px}.daily-content-intro p{margin:0;color:#718078;font-size:12px;line-height:1.6}.daily-content-status{white-space:nowrap;padding:6px 10px;border-radius:20px;background:#f1efff;color:#6654b8;font-size:11px;font-weight:700}
       .daily-content-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.daily-content-grid article{padding:15px;border:1px solid #e8eeeb;border-radius:11px;background:#fbfdfc}.daily-content-grid article>span{display:grid;place-items:center;width:32px;height:32px;margin-bottom:9px;border-radius:9px;background:#edf4f0;color:#286b53}.daily-content-grid article b{font-size:13px;color:#20364b}.daily-content-grid article p{margin:6px 0 0;color:#687a71;font-size:11px;line-height:1.65}
       .daily-content-calendar{margin-top:15px;padding:15px;border:1px solid #e8eeeb;border-radius:11px;background:#fff}.daily-content-calendar h3{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:#20364b;font-size:14px}.daily-content-calendar>div{display:grid;grid-template-columns:105px 1fr;gap:10px;padding:8px 0;border-top:1px solid #edf1ef;font-size:12px}.daily-content-calendar>div b{color:#50645a}.daily-content-calendar>div span{color:#687a71}
@@ -215,7 +233,7 @@ export default function SocialMediaMarketingPage({ user }) {
       .social-troubleshooting-grid p{margin:9px 0 0;color:#687a71;font-size:12px;line-height:1.7}
       @media(max-width:900px){.social-channel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
       @media(max-width:760px){.social-token-grid{grid-template-columns:1fr}.social-marketing-header{align-items:flex-start;flex-direction:column}.social-marketing-header-note{max-width:none}.social-troubleshooting-grid{grid-template-columns:1fr}.social-marketing-accordion-body{padding:13px}}
-      @media(max-width:560px){.social-channel-grid{grid-template-columns:1fr}.daily-content-grid{grid-template-columns:1fr}.daily-content-intro{flex-direction:column}.social-marketing-accordion-item>summary{gap:10px;padding:12px}.social-marketing-accordion-icon{flex-basis:38px;width:38px;height:38px}.social-marketing-accordion-copy b{font-size:14px}.social-marketing-accordion-copy small{font-size:11px}}
+      @media(max-width:760px){.daily-content-monitor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}\n      @media(max-width:560px){.social-channel-grid{grid-template-columns:1fr}.daily-content-grid{grid-template-columns:1fr}.daily-content-intro{flex-direction:column}.social-marketing-accordion-item>summary{gap:10px;padding:12px}.social-marketing-accordion-icon{flex-basis:38px;width:38px;height:38px}.social-marketing-accordion-copy b{font-size:14px}.social-marketing-accordion-copy small{font-size:11px}}
     `}</style>
   </section>
 }
