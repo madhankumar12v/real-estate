@@ -8,6 +8,7 @@ export default function PlatformPropertyBreakdown({ platform }) {
   const label = isFacebook ? 'Facebook' : 'Instagram'
   const [history, setHistory] = useState([])
   const [queue, setQueue] = useState([])
+  const [approvedListings, setApprovedListings] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [visibleCount, setVisibleCount] = useState(3)
@@ -29,6 +30,7 @@ export default function PlatformPropertyBreakdown({ platform }) {
       if (!queueResponse.ok) throw new Error(queueData.error || 'Could not load the publishing queue.')
       setHistory(historyData[platform] || [])
       setQueue(queueData.posts || [])
+      setApprovedListings(historyData.approvedListings || [])
     } catch (err) {
       setError(err.message || 'Could not load property publishing details.')
     } finally { setLoading(false) }
@@ -36,7 +38,12 @@ export default function PlatformPropertyBreakdown({ platform }) {
   useEffect(() => { load() }, [platform])
 
   const rows = useMemo(() => {
-    const grouped = new Map()
+    const grouped = new Map(approvedListings.map(listing => [listing.id, {
+      id: listing.id,
+      title: listing.title || 'Property listing',
+      city: listing.city || listing.locality || listing.district || '',
+      posts: []
+    }]))
     for (const post of [...history, ...queue]) {
       const key = post.listing_id || post.listing?.id
       if (!key) continue
@@ -51,7 +58,7 @@ export default function PlatformPropertyBreakdown({ platform }) {
       if (post.listing?.city || post.listing?.district) row.city = post.listing.city || post.listing.district
     }
     return [...grouped.values()].sort((a, b) => a.title.localeCompare(b.title))
-  }, [history, queue])
+  }, [approvedListings, history, queue])
 
   const successful = posts => posts.filter(post => post.status === 'published' || post.permalink)
   const latestPublished = posts => successful(posts).filter(post => post.published_at)
