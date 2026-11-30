@@ -242,7 +242,7 @@ export default function App(){
  const [user,setUser]=useState(null),[profile,setProfile]=useState(null),[ready,setReady]=useState(false)
  const navigate=useNavigate()
  const location=useLocation()
- const refresh=async(session)=>{const u=session?.user||null;setUser(u);if(u&&supabase){const {data}=await supabase.from('profiles').select('*').eq('id',u.id).single();setProfile(data||null)}else setProfile(null);setReady(true)}
+ const refresh=async(session)=>{setReady(false);const u=session?.user||null;setUser(u);if(u&&supabase){const {data}=await supabase.from('profiles').select('*').eq('id',u.id).single();setProfile(data||null)}else setProfile(null);setReady(true)}
  useEffect(()=>{if(!supabase){setReady(true);return}supabase.auth.getSession().then(({data})=>refresh(data.session));const {data:{subscription}}=supabase.auth.onAuthStateChange((_e,s)=>{setTimeout(()=>refresh(s),0)});return()=>subscription.unsubscribe()},[])
  useEffect(()=>{
   if(!supabase||!location.pathname)return;
