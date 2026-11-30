@@ -570,9 +570,10 @@ async function instagramGraphGet(env,path,params={}){
 async function syncInstagramCommentLeads(env){
  if(!env.SUPABASE_SERVICE_ROLE_KEY)throw new Error("SUPABASE_SERVICE_ROLE_KEY is not configured.");
  const accountId=String(env.INSTAGRAM_ACCOUNT_ID||"").trim();if(!accountId)throw new Error("INSTAGRAM_ACCOUNT_ID is missing from Cloudflare Worker variables.");
- const checkedAt=new Date().toISOString(),cutoff=Date.now()-30*86400000;let scanned=0,detected=0,saved=0,mediaScanned=0,skippedOld=0;
+ const checkedAt=new Date().toISOString(),cutoff=Date.now()-30*86400000;let scanned=0,detected=0,saved=0,mediaScanned=0,skippedOld=0,skippedOwn=0;
  try{
   const account=await instagramGraphGet(env,accountId,{fields:"id,username"});
+  const ownUsername=String(account.username||"").trim().replace(/^@/,"").toLowerCase();
   const mediaData=await instagramGraphGet(env,accountId+"/media",{fields:"id,caption,permalink,timestamp,media_type",limit:20});
   for(const media of mediaData.data||[]){
    if(media.timestamp&&new Date(media.timestamp).getTime()<cutoff)continue;
@@ -583,6 +584,7 @@ async function syncInstagramCommentLeads(env){
     for(const c of page.data||[]){
      scanned++;const txt=String(c.text||"").trim(),published=c.timestamp||null;
      if(published&&new Date(published).getTime()<cutoff){skippedOld++;continue;}
+     if(ownUsername&&String(c.username||"").trim().replace(/^@/,"").toLowerCase()===ownUsername){skippedOwn++;continue;}
      if(!txt||!isFacebookPropertyLead(txt))continue;
      detected++;
      const persisted=await serviceRequest(env,"instagram_comment_leads?on_conflict=comment_id",{method:"POST",prefer:"resolution=merge-duplicates,return=representation",body:{
@@ -600,8 +602,8 @@ async function syncInstagramCommentLeads(env){
     if(!nextResponse.ok||page.error)throw new Error("Instagram comments pagination failed: "+String(page.error?.message||nextResponse.statusText).slice(0,250));
    }
   }
-  const result={status:"success",account:account.username||"Instagram account",mediaScanned,scanned,matched:detected,saved,skippedOld,checkedAt};
-  await serviceRequest(env,"instagram_comment_sync_state?id=eq.1",{method:"PATCH",body:{last_sync_at:checkedAt,last_sync_status:"success",last_sync_message:"Scanned "+scanned+" comments across "+mediaScanned+" recent Instagram posts; detected "+detected+" potential enquiries and confirmed "+saved+" saved/upserted in the dashboard database."}}).catch(()=>{});
+  const result={status:"success",account:account.username||"Instagram account",mediaScanned,scanned,matched:detected,saved,skippedOld,skippedOwn,checkedAt};
+  await serviceRequest(env,"instagram_comment_sync_state?id=eq.1",{method:"PATCH",body:{last_sync_at:checkedAt,last_sync_status:"success",last_sync_message:"Scanned "+scanned+" comments across "+mediaScanned+" recent Instagram posts; skipped "+skippedOwn+" comments from the connected business account; detected "+detected+" customer enquiries and confirmed "+saved+" saved/upserted in the dashboard database."}}).catch(()=>{});
   return result;
  }catch(error){
   await serviceRequest(env,"instagram_comment_sync_state?id=eq.1",{method:"PATCH",body:{last_sync_at:checkedAt,last_sync_status:"failed",last_sync_message:"Sync failed after scanning "+scanned+" comments; "+detected+" potential enquiries detected and "+saved+" confirmed saved. "+String(error?.message||"Instagram comment sync failed").slice(0,700)}}).catch(()=>{});
@@ -755,8 +757,11 @@ async function handleApi(request,env){
 
   if(request.method==="GET"&&path==="/api/instagram/leads"){
    const rows=await serviceRequest(env,"instagram_comment_leads?select=*&order=comment_published_at.desc&limit=500");
+   const ownUsername=String(env.INSTAGRAM_USERNAME||"mrsa_wealth_properties").trim().replace(/^@/,"").toLowerCase();
+   const leads=(rows||[]).map(row=>({...row,is_own_account:String(row.author_name||"").trim().replace(/^@/,"").toLowerCase()===ownUsername}));
+   const customerLeads=leads.filter(row=>!row.is_own_account);
    const state=await serviceRequest(env,"instagram_comment_sync_state?select=last_sync_at,last_sync_status,last_sync_message&id=eq.1&limit=1");
-   return json({leads:rows||[],sync:state?.[0]||null});
+   return json({leads,stats:{total_records:leads.length,potential_enquiries:customerLeads.length,excluded_own_account:leads.length-customerLeads.length},sync:state?.[0]||null});
   }
   if(request.method==="POST"&&path==="/api/instagram/leads/sync")return json(await syncInstagramCommentLeads(env));
   if(request.method==="POST"&&path==="/api/instagram/leads/status"){
