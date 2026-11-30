@@ -10,7 +10,8 @@ const statusLabel = (status, attempts = 0) => {
     processing: 'Creating video',
     published: 'Published',
     failed: 'Failed',
-    review_required: 'Needs review',\n    rejected: 'Rejected'
+    review_required: 'Needs review',
+    rejected: 'Rejected'
   }[status] || status || 'Unknown')
 }
 const indiaTime = value => value
@@ -166,7 +167,8 @@ export default function YouTubeShortsAutomationPanel({ user }) {
         <span><b>{counts.pending}</b><small>Waiting / retry</small></span>
         <span><b>{counts.processing}</b><small>Processing</small></span>
         <span><b>{counts.published}</b><small>Published</small></span>
-        <span><b>{counts.failed}</b><small>Failed</small></span>\n        <span><b>{counts.rejected}</b><small>Rejected</small></span>
+        <span><b>{counts.failed}</b><small>Failed</small></span>
+        <span><b>{counts.rejected}</b><small>Rejected</small></span>
         <span><b>{counts.review_required}</b><small>Needs review</small></span>
       </div>
 
