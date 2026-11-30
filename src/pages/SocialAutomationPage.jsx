@@ -379,7 +379,6 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
         </div>
       </form>
     </div>}
-    {!platformFilter&&!historyOnly&&!settingsOnly&&<><div className="instagram-publishing-actions" style={{justifyContent:'center',marginTop:18}}><Link className="btn btn-outline" to="/admin/facebook">Open Facebook queue</Link><Link className="btn btn-outline" to="/admin/instagram">Open Instagram queue</Link></div>
-    <p className="muted" style={{textAlign:'center',marginTop:18}}>Last setting update: {settings?.updated_at?new Date(settings.updated_at).toLocaleString('en-IN'):'—'}</p></>}
+
   </section>
 }
