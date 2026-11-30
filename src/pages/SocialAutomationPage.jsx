@@ -75,15 +75,25 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
     return new Date(eligibleAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})+' IST'
   }
   const latestSuccessful=rows=>rows.filter(post=>(post.status==='published'||post.permalink)&&post.published_at).sort((a,b)=>new Date(b.published_at)-new Date(a.published_at))[0]||null
+  const latestQueueItem=rows=>rows.filter(post=>['publishing','approved','draft','failed','review_required'].includes(post.status)).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))[0]||null
   const platformQueueState=rows=>{
-    const active=rows.filter(post=>['publishing','approved','draft','failed','review_required'].includes(post.status)).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))[0]
+    const active=latestQueueItem(rows)
     if(!active)return 'No active queue item'
     if(active.status==='publishing')return 'Publishing now'
     if(active.status==='approved')return 'Queued · waiting for publisher'
     if(active.status==='draft')return 'Draft · not approved'
-    if(active.status==='failed')return 'Failed · retry needed'
+    if(active.status==='failed')return 'Failed · manual review needed'
     if(active.status==='review_required')return 'Verify in Meta · locked'
     return 'No active queue item'
+  }
+  const platformQueueReason=rows=>{
+    const active=latestQueueItem(rows)
+    if(!active)return null
+    const details=[]
+    if(active.last_error)details.push(active.last_error)
+    if(Number(active.attempt_count)>0)details.push('Attempts: '+active.attempt_count)
+    if(active.next_attempt_at&&['approved','draft'].includes(active.status))details.push('Next attempt: '+formatPostedDate(active.next_attempt_at))
+    return details.join(' · ')||null
   }
   const propertyRows=useMemo(()=>{
     const grouped=new Map()
@@ -231,12 +241,14 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
                   <small className="mrsa-last-post">Last posted: {formatPostedDate(latestSuccessful(row.facebook)?.published_at)}</small>
                   <small className="mrsa-last-post">Next eligible: {formatNextEligible(latestSuccessful(row.facebook)?.published_at)}</small>
                   <small className="mrsa-last-post">Queue: {platformQueueState(row.facebook)}</small>
+                  {platformQueueReason(row.facebook)&&<small className="mrsa-last-post" title={platformQueueReason(row.facebook)}>Details: {platformQueueReason(row.facebook)}</small>}
                 </td>
                 <td>
                   <span className="mrsa-count mrsa-count-instagram">{instagramCount}</span>
                   <small className="mrsa-last-post">Last posted: {formatPostedDate(latestSuccessful(row.instagram)?.published_at)}</small>
                   <small className="mrsa-last-post">Next eligible: {formatNextEligible(latestSuccessful(row.instagram)?.published_at)}</small>
                   <small className="mrsa-last-post">Queue: {platformQueueState(row.instagram)}</small>
+                  {platformQueueReason(row.instagram)&&<small className="mrsa-last-post" title={platformQueueReason(row.instagram)}>Details: {platformQueueReason(row.instagram)}</small>}
                 </td>
                 <td><b className="mrsa-total-count">{total}</b></td>
                 <td><div className="mrsa-mix-track"><i className="mrsa-mix-facebook" style={{width:total?facebookCount/total*100+'%':'0%'}}/><i className="mrsa-mix-instagram" style={{width:total?instagramCount/total*100+'%':'0%'}}/></div><small className="mrsa-last-post">{latest?'Last posted: '+new Date(latest.published_at||latest.created_at).toLocaleDateString('en-IN'):'Not published yet'}</small></td>
