@@ -6,7 +6,7 @@ import {
 } from 'lucide-react'
 import '../crm-4.css'
 
-const stages = ['open', 'hot', 'cold', 'loan_needed', 'rnr', 'closed', 'not_interested']
+const stages = ['open', 'hot', 'cold', 'loan_needed', 'booking', 'rnr', 'closed', 'not_interested']
 const normaliseStage = value => ({ new: 'open', contacted: 'open', interested: 'hot', not_interested: 'not_interested' }[value] || value || 'open')
 const stageLabel = value => ({ loan_needed: 'Loan Needed', not_interested: 'Not Interested', rnr: 'RNR' }[value] || String(value || 'Open').replaceAll('_', ' ').replace(/\\b\\w/g, c => c.toUpperCase()))
 const toLocalInput = value => {
@@ -141,7 +141,7 @@ export default function CRMPage({ user, profile }) {
       const date = new Date(row.created_at)
       return date >= previousStart && date < periodStart
     }).length : null
-    return { total, open: count('open'), hot: count('hot'), cold: count('cold'), loan_needed: count('loan_needed'), rnr: count('rnr'), closed, notInterested: count('not_interested'), active, conversion: total ? (closed / total) * 100 : 0, previous, change: previous === null ? null : total - previous }
+    return { total, open: count('open'), hot: count('hot'), cold: count('cold'), loan_needed: count('loan_needed'), booking: count('booking'), rnr: count('rnr'), closed, notInterested: count('not_interested'), active, conversion: total ? (closed / total) * 100 : 0, previous, change: previous === null ? null : total - previous }
   }, [periodRows, rows, period, periodStart?.getTime()])
 
   const overdue = rows.filter(row => row.follow_up_at && new Date(row.follow_up_at) < now && !['closed', 'not_interested'].includes(normaliseStage(row.status)))
@@ -210,7 +210,7 @@ export default function CRMPage({ user, profile }) {
         const duplicate = key && (seen.has(key) || rows.some(old => phoneKey(old.buyer_phone) === key));
         if (key) seen.add(key);
         const statusText = importHeader(importValue(r,'status'));
-        const status = ({open:'new',hot:'interested',cold:'contacted',new:'new',contacted:'contacted',interested:'interested',closed:'closed','not interested':'not_interested'})[statusText] || 'new';
+        const status = ({open:'new',hot:'interested',cold:'contacted',booking:'booking',new:'new',contacted:'contacted',interested:'interested',closed:'closed','not interested':'not_interested'})[statusText] || 'new';
         const sourceText = importHeader(importValue(r,'heard_about'));
         const source = ({website:'website',property:'property',whatsapp:'whatsapp',phone:'phone','phone call':'phone','99acres':'99acres','99 acres':'99acres',olx:'olx','housing.com':'housing_com','housing com':'housing_com',housing:'housing_com'})[sourceText] || 'other';
         const followText = importValue(r,'follow_up_at'); const followDate = followText ? new Date(followText) : null;
