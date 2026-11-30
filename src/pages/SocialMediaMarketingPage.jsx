@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { Facebook, Instagram, Youtube, LayoutDashboard, History, ShieldCheck, Settings2, Wrench, ChevronDown, Clock3, RefreshCw, BookOpen, MapPin, MessageSquareText, Sparkles, CalendarDays } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import SocialAutomationPage from './SocialAutomationPage'
@@ -6,6 +7,7 @@ import DailyContentAutomationPanel from './DailyContentAutomationPanel'
 import YouTubeShortsAutomationPanel from './YouTubeShortsAutomationPanel'
 
 export default function SocialMediaMarketingPage({ user }) {
+  const location=useLocation()
   const [youtubeCheck,setYoutubeCheck]=useState(null)
   const [checkingYoutube,setCheckingYoutube]=useState(false)
   const [youtubeError,setYoutubeError]=useState('')
@@ -41,7 +43,7 @@ export default function SocialMediaMarketingPage({ user }) {
   const statusLabel=status=>({LIVE:'LIVE',EXPIRED:'EXPIRED',NOT_CONFIGURED:'NOT CONFIGURED',ACTION_REQUIRED:'ACTION REQUIRED',CHECK_FAILED:'CHECK FAILED',PUBLISH_PERMISSION_UNVERIFIED:'PERMISSIONS UNVERIFIED',VERIFIED:'VERIFIED',UNVERIFIED:'UNVERIFIED',NOT_CHECKED:'NOT CHECKED'}[status]||'NOT CHECKED')
   const statusColor=status=>status==='LIVE'?'#18794e':status==='EXPIRED'||status==='ACTION_REQUIRED'?'#b42318':'#8a5a12'
   const openChannel=(event,id)=>{event.preventDefault();const section=document.getElementById(id);if(section){section.open=true;section.scrollIntoView({behavior:'smooth',block:'start'})}}
-  useEffect(()=>{const id=window.location.hash.slice(1);if(!id)return;const section=document.getElementById(id);if(section){section.open=true;section.scrollIntoView({behavior:'smooth',block:'start'})}},[])
+  useEffect(()=>{const id=location.hash.slice(1);if(!id)return;const section=document.getElementById(id);if(section){section.open=true;section.scrollIntoView({behavior:'smooth',block:'start'})}},[location.hash])
   return <section className="section page-section social-marketing-page">
     <header className="social-marketing-header">
       <div>
