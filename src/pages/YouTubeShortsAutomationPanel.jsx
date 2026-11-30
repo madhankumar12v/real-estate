@@ -17,16 +17,10 @@ const indiaTime = value => value
   ? new Date(value).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }) + ' IST'
   : '—'
 
-function nextSundaySlot(from = new Date(), lastPublishedAt = null) {
-  const offset = 330 * 60 * 1000
-  const india = new Date(from.getTime() + offset)
-  const days = (7 - india.getUTCDay()) % 7
-  let target = new Date(Date.UTC(india.getUTCFullYear(), india.getUTCMonth(), india.getUTCDate() + days, 10, 30) - offset)
-  if (target <= from) target = new Date(target.getTime() + 7 * 24 * 60 * 60 * 1000)
-  if (lastPublishedAt) {
-    const cooldownEnd = new Date(new Date(lastPublishedAt).getTime() + 7 * 24 * 60 * 60 * 1000)
-    while (target < cooldownEnd) target = new Date(target.getTime() + 7 * 24 * 60 * 60 * 1000)
-  }
+function nextHourlySlot(from = new Date()) {
+  const target = new Date(from)
+  target.setUTCMinutes(0, 0, 0)
+  target.setUTCHours(target.getUTCHours() + 1)
   return target.toISOString()
 }
 
@@ -117,7 +111,7 @@ export default function YouTubeShortsAutomationPanel({ user }) {
   }
 
   const latestPublished = settings?.last_published_at || posts.find(post => post.status === 'published')?.published_at
-  const nextRun = settings?.next_run_at || nextSundaySlot(new Date(), latestPublished)
+  const nextRun = settings?.next_run_at || nextHourlySlot(new Date())
 
   return <section className="youtube-shorts-panel" aria-label="Automatic YouTube Shorts">
     <div className="youtube-shorts-heading">
@@ -132,7 +126,7 @@ export default function YouTubeShortsAutomationPanel({ user }) {
       <div className="youtube-shorts-control-row">
         <div className="youtube-shorts-state">
           <strong style={{ color: settings.enabled ? '#18794e' : '#8a5a12' }}>{settings.enabled ? 'AUTOMATION ON' : 'AUTOMATION PAUSED'}</strong>
-          <small>One public Short every Sunday at 10:30 AM IST. Every admin-approved listing with at least two public HTTPS photos is queued automatically. Each listing is published once; new approvals join the queue.</small>
+          <small>One public Short is published per hourly run when an eligible property is available. Approved listings with at least two public HTTPS photos are queued automatically and each property can repeat after its own seven-day cooldown.</small>
         </div>
         <button className={settings.enabled ? 'btn btn-outline' : 'btn btn-primary'} type="button" disabled={saving} onClick={() => updateSettings({ enabled: !settings.enabled })}>
           {settings.enabled ? <><Pause size={15}/> Pause automation</> : <><Play size={15}/> Enable automation</>}
@@ -140,7 +134,7 @@ export default function YouTubeShortsAutomationPanel({ user }) {
       </div>
 
       <div className="youtube-shorts-schedule">
-        <div><small>NEXT PUBLISHING RUN</small><strong>{indiaTime(nextRun)}</strong></div>
+        <div><small>NEXT AUTOMATION RUN</small><strong>{indiaTime(nextRun)}</strong></div>
         <div><small>LAST SUCCESSFUL PUBLISH</small><strong>{indiaTime(latestPublished)}</strong></div>
         <div><small>LAST RUN FINISHED</small><strong>{indiaTime(settings.last_run_finished_at)}</strong></div>
       </div>
@@ -183,7 +177,7 @@ export default function YouTubeShortsAutomationPanel({ user }) {
         </article>) : <p className="muted">No YouTube Shorts have been queued yet. The next automation run will scan approved listings automatically.</p>}
         {hasMore && <button className="btn btn-outline youtube-shorts-more" type="button" disabled={loadingMore} onClick={loadMore}><ChevronDown size={14}/>{loadingMore ? 'Loading…' : 'Load older queue records'}</button>}
       </div>
-      <small className="youtube-shorts-footnote"><Clock3 size={13}/> Publishing runs weekly through GitHub Actions. The seven-day cooldown also applies to manual workflow runs. Existing Facebook and Instagram workflows are independent.</small>
+      <small className="youtube-shorts-footnote"><Clock3 size={13}/> The YouTube queue is checked hourly through GitHub Actions. Each property's seven-day cooldown is enforced independently, including manual workflow runs. Existing Facebook and Instagram workflows are independent.</small>
     </>}
     <style>{`
       .youtube-shorts-panel{margin-top:16px;padding:15px;border:1px solid #e4ece8;border-radius:12px;background:#fff}
