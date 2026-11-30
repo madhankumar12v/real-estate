@@ -15,5 +15,14 @@ export default function DailyContentPage() {
       <article><span><MessageSquareText size={17}/></span><b>Engagement posts</b><p>Polls, questions, quizzes and genuine community discussions.</p></article>
     </div>
     <DailyContentAutomationPanel/>
+    <style>{`
+      .daily-content-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+      .daily-content-grid article{padding:14px;border:1px solid #e5ece7;border-radius:11px;background:#fff}
+      .daily-content-grid article>span{display:grid;place-items:center;width:32px;height:32px;margin-bottom:8px;border-radius:9px;background:#f0f6f2;color:#315f48}
+      .daily-content-grid article>b{display:block;color:#20364b;font-size:12px}
+      .daily-content-grid article>p{margin:5px 0 0;color:#718078;font-size:11px;line-height:1.5}
+      @media(max-width:850px){.daily-content-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+      @media(max-width:480px){.daily-content-grid{grid-template-columns:1fr}}
+    `}</style>
   </section>
 }
