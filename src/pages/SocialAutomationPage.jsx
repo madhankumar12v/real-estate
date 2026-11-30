@@ -68,8 +68,23 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
   }
   useEffect(()=>{load()},[])
   const formatPostedDate=value=>value?new Date(value).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})+' IST':'Not posted yet'
-  const formatNextEligible=value=>value?new Date(new Date(value).getTime()+7*24*60*60*1000).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})+' IST':'Eligible now'
+  const formatNextEligible=value=>{
+    if(!value)return 'Eligible now'
+    const eligibleAt=new Date(value).getTime()+7*24*60*60*1000
+    if(eligibleAt<=Date.now())return 'Eligible now'
+    return new Date(eligibleAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})+' IST'
+  }
   const latestSuccessful=rows=>rows.filter(post=>(post.status==='published'||post.permalink)&&post.published_at).sort((a,b)=>new Date(b.published_at)-new Date(a.published_at))[0]||null
+  const platformQueueState=rows=>{
+    const active=rows.filter(post=>['publishing','approved','draft','failed','review_required'].includes(post.status)).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))[0]
+    if(!active)return 'No active queue item'
+    if(active.status==='publishing')return 'Publishing now'
+    if(active.status==='approved')return 'Queued · waiting for publisher'
+    if(active.status==='draft')return 'Draft · not approved'
+    if(active.status==='failed')return 'Failed · retry needed'
+    if(active.status==='review_required')return 'Verify in Meta · locked'
+    return 'No active queue item'
+  }
   const propertyRows=useMemo(()=>{
     const grouped=new Map()
     for(const [platform,rows] of [['facebook',propertyHistory.facebook],['instagram',propertyHistory.instagram]]){
@@ -197,7 +212,7 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
         </div>
         <p className="mrsa-daily-report-note">WhatsApp clicks measure link clicks only. They do not confirm that a conversation or property enquiry was completed. Figures refresh with the “Refresh data” button.</p>
       </div>
-      <div className="mrsa-overview-table-head"><div><h3>Property-wise breakdown</h3><p className="muted">Published post count by platform</p></div><span>{propertyRows.length} properties tracked</span></div>
+      <div className="mrsa-overview-table-head"><div><h3>Property-wise breakdown</h3><p className="muted">Published count, 7-day eligibility and actual queue state by platform. “Eligible now” does not mean a post is already queued.</p></div><span>{propertyRows.length} properties tracked</span></div>
       <div className="mrsa-overview-table-wrap">
         <table className="mrsa-overview-table">
           <thead><tr>
@@ -215,11 +230,13 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
                   <span className="mrsa-count mrsa-count-facebook">{facebookCount}</span>
                   <small className="mrsa-last-post">Last posted: {formatPostedDate(latestSuccessful(row.facebook)?.published_at)}</small>
                   <small className="mrsa-last-post">Next eligible: {formatNextEligible(latestSuccessful(row.facebook)?.published_at)}</small>
+                  <small className="mrsa-last-post">Queue: {platformQueueState(row.facebook)}</small>
                 </td>
                 <td>
                   <span className="mrsa-count mrsa-count-instagram">{instagramCount}</span>
                   <small className="mrsa-last-post">Last posted: {formatPostedDate(latestSuccessful(row.instagram)?.published_at)}</small>
                   <small className="mrsa-last-post">Next eligible: {formatNextEligible(latestSuccessful(row.instagram)?.published_at)}</small>
+                  <small className="mrsa-last-post">Queue: {platformQueueState(row.instagram)}</small>
                 </td>
                 <td><b className="mrsa-total-count">{total}</b></td>
                 <td><div className="mrsa-mix-track"><i className="mrsa-mix-facebook" style={{width:total?facebookCount/total*100+'%':'0%'}}/><i className="mrsa-mix-instagram" style={{width:total?instagramCount/total*100+'%':'0%'}}/></div><small className="mrsa-last-post">{latest?'Last posted: '+new Date(latest.published_at||latest.created_at).toLocaleDateString('en-IN'):'Not published yet'}</small></td>
