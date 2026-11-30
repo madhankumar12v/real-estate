@@ -502,6 +502,86 @@ async function checkYouTubeConnection(env){
   return {status:matches?"LIVE":"CHANNEL_MISMATCH",message:matches?"Refresh token and YouTube channel access verified.":"The connected Google account's channel does not match YOUTUBE_CHANNEL_ID.",channel:{id:channelId,title:channel.snippet?.title||"YouTube channel"},checkedAt:new Date().toISOString()};
 }
 
+
+const DAILY_CONTENT_TOPICS = [
+  {key:"buyer-document-check",title:"Before buying a plot, check the documents",body:"Before paying an advance, verify the parent documents, patta, survey details, layout approval and access road. Visit the site and confirm the details with the relevant authorities. சொத்து வாங்கும் முன் ஆவணங்களை சரிபார்க்கவும்."},
+  {key:"vellore-locality",title:"Know the locality before choosing a property",body:"Compare road access, nearby schools, hospitals, transport and everyday facilities before choosing a location. Visit the area at different times and understand the surroundings. இடத்தை நேரில் பார்த்து முடிவு செய்யுங்கள்."},
+  {key:"site-visit",title:"Why a property site visit matters",body:"Photos are only a starting point. During a site visit, check boundaries, road width, surroundings and the exact location against the documents. நேரில் சென்று பார்த்து உறுதி செய்யுங்கள்."},
+  {key:"budget-planning",title:"Plan your complete property-buying budget",body:"Along with the property price, plan for registration, documentation, legal verification and any site-development costs. Keep a clear written estimate before committing."},
+  {key:"approval-awareness",title:"Understand layout approval before you buy",body:"Ask for the relevant layout approval details and verify them with the issuing authority. Do not rely only on verbal assurances or promotional material. அனுமதி விவரங்களை உறுதி செய்யுங்கள்."},
+  {key:"family-location",title:"Choose a location that works for your family",body:"Think about your daily commute, essential services, road connectivity and future needs. A good property decision starts with checking how the location fits your life."},
+  {key:"weekly-property-checklist",title:"Your weekly property search checklist",body:"Shortlist locations, compare approved options, review documents, plan a site visit and write down every question before you pay. Take time to verify each detail."}
+];
+function indiaDateKey(date=new Date()){
+  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);
+  const values=Object.fromEntries(parts.map(part=>[part.type,part.value]));
+  return values.year+"-"+values.month+"-"+values.day;
+}
+async function generateDailyContentPost(env){
+  const settings=await serviceRequest(env,"social_automation_settings?select=enabled&id=eq.1&limit=1");
+  if(!settings?.[0]?.enabled)return {created:false,reason:"social_automation_paused"};
+  const today=indiaDateKey();
+  const existing=await serviceRequest(env,"daily_content_posts?select=id,publish_date,facebook_status,instagram_status&publish_date=eq."+today+"&limit=1");
+  if(existing?.length)return {created:false,alreadyExists:true,id:existing[0].id,publishDate:today};
+  const listings=await serviceRequest(env,"listings?select=id,title,city,locality,images:listing_images(url)&status=eq.approved&order=created_at.desc&limit=100");
+  const candidates=(listings||[]).map(item=>({...item,publicImage:(item.images||[]).find(image=>String(image.url||"").startsWith("https://"))?.url})).filter(item=>item.id&&item.publicImage);
+  if(!candidates.length)return {created:false,reason:"no_approved_listing_with_public_https_photo"};
+  const dayNumber=Number(today.replaceAll("-",""));
+  const listing=candidates[dayNumber%candidates.length];
+  const topic=DAILY_CONTENT_TOPICS[dayNumber%DAILY_CONTENT_TOPICS.length];
+  const propertyUrl="https://mrsa.mrsaproperties.workers.dev/property/"+encodeURIComponent(listing.id);
+  const location=[listing.locality,listing.city].filter(Boolean).join(", ")||"Vellore region";
+  const caption=topic.title+"\n\n"+topic.body+"\n\nMrSa property spotlight: "+String(listing.title||"Approved property")+" · "+location+".\nExplore property details: "+propertyUrl+"\n\nVerify documents and visit the site before making a decision.\n\n#MrSaProperties #VelloreRealEstate #PropertyAwareness #TamilNadu";
+  const rows=await serviceRequest(env,"daily_content_posts",{method:"POST",prefer:"return=representation",body:{
+    publish_date:today,topic_key:topic.key,title:topic.title,caption,image_url:listing.publicImage,website_url:propertyUrl,listing_id:listing.id,scheduled_at:new Date().toISOString(),
+    facebook_status:"queued",instagram_status:"queued"
+  }});
+  return {created:true,id:rows?.[0]?.id||null,publishDate:today,topic:topic.key,listingId:listing.id};
+}
+async function publishDailyContentForPlatform(env,platform){
+  const statusField=platform+"_status";
+  const attemptField=platform+"_attempt_count";
+  const lastAttemptField=platform+"_last_attempt_at";
+  const errorField=platform+"_last_error";
+  const now=new Date().toISOString();
+  const due=await serviceRequest(env,"daily_content_posts?select=id,caption,image_url,"+attemptField+"&"+statusField+"=eq.queued&scheduled_at=lte."+encodeURIComponent(now)+"&order=scheduled_at.asc&limit=1");
+  const selected=due?.[0];
+  if(!selected)return {platform,processed:0,empty:true};
+  const attempt=(Number(selected[attemptField])||0)+1;
+  const claimed=await serviceRequest(env,"daily_content_posts?id=eq."+encodeURIComponent(selected.id)+"&"+statusField+"=eq.queued",{method:"PATCH",prefer:"return=representation",body:{
+    [statusField]:"publishing",[attemptField]:attempt,[lastAttemptField]:now,[errorField]:null
+  }});
+  if(!claimed?.length)return {platform,processed:0,claimed:false};
+  let externalAccepted=false;
+  try{
+    const result=platform==="facebook"?await publishFacebook(env,selected):await publishInstagram(env,selected);
+    externalAccepted=true;
+    const publishedAt=new Date().toISOString();
+    const patch=platform==="facebook"
+      ? {facebook_status:"published",facebook_post_id:result.postId,facebook_permalink:result.permalink,facebook_published_at:publishedAt,facebook_last_error:null}
+      : {instagram_status:"published",instagram_media_id:result.mediaId,instagram_permalink:result.permalink,instagram_published_at:publishedAt,instagram_last_error:null};
+    const saved=await serviceRequest(env,"daily_content_posts?id=eq."+encodeURIComponent(selected.id),{method:"PATCH",prefer:"return=representation",body:patch});
+    if(!saved?.length)throw new Error("Meta accepted the daily content post, but MrSa could not save the publishing result.");
+    return {platform,processed:1,published:true,id:selected.id,permalink:result.permalink||null};
+  }catch(error){
+    const message=String(error?.message||"Daily content publishing failed.").slice(0,1000);
+    const failureStatus=(error?.uncertain||externalAccepted)?"review_required":"failed";
+    await serviceRequest(env,"daily_content_posts?id=eq."+encodeURIComponent(selected.id),{method:"PATCH",body:{
+      [statusField]:failureStatus,[errorField]:message,[lastAttemptField]:new Date().toISOString()
+    }}).catch(()=>{});
+    return {platform,processed:1,status:failureStatus,error:message,id:selected.id};
+  }
+}
+async function runDailyContentAutomation(env){
+  if(!env.SUPABASE_SERVICE_ROLE_KEY)return {enabled:false,reason:"service_role_not_configured"};
+  const generated=await generateDailyContentPost(env);
+  const settings=await serviceRequest(env,"social_automation_settings?select=enabled&id=eq.1&limit=1");
+  if(!settings?.[0]?.enabled)return {enabled:false,generated,published:[]};
+  const facebook=await publishDailyContentForPlatform(env,"facebook");
+  const instagram=await publishDailyContentForPlatform(env,"instagram");
+  return {enabled:true,generated,published:[facebook,instagram],destination:"Facebook + Instagram",cadence:"one organic content post per India calendar day"};
+}
+
 async function handleApi(request,env){
   const url=new URL(request.url);
   const path=url.pathname;
@@ -883,6 +963,8 @@ export default {
       // records are backfilled promptly, not only at the daily 10:00 IST run.
       const batch=await generateDailySocialDrafts(env);
       console.log("MrSa scheduled queue reconciliation:",JSON.stringify(batch));
+      const dailyContent=await runDailyContentAutomation(env);
+      console.log("MrSa daily content automation:",JSON.stringify(dailyContent));
       const cycle=await runSocialAutomation(env);
       console.log("MrSa automatic publishing cycle:",JSON.stringify(cycle));
     })().catch(error=>console.error("MrSa social automation:",error?.message||error)));
