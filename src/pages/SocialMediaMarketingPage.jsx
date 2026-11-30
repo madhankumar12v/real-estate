@@ -54,6 +54,17 @@ export default function SocialMediaMarketingPage({user}) {
       <div className="social-hub-notice"><ShieldCheck size={18}/><span>Website listing admin approval remains mandatory. Facebook and Instagram automation continues without separate social-post approval.</span></div>
     </header>
 
+    <section className="social-dashboard-section social-channels-section">
+      <div className="social-dashboard-section-heading"><div><span className="eyebrow">CHANNEL WORKSPACES</span><h2>Choose a channel</h2><p className="muted">Each channel opens its own dedicated management page.</p></div></div>
+      <nav className="social-hub-grid" aria-label="Social media management channels">
+        {channels.map(channel=><Link key={channel.href} className={'social-hub-card '+channel.className} to={channel.href}>
+          <span className="social-hub-icon">{channel.icon}</span>
+          <span className="social-hub-copy"><b>{channel.title}</b><small>{channel.description}</small></span>
+          <ArrowRight className="social-hub-arrow" size={20}/>
+        </Link>)}
+      </nav>
+    </section>
+
     <section className="social-dashboard-section">
       <div className="social-dashboard-section-heading">
         <div><span className="eyebrow">META CONNECTION & TOKEN STATUS</span><h2>Meta account verification</h2><p className="muted">Checks the saved Cloudflare tokens directly against Meta. No token values are displayed.</p></div>
@@ -76,16 +87,6 @@ export default function SocialMediaMarketingPage({user}) {
       <SocialAutomationPage user={user} settingsOnly />
     </section>
 
-    <section className="social-dashboard-section social-channels-section">
-      <div className="social-dashboard-section-heading"><div><span className="eyebrow">CHANNEL WORKSPACES</span><h2>Choose a channel</h2><p className="muted">Each channel opens its own dedicated management page.</p></div></div>
-      <nav className="social-hub-grid" aria-label="Social media management channels">
-        {channels.map(channel=><Link key={channel.href} className={'social-hub-card '+channel.className} to={channel.href}>
-          <span className="social-hub-icon">{channel.icon}</span>
-          <span className="social-hub-copy"><b>{channel.title}</b><small>{channel.description}</small></span>
-          <ArrowRight className="social-hub-arrow" size={20}/>
-        </Link>)}
-      </nav>
-    </section>
     <style>{`
       .social-hub-page{max-width:1120px;margin:0 auto}
       .social-hub-heading{max-width:820px;margin:0 auto 25px;text-align:center}
