@@ -963,8 +963,13 @@ export default {
       // records are backfilled promptly, not only at the daily 10:00 IST run.
       const batch=await generateDailySocialDrafts(env);
       console.log("MrSa scheduled queue reconciliation:",JSON.stringify(batch));
-      const dailyContent=await runDailyContentAutomation(env);
-      console.log("MrSa daily content automation:",JSON.stringify(dailyContent));
+      try{
+        const dailyContent=await runDailyContentAutomation(env);
+        console.log("MrSa daily content automation:",JSON.stringify(dailyContent));
+      }catch(error){
+        // A missing/unapplied daily-content migration must never stop the existing Meta property queue.
+        console.error("MrSa daily content automation:",error?.message||error);
+      }
       const cycle=await runSocialAutomation(env);
       console.log("MrSa automatic publishing cycle:",JSON.stringify(cycle));
     })().catch(error=>console.error("MrSa social automation:",error?.message||error)));
