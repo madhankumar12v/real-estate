@@ -77,6 +77,12 @@ export default function CRMPage({ user, profile }) {
   const [savingId, setSavingId] = useState('')
   const [showManualForm, setShowManualForm] = useState(false)
   const [manualSaving, setManualSaving] = useState(false)
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(25)
+  const [selectedIds, setSelectedIds] = useState([])
+  const [bulkStage, setBulkStage] = useState('')
+  const [bulkAgent, setBulkAgent] = useState('keep')
+  const [bulkSaving, setBulkSaving] = useState(false)
   const [manualDraft, setManualDraft] = useState({ buyer_name: '', buyer_phone: '', city_town: '', interest: 'Plots / Land', budget_range: '', heard_about: 'Manual / Walk-in', message: '', assigned_to: '' })
   const admin = profile?.role === 'admin'
 
@@ -144,6 +150,32 @@ export default function CRMPage({ user, profile }) {
   }).sort((a, b) => b.total - a.total)
 
   const visible = periodRows.filter(row => (filter === 'all' || normaliseStage(row.status) === filter) && [row.buyer_name, row.buyer_phone, row.city_town, row.budget_range, row.interest, row.heard_about, row.listings?.title, row.listings?.city, row.listings?.district].join(' ').toLowerCase().includes(query.toLowerCase()))
+
+  const pageCount = Math.max(1, Math.ceil(visible.length / pageSize))
+  const pageRows = visible.slice((page - 1) * pageSize, page * pageSize)
+  const pageIds = pageRows.map(row => row.id)
+  const selectedOnPage = pageIds.filter(id => selectedIds.includes(id)).length
+  useEffect(() => { setPage(1); setSelectedIds([]) }, [period, filter, query, pageSize])
+  useEffect(() => { if (page > pageCount) setPage(pageCount) }, [page, pageCount])
+  const togglePageSelection = checked => setSelectedIds(current => checked
+    ? [...new Set([...current, ...pageIds])]
+    : current.filter(id => !pageIds.includes(id)))
+  const applyBulkUpdate = async () => {
+    if (!selectedIds.length || (!bulkStage && bulkAgent === 'keep')) return
+    const patch = { updated_at: new Date().toISOString() }
+    if (bulkStage) patch.status = bulkStage
+    if (admin && bulkAgent !== 'keep') patch.assigned_to = bulkAgent === 'unassigned' ? null : bulkAgent
+    setBulkSaving(true)
+    setMessage('')
+    const { error } = await supabase.from('enquiries').update(patch).in('id', selectedIds)
+    if (error) setMessage('Bulk update failed: ' + error.message)
+    else setMessage(selectedIds.length + ' enquiry record(s) updated successfully.')
+    setBulkSaving(false)
+    setSelectedIds([])
+    setBulkStage('')
+    setBulkAgent('keep')
+    await load()
+  }
 
   const manualPhoneDigits = manualDraft.buyer_phone.replace(/\D/g, '')
   const duplicatePhoneRows = manualPhoneDigits.length >= 10
@@ -274,13 +306,22 @@ export default function CRMPage({ user, profile }) {
         </article>
       </div>
       <div className="crm4-leads">
-        <div className="crm4-section-title"><div><h2>Enquiry records</h2><p>Search leads, update stages, add notes and set the next follow-up.</p></div><span>{visible.length} records</span></div>
+        <div className="crm4-section-title"><div><h2>Enquiry workspace</h2><p>Search, filter, assign and manage large batches of customer leads.</p></div><span>{visible.length.toLocaleString("en-IN")} matching / {periodRows.length.toLocaleString("en-IN")} total</span></div>
         <div className="crm4-search"><label><Search size={16}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search buyer, phone, property or district"/></label><select value={filter} onChange={event => setFilter(event.target.value)}><option value="all">All stages</option>{stages.map(stage => <option key={stage} value={stage}>{stageLabel(stage)}</option>)}</select></div>
-        <div className="crm4-record-list">{visible.map(row => <article className="crm4-record" key={row.id}>
-          <div className="crm4-record-main"><b>{row.buyer_name}</b><small>{row.buyer_phone} · {new Date(row.created_at).toLocaleDateString('en-IN')}</small><p>{row.listings?.title || 'General enquiry'}{row.listings?.city ? ' · ' + row.listings.city : ''}{row.listings?.district ? ' · ' + row.listings.district : ''}</p>{(row.city_town || row.interest || row.budget_range || row.heard_about) && <small className="crm4-message">{[row.city_town && `City / Town: ${row.city_town}`, row.interest && `Interested in: ${row.interest}`, row.budget_range && `Budget: ${row.budget_range}`, row.heard_about && `Heard about us: ${row.heard_about}`].filter(Boolean).join(' · ')}</small>}{row.follow_up_at && <small className={new Date(row.follow_up_at) < now && !['closed', 'not_interested'].includes(normaliseStage(row.status)) ? 'crm4-overdue-text' : 'crm4-muted'}>Follow-up: {new Date(row.follow_up_at).toLocaleString('en-IN')}</small>}</div>
+        <div className="crm4-bulkbar">
+          <label className="crm4-select-page"><input type="checkbox" checked={pageRows.length > 0 && selectedOnPage === pageRows.length} onChange={event => togglePageSelection(event.target.checked)}/> Select this page ({pageRows.length})</label>
+          <span>{selectedIds.length} selected</span>
+          <select value={bulkStage} onChange={event => setBulkStage(event.target.value)} aria-label="Bulk lead stage"><option value="">Change stage…</option>{stages.map(stage => <option key={stage} value={stage}>{stageLabel(stage)}</option>)}</select>
+          {admin && <select value={bulkAgent} onChange={event => setBulkAgent(event.target.value)} aria-label="Bulk assign agent"><option value="keep">Keep current agent</option><option value="unassigned">Unassign</option>{agents.map(agent => <option key={agent.id} value={agent.id}>{agent.full_name || 'Agent'}</option>)}</select>}
+          <button className="btn btn-primary" disabled={!selectedIds.length || (!bulkStage && bulkAgent === 'keep') || bulkSaving} onClick={applyBulkUpdate}>{bulkSaving ? 'Updating…' : 'Apply to selected'}</button>
+        </div>
+        <div className="crm4-pagination-top"><span>Showing {visible.length ? ((page - 1) * pageSize + 1).toLocaleString("en-IN") : 0}–{Math.min(page * pageSize, visible.length).toLocaleString("en-IN")} of {visible.length.toLocaleString("en-IN")}</span><label>Rows per page <select value={pageSize} onChange={event => setPageSize(Number(event.target.value))}><option value={25}>25</option><option value={50}>50</option><option value={100}>100</option></select></label></div>
+        <div className="crm4-record-list">{pageRows.map(row => <article className="crm4-record" key={row.id}>
+          <div className="crm4-record-main"><label className="crm4-row-select"><input type="checkbox" checked={selectedIds.includes(row.id)} onChange={event => setSelectedIds(current => event.target.checked ? [...current, row.id] : current.filter(id => id !== row.id))}/> Select lead</label><b>{row.buyer_name}</b><small>{row.buyer_phone} · {new Date(row.created_at).toLocaleDateString('en-IN')}</small><p>{row.listings?.title || 'General enquiry'}{row.listings?.city ? ' · ' + row.listings.city : ''}{row.listings?.district ? ' · ' + row.listings.district : ''}</p>{(row.city_town || row.interest || row.budget_range || row.heard_about) && <small className="crm4-message">{[row.city_town && `City / Town: ${row.city_town}`, row.interest && `Interested in: ${row.interest}`, row.budget_range && `Budget: ${row.budget_range}`, row.heard_about && `Heard about us: ${row.heard_about}`].filter(Boolean).join(' · ')}</small>}{row.follow_up_at && <small className={new Date(row.follow_up_at) < now && !['closed', 'not_interested'].includes(normaliseStage(row.status)) ? 'crm4-overdue-text' : 'crm4-muted'}>Follow-up: {new Date(row.follow_up_at).toLocaleString('en-IN')}</small>}</div>
           <div className="crm4-record-actions"><a className="btn btn-whatsapp" href={'https://wa.me/' + normaliseIndianPhone(row.buyer_phone) + '?text=' + encodeURIComponent('Hello ' + row.buyer_name + ', following up on your MrSa Properties enquiry.')} target="_blank" rel="noreferrer"><MessageCircle size={14}/> WhatsApp</a><label className="crm4-follow-input">Next follow-up<input type="datetime-local" value={toLocalInput(row.follow_up_at)} disabled={savingId === row.id} onChange={event => update(row.id, { follow_up_at: event.target.value ? new Date(event.target.value).toISOString() : null })}/></label><label>Lead stage<select value={normaliseStage(row.status)} disabled={savingId === row.id} onChange={event => update(row.id, { status: event.target.value })}>{stages.map(stage => <option key={stage} value={stage}>{stageLabel(stage)}</option>)}</select></label>{admin && <label>Assign agent<select value={row.assigned_to || ''} disabled={savingId === row.id} onChange={event => update(row.id, { assigned_to: event.target.value || null })}><option value="">Unassigned</option>{agents.map(agent => <option key={agent.id} value={agent.id}>{agent.full_name || 'Agent'}</option>)}</select></label>}</div>
           <label className="crm4-record-notes">Notes<textarea rows="2" defaultValue={row.message || ''} placeholder="Add call notes, customer requirements or next steps…" onBlur={event => { const next = event.target.value.trim(); if (next !== (row.message || '')) update(row.id, { message: next || null }) }}/></label>
         </article>)}</div>
+        <div className="crm4-pagination"><button className="btn btn-outline" disabled={page <= 1} onClick={() => setPage(value => Math.max(1, value - 1))}>Previous</button><span>Page {page} of {pageCount}</span><button className="btn btn-outline" disabled={page >= pageCount} onClick={() => setPage(value => Math.min(pageCount, value + 1))}>Next</button></div>
         {!visible.length && <div className="crm4-empty"><Users size={28}/><h3>No enquiries found</h3><p>Try another filter or search term.</p></div>}
       </div>
     </>}
