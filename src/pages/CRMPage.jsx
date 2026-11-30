@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import {
   RefreshCw, MessageCircle, Users, Clock3, CheckCircle2, TrendingUp,
-  Download, Search, CalendarClock, AlertCircle, BarChart3, Target
+  Download, Search, CalendarClock, AlertCircle, BarChart3, Target, UserPlus, X
 } from 'lucide-react'
 import '../crm-4.css'
 
@@ -74,6 +74,9 @@ export default function CRMPage({ user, profile }) {
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(true)
   const [savingId, setSavingId] = useState('')
+  const [showManualForm, setShowManualForm] = useState(false)
+  const [manualSaving, setManualSaving] = useState(false)
+  const [manualDraft, setManualDraft] = useState({ buyer_name: '', buyer_phone: '', city_town: '', interest: 'Plots / Land', budget_range: '', heard_about: 'Manual / Walk-in', message: '', assigned_to: '' })
   const admin = profile?.role === 'admin'
 
   const load = async () => {
@@ -141,6 +144,46 @@ export default function CRMPage({ user, profile }) {
 
   const visible = periodRows.filter(row => (filter === 'all' || row.status === filter) && [row.buyer_name, row.buyer_phone, row.city_town, row.budget_range, row.interest, row.heard_about, row.listings?.title, row.listings?.city, row.listings?.district].join(' ').toLowerCase().includes(query.toLowerCase()))
 
+  const manualPhoneDigits = manualDraft.buyer_phone.replace(/\D/g, '')
+  const duplicatePhoneRows = manualPhoneDigits.length >= 10
+    ? rows.filter(row => String(row.buyer_phone || '').replace(/\D/g, '').slice(-10) === manualPhoneDigits.slice(-10))
+    : []
+  const submitManualEnquiry = async event => {
+    event.preventDefault()
+    if (!admin) return
+    const name = manualDraft.buyer_name.trim()
+    const digits = manualPhoneDigits
+    const tenDigits = digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits.length === 11 && digits.startsWith('0') ? digits.slice(1) : digits
+    if (!name) { setMessage('Please enter the customer name.'); return }
+    if (!/^[6-9]\d{9}$/.test(tenDigits)) { setMessage('Enter a valid 10-digit Indian mobile number.'); return }
+    if (duplicatePhoneRows.length && !window.confirm('This mobile number already exists on ' + duplicatePhoneRows.length + ' CRM record(s). Add another enquiry anyway?')) return
+    setManualSaving(true)
+    setMessage('')
+    const payload = {
+      buyer_name: name,
+      buyer_phone: '+91' + tenDigits,
+      city_town: manualDraft.city_town.trim() || null,
+      interest: manualDraft.interest || null,
+      budget_range: manualDraft.budget_range || null,
+      heard_about: manualDraft.heard_about || 'Manual / Walk-in',
+      message: manualDraft.message.trim() || null,
+      source: 'manual',
+      status: 'new',
+      assigned_to: manualDraft.assigned_to || null
+    }
+    const result = await supabase.from('enquiries').insert(payload).select('id').single()
+    if (result.error) {
+      setMessage('Unable to add enquiry: ' + result.error.message)
+    } else {
+      setMessage('Manual enquiry added successfully.')
+      setManualDraft({ buyer_name: '', buyer_phone: '', city_town: '', interest: 'Plots / Land', budget_range: '', heard_about: 'Manual / Walk-in', message: '', assigned_to: '' })
+      setShowManualForm(false)
+      setPeriod('all')
+      await load()
+    }
+    setManualSaving(false)
+  }
+
   const update = async (id, patch) => {
     setSavingId(id)
     const result = await supabase.from('enquiries').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', id)
@@ -159,11 +202,27 @@ export default function CRMPage({ user, profile }) {
       <div><span className="eyebrow">MRSA SALES WORKSPACE · 4.0</span><h1>Enquiry CRM</h1><p className="muted">A clearer view of leads, agent activity and follow-up priorities.</p></div>
       <div className="crm4-toolbar">
         <select aria-label="Report period" value={period} onChange={event => setPeriod(event.target.value)}><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option><option value="90d">Last 90 days</option><option value="all">All records</option></select>
+        {admin && <button className="btn btn-primary" onClick={() => setShowManualForm(value => !value)}><UserPlus size={15}/> Add Enquiry</button>}
         <button className="btn btn-outline" onClick={load} disabled={busy}><RefreshCw size={15}/> Refresh</button>
         <button className="btn btn-primary" onClick={() => downloadReport(periodRows, agents, periodLabel)} disabled={!periodRows.length}><Download size={15}/> Export report</button>
       </div>
     </div>
     {message && <p className="notice" role="status">{message}</p>}
+    {showManualForm && admin && <form className="crm4-manual-form" onSubmit={submitManualEnquiry}>
+      <div className="crm4-section-title"><div><h2><UserPlus size={17}/> Add manual enquiry</h2><p>Record a phone, walk-in or offline customer enquiry directly in CRM.</p></div><button type="button" className="btn btn-outline" onClick={() => setShowManualForm(false)} aria-label="Close form"><X size={15}/> Close</button></div>
+      <div className="crm4-manual-grid">
+        <label>Customer name *<input required value={manualDraft.buyer_name} onChange={event => setManualDraft({ ...manualDraft, buyer_name: event.target.value })} placeholder="Customer full name"/></label>
+        <label>Mobile number *<input required type="tel" inputMode="numeric" value={manualDraft.buyer_phone} onChange={event => setManualDraft({ ...manualDraft, buyer_phone: event.target.value })} placeholder="10-digit mobile number"/></label>
+        <label>City / Town<input value={manualDraft.city_town} onChange={event => setManualDraft({ ...manualDraft, city_town: event.target.value })} placeholder="e.g. Vellore, Katpadi"/></label>
+        <label>Interested in<select value={manualDraft.interest} onChange={event => setManualDraft({ ...manualDraft, interest: event.target.value })}><option>Plots / Land</option><option>Residential Property</option><option>Commercial Property</option><option>General enquiry</option><option>Other</option></select></label>
+        <label>Budget<select value={manualDraft.budget_range} onChange={event => setManualDraft({ ...manualDraft, budget_range: event.target.value })}><option value="">Not specified</option><option>Below ₹5L</option><option>₹6–10L</option><option>₹10–15L</option><option>₹15–20L</option><option>₹20–30L</option><option>Above ₹30L</option></select></label>
+        <label>Enquiry source<select value={manualDraft.heard_about} onChange={event => setManualDraft({ ...manualDraft, heard_about: event.target.value })}><option>Manual / Walk-in</option><option>Phone call</option><option>WhatsApp</option><option>Referral</option><option>Channel Partner</option><option>Other</option></select></label>
+        <label>Assign agent<select value={manualDraft.assigned_to} onChange={event => setManualDraft({ ...manualDraft, assigned_to: event.target.value })}><option value="">Unassigned</option>{agents.map(agent => <option key={agent.id} value={agent.id}>{agent.full_name || 'Agent'}</option>)}</select></label>
+        <label className="crm4-manual-notes">Notes / requirement<textarea rows="3" value={manualDraft.message} onChange={event => setManualDraft({ ...manualDraft, message: event.target.value })} placeholder="Customer requirement, preferred location, call details…"/></label>
+      </div>
+      {duplicatePhoneRows.length > 0 && <p className="crm4-duplicate-warning">This number already appears on {duplicatePhoneRows.length} CRM record(s). You can still add a separate enquiry after confirmation; existing records will not be changed.</p>}
+      <div className="crm4-manual-footer"><small>New entries are saved as <b>New</b> and source <b>Manual</b>.</small><button type="submit" className="btn btn-primary" disabled={manualSaving}>{manualSaving ? 'Saving…' : 'Save Enquiry'}</button></div>
+    </form>}
     {busy ? <div className="crm4-loading">Loading your CRM performance…</div> : <>
       <div className="crm4-summary"><span>{periodLabel}</span><span>{admin ? 'Administrator view · all permitted enquiries' : 'Agent view · enquiries assigned to you'}</span></div>
       <div className="crm4-kpis">
