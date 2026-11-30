@@ -210,19 +210,6 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
         <article className="mrsa-status-card"><span><i className="mrsa-status-dot failed"/> Facebook verify first</span><strong>{counts.facebookReview}</strong><small>Check Meta before retrying</small></article>
         <article className="mrsa-status-card"><span><i className="mrsa-status-dot failed"/> Instagram verify first</span><strong>{counts.instagramReview}</strong><small>Check Meta before retrying</small></article>
       </div>
-      <div className="mrsa-daily-report">
-        <div className="mrsa-daily-report-heading"><div><span className="eyebrow"><CalendarDays size={13}/> DAILY MARKETING REPORT</span><h3>Today’s organic marketing activity</h3><p className="muted">Live figures for today · no paid-ad spend included</p></div><Link className="btn btn-outline" to="/admin/traffic-sources">Full traffic report →</Link></div>
-        <div className="mrsa-daily-report-grid">
-          <article><span><Users size={15}/> Unique visitors</span><strong>{dailyReport.visitors}</strong></article>
-          <article><span><Eye size={15}/> Page views</span><strong>{dailyReport.pageViews}</strong></article>
-          <article><span><MessageCircle size={15}/> WhatsApp clicks</span><strong>{dailyReport.whatsappClicks}</strong><small>Clicks, not confirmed enquiries</small></article>
-          <article><span>Actual enquiries</span><strong>{dailyReport.enquiries}</strong><small>Saved in CRM today</small></article>
-          <article><span><Facebook size={15}/> Facebook posts today</span><strong>{dailyReport.facebookToday}</strong></article>
-          <article><span><Instagram size={15}/> Instagram posts today</span><strong>{dailyReport.instagramToday}</strong></article>
-          <article><span>Website sessions</span><strong>{dailyReport.sessions}</strong></article>
-        </div>
-        <p className="mrsa-daily-report-note">WhatsApp clicks measure link clicks only. They do not confirm that a conversation or property enquiry was completed. Figures refresh with the “Refresh data” button.</p>
-      </div>
       <div className="mrsa-overview-table-head"><div><h3>Property-wise breakdown</h3><p className="muted">Published count, 7-day eligibility and actual queue state by platform. “Eligible now” does not mean a post is already queued.</p></div><span>{propertyRows.length} properties tracked</span></div>
       <div className="mrsa-property-breakdown-list">
         {propertyRows.length?propertyRows.slice(0,propertyBreakdownVisibleCount).map(row=>{
