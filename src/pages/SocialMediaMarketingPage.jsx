@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Facebook, Instagram, Youtube, LayoutDashboard, History, ShieldCheck, Settings2, Wrench, ChevronDown, Clock3, RefreshCw } from 'lucide-react'
+import { Facebook, Instagram, Youtube, LayoutDashboard, History, ShieldCheck, Settings2, Wrench, ChevronDown, Clock3, RefreshCw, BookOpen, MapPin, MessageSquareText, Sparkles, CalendarDays } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import SocialAutomationPage from './SocialAutomationPage'
 import YouTubeShortsAutomationPanel from './YouTubeShortsAutomationPanel'
@@ -44,7 +44,7 @@ export default function SocialMediaMarketingPage({ user }) {
       <div>
         <span className="eyebrow">MRSA PROPERTIES · ADMIN WORKSPACE</span>
         <h1>Social Media Manager</h1>
-        <p className="muted">Manage Facebook and Instagram from one place. Expand only the section you need; your website’s listing approval process remains unchanged.</p>
+        <p className="muted">Manage four organic-growth channels from one workspace: Facebook, Instagram, YouTube Shorts and daily SEO-focused content. Your website’s listing approval process remains unchanged.</p>
       </div>
       <div className="social-marketing-header-note"><ShieldCheck size={17}/><span>Website listing admin approval is required. Facebook and Instagram posts publish automatically without separate social media approval.</span></div>
     </header>
@@ -59,6 +59,13 @@ export default function SocialMediaMarketingPage({ user }) {
       {connectionCheck&&<div className="social-token-grid">{['facebook','instagram'].map(platform=>{const result=connectionCheck[platform];return <article key={platform+'-permissions'} className="social-token-card"><span>{platform==='facebook'?'Facebook':'Instagram'} publishing permission</span><strong style={{color:result?.publishing?.status==='VERIFIED'?'#18794e':result?.publishing?.status==='ACTION_REQUIRED'||result?.publishing?.status==='EXPIRED'?'#b42318':'#8a5a12'}}>{statusLabel(result?.publishing?.status)}</strong><small>{result?.publishing?.message||'Permission check not available.'}</small></article>})}</div>}
       <p className="social-token-footnote">LIVE now requires Meta to confirm both account access and the platform’s required publishing permissions. Permission verification uses Meta’s read-only token debugger; it does not publish a test post. Configure META_APP_ID and META_APP_SECRET in Cloudflare to enable permission-level checks. No token or app-secret values are displayed.</p>
     </section>
+
+    <nav className="social-channel-grid" aria-label="Social media channels">
+      <a className="social-channel-card facebook" href="#social-facebook"><span className="social-channel-icon"><Facebook size={22}/></span><span><b>Facebook</b><small>Property posts &amp; queue</small></span><span className="social-channel-arrow">→</span></a>
+      <a className="social-channel-card instagram" href="#social-instagram"><span className="social-channel-icon"><Instagram size={22}/></span><span><b>Instagram</b><small>Images, reels &amp; queue</small></span><span className="social-channel-arrow">→</span></a>
+      <a className="social-channel-card youtube" href="#social-youtube"><span className="social-channel-icon"><Youtube size={22}/></span><span><b>YouTube Shorts</b><small>Automatic property videos</small></span><span className="social-channel-arrow">→</span></a>
+      <a className="social-channel-card content" href="#social-daily-content"><span className="social-channel-icon"><BookOpen size={22}/></span><span><b>Daily Content &amp; Engagement</b><small>SEO, local reach &amp; useful posts</small></span><span className="social-channel-arrow">→</span></a>
+    </nav>
 
     <div className="social-marketing-accordion">
       <details className="social-marketing-accordion-item" open>
@@ -79,7 +86,7 @@ export default function SocialMediaMarketingPage({ user }) {
         <div className="social-marketing-accordion-body"><SocialAutomationPage user={user} settingsOnly /></div>
       </details>
 
-      <details className="social-marketing-accordion-item">
+      <details id="social-youtube" className="social-marketing-accordion-item">
         <summary>
           <span className="social-marketing-accordion-icon youtube"><Youtube size={18}/></span>
           <span className="social-marketing-accordion-copy"><b>YouTube Manager</b><small>Verify Google OAuth, refresh-token health and the connected channel.</small></span>
@@ -98,7 +105,7 @@ export default function SocialMediaMarketingPage({ user }) {
         </div>
       </details>
 
-      <details className="social-marketing-accordion-item">
+      <details id="social-facebook" className="social-marketing-accordion-item">
         <summary>
           <span className="social-marketing-accordion-icon facebook"><Facebook size={18}/></span>
           <span className="social-marketing-accordion-copy"><b>Facebook Manager</b><small>Facebook property queue, publishing status and post history.</small></span>
@@ -107,7 +114,7 @@ export default function SocialMediaMarketingPage({ user }) {
         <div className="social-marketing-accordion-body"><SocialAutomationPage user={user} platformFilter="facebook" /></div>
       </details>
 
-      <details className="social-marketing-accordion-item">
+      <details id="social-instagram" className="social-marketing-accordion-item">
         <summary>
           <span className="social-marketing-accordion-icon instagram"><Instagram size={18}/></span>
           <span className="social-marketing-accordion-copy"><b>Instagram Manager</b><small>Instagram property queue, publishing status and post history.</small></span>
@@ -116,7 +123,23 @@ export default function SocialMediaMarketingPage({ user }) {
         <div className="social-marketing-accordion-body"><SocialAutomationPage user={user} platformFilter="instagram" /></div>
       </details>
 
-      <details className="social-marketing-accordion-item">
+            <details id="social-daily-content" className="social-marketing-accordion-item">
+        <summary><span className="social-marketing-accordion-icon content"><BookOpen size={18}/></span><span className="social-marketing-accordion-copy"><b>Daily Content &amp; Engagement</b><small>Daily image and text content for organic reach, local discovery and website visits.</small></span><ChevronDown className="social-marketing-chevron" size={19}/></summary>
+        <div className="social-marketing-accordion-body">
+          <div className="daily-content-intro"><div><span className="eyebrow">ORGANIC CONTENT STUDIO</span><h2>Make MrSa useful every day</h2><p>Build trust with buyers through helpful, original posts—not only property advertisements.</p></div><span className="daily-content-status">Content plan</span></div>
+          <div className="daily-content-grid">
+            <article><span><MapPin size={17}/></span><b>Local property insights</b><p>Vellore, Katpadi, Ranipet, Arcot and nearby area highlights, connectivity and locality guides.</p></article>
+            <article><span><ShieldCheck size={17}/></span><b>Buyer education</b><p>Plot document checks, patta, approvals, registration, site visits and safe buying tips.</p></article>
+            <article><span><Sparkles size={17}/></span><b>Property &amp; brand stories</b><p>New approved listings, project highlights, customer FAQs and MrSa service explainers.</p></article>
+            <article><span><MessageSquareText size={17}/></span><b>Engagement posts</b><p>Polls, questions, quizzes, festival greetings and prompts that invite genuine discussion.</p></article>
+          </div>
+          <div className="daily-content-calendar"><h3><CalendarDays size={17}/> Suggested weekly content rotation</h3><div><b>Monday</b><span>Local area spotlight</span></div><div><b>Tuesday</b><span>Buyer education / document tip</span></div><div><b>Wednesday</b><span>Property feature or project highlight</span></div><div><b>Thursday</b><span>Real-estate FAQ or myth vs fact</span></div><div><b>Friday</b><span>Engagement question or poll</span></div><div><b>Saturday</b><span>Local market and investment insight</span></div><div><b>Sunday</b><span>Weekly recap and brand/community post</span></div></div>
+          <div className="daily-content-note"><b>SEO approach:</b> Link useful posts to relevant MrSa website pages or articles, use natural Vellore-area keywords, write original captions and add descriptive image alt text on the website. Social posts can support discovery and referral traffic, but do not directly guarantee higher Google rankings.</div>
+          <div className="daily-content-build-note"><b>Automation status:</b> This section establishes the content plan only. Daily content generation, image creation, platform-specific scheduling and publishing still need a dedicated workflow and storage; no posts will be published by this section yet.</div>
+        </div>
+      </details>
+
+<details className="social-marketing-accordion-item">
         <summary>
           <span className="social-marketing-accordion-icon"><History size={18}/></span>
           <span className="social-marketing-accordion-copy"><b>Publishing History</b><small>Recently published posts and property-wise publishing records.</small></span>
@@ -154,6 +177,14 @@ export default function SocialMediaMarketingPage({ user }) {
       .social-token-card{display:grid;gap:7px;padding:13px;border:1px solid #e8eeeb;border-radius:10px;background:#fbfdfc;min-width:0}
       .social-token-card>span{display:flex;align-items:center;gap:7px;color:#50645a;font-size:12px;font-weight:650}.social-token-card>strong{font-size:15px;letter-spacing:.03em}.social-token-card>small{font-size:11px;color:#718078;line-height:1.5;overflow-wrap:anywhere}
       .social-token-error{color:#b42318;font-size:12px}.social-token-checked{display:block;margin-top:10px}.social-token-footnote{margin:8px 0 0}
+      .social-channel-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
+      .social-channel-card{display:flex;align-items:center;gap:11px;min-width:0;padding:15px;border:1px solid #e2ebe6;border-radius:13px;background:#fff;color:#20364b;text-decoration:none;transition:border-color .18s,transform .18s}.social-channel-card:hover{border-color:#a9c9b8;transform:translateY(-2px)}
+      .social-channel-icon{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:11px;background:#edf4f0;color:#246a51}.social-channel-card.facebook .social-channel-icon{background:#edf4ff;color:#1877f2}.social-channel-card.instagram .social-channel-icon{background:#f8eef5;color:#a13d78}.social-channel-card.youtube .social-channel-icon{background:#fff0ef;color:#c5221f}.social-channel-card.content .social-channel-icon{background:#f1efff;color:#6654b8}
+      .social-channel-card>span:nth-child(2){display:grid;gap:4px;min-width:0}.social-channel-card b{font-size:13px;line-height:1.3}.social-channel-card small{font-size:10px;line-height:1.4;color:#718078}.social-channel-arrow{margin-left:auto;color:#82938a;font-size:18px}.social-marketing-accordion-item[id]{scroll-margin-top:18px}.social-marketing-accordion-icon.content{background:#f1efff;color:#6654b8}
+      .daily-content-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}.daily-content-intro h2{margin:6px 0;color:#20364b;font-size:22px}.daily-content-intro p{margin:0;color:#718078;font-size:12px;line-height:1.6}.daily-content-status{white-space:nowrap;padding:6px 10px;border-radius:20px;background:#f1efff;color:#6654b8;font-size:11px;font-weight:700}
+      .daily-content-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.daily-content-grid article{padding:15px;border:1px solid #e8eeeb;border-radius:11px;background:#fbfdfc}.daily-content-grid article>span{display:grid;place-items:center;width:32px;height:32px;margin-bottom:9px;border-radius:9px;background:#edf4f0;color:#286b53}.daily-content-grid article b{font-size:13px;color:#20364b}.daily-content-grid article p{margin:6px 0 0;color:#687a71;font-size:11px;line-height:1.65}
+      .daily-content-calendar{margin-top:15px;padding:15px;border:1px solid #e8eeeb;border-radius:11px;background:#fff}.daily-content-calendar h3{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:#20364b;font-size:14px}.daily-content-calendar>div{display:grid;grid-template-columns:105px 1fr;gap:10px;padding:8px 0;border-top:1px solid #edf1ef;font-size:12px}.daily-content-calendar>div b{color:#50645a}.daily-content-calendar>div span{color:#687a71}
+      .daily-content-note,.daily-content-build-note{margin-top:12px;padding:13px;border-radius:10px;background:#f5faf7;color:#50645a;font-size:11px;line-height:1.65}.daily-content-build-note{background:#fff8ed;color:#805b20}
       .social-marketing-accordion{display:grid;gap:12px}
       .social-marketing-accordion-item{overflow:hidden;border:1px solid #e2ebe6;border-radius:15px;background:#fff;box-shadow:0 5px 18px #20364b08}
       .social-marketing-accordion-item>summary{display:flex;align-items:center;gap:14px;min-height:76px;padding:14px 18px;cursor:pointer;list-style:none}
@@ -181,8 +212,8 @@ export default function SocialMediaMarketingPage({ user }) {
       .social-troubleshooting-grid article{padding:16px;border:1px solid #e8eeeb;border-radius:12px;background:#fbfdfc}
       .social-troubleshooting-grid article>b{display:flex;align-items:center;gap:8px;color:#20364b;font-size:13px}
       .social-troubleshooting-grid p{margin:9px 0 0;color:#687a71;font-size:12px;line-height:1.7}
-      @media(max-width:760px){.social-token-grid{grid-template-columns:1fr}.social-marketing-header{align-items:flex-start;flex-direction:column}.social-marketing-header-note{max-width:none}.social-troubleshooting-grid{grid-template-columns:1fr}.social-marketing-accordion-body{padding:13px}}
-      @media(max-width:560px){.social-marketing-accordion-item>summary{gap:10px;padding:12px}.social-marketing-accordion-icon{flex-basis:38px;width:38px;height:38px}.social-marketing-accordion-copy b{font-size:14px}.social-marketing-accordion-copy small{font-size:11px}}
+      @media(max-width:900px){.social-channel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}\n      @media(max-width:760px){.social-token-grid{grid-template-columns:1fr}.social-marketing-header{align-items:flex-start;flex-direction:column}.social-marketing-header-note{max-width:none}.social-troubleshooting-grid{grid-template-columns:1fr}.social-marketing-accordion-body{padding:13px}}
+      @media(max-width:560px){.social-channel-grid{grid-template-columns:1fr}.daily-content-grid{grid-template-columns:1fr}.daily-content-intro{flex-direction:column}.social-marketing-accordion-item>summary{gap:10px;padding:12px}.social-marketing-accordion-icon{flex-basis:38px;width:38px;height:38px}.social-marketing-accordion-copy b{font-size:14px}.social-marketing-accordion-copy small{font-size:11px}}
     `}</style>
   </section>
 }
