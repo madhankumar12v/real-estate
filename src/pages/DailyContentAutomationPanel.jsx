@@ -54,7 +54,7 @@ export default function DailyContentAutomationPanel() {
       <small>Published: {timeIndia(publishedAt)}</small>
       <small>Last attempt: {timeIndia(attemptedAt)}</small>
       {permalink && <a href={permalink} target="_blank" rel="noreferrer">View post <ExternalLink size={11}/></a>}
-      {errorText && <small className="daily-content-error">Error · {timeIndia(row.updated_at)}: {errorText}</small>}
+      {errorText && <small className="daily-content-error">Error · {timeIndia(attemptedAt)}: {errorText}</small>}
     </div>
   }
   return <section className="daily-content-automation" aria-label="Daily content publishing monitor">
