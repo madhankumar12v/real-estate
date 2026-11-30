@@ -41,12 +41,19 @@ export default function SocialMediaMarketingPage({user}) {
       setChecking(false)
     }
   }
-  const connectionCard = (name,result,icon,accountName) => <article className="social-meta-card">
-    <div className="social-meta-card-heading">{icon}<b>{name} account</b><span className={'social-meta-status '+((result?.status==='LIVE')?'is-live':result?'is-warning':'')}>{statusLabel(result?.status)}</span></div>
-    <strong className="social-meta-account-name">{result?.pageName || result?.username || result?.accountName || result?.name || accountName}</strong>
-    <p>{result?.message || 'Run a connection check to verify the saved token.'}</p>
-    {result?.publishing?.message && <small>Publishing permissions: {result.publishing.message}</small>}
-  </article>
+  const connectionCard = (name,result,icon,accountName) => {
+    const permissionStatus=result?.publishing?.status
+    const permissionVerified=permissionStatus==='VERIFIED'
+    const permissionLabel=permissionStatus==='VERIFIED'?'VERIFIED':permissionStatus==='ACTION_REQUIRED'?'ACTION REQUIRED':permissionStatus==='EXPIRED'?'EXPIRED':permissionStatus==='CHECK_FAILED'?'CHECK FAILED':permissionStatus==='NOT_CHECKED'?'NOT CHECKED':permissionStatus==='UNVERIFIED'?'NOT VERIFIED':'NOT AVAILABLE'
+    const permissionMessage=result?.publishing?.message || (permissionVerified?'Meta confirmed the required publishing permissions.':permissionStatus==='NOT_CHECKED'?'Permission check was skipped because account access could not be verified.':'Permission check not available.')
+    return <article className="social-meta-card">
+      <div className="social-meta-card-heading">{icon}<b>{name} account</b><span className={'social-meta-status '+((result?.status==='LIVE')?'is-live':result?'is-warning':'')}>{statusLabel(result?.status)}</span></div>
+      <strong className="social-meta-account-name">{result?.pageName || result?.username || result?.accountName || result?.name || accountName}</strong>
+      <p>{result?.message || 'Run a connection check to verify the saved token.'}</p>
+      <div className="social-permission-row"><b>{name} publishing permission</b><span className={'social-meta-status '+(permissionVerified?'is-live':'is-warning')}>{permissionLabel}</span></div>
+      <small className="social-permission-message">{permissionMessage}</small>
+    </article>
+  }
   return <section className="section page-section social-hub-page">
     <header className="social-hub-heading">
       <span className="eyebrow">MRSA PROPERTIES · ADMIN WORKSPACE</span>
@@ -107,7 +114,7 @@ export default function SocialMediaMarketingPage({user}) {
       .social-meta-status{font-size:10px;font-weight:750;letter-spacing:.04em;padding:5px 8px;border-radius:20px;background:#f1f3f2;color:#69756e}
       .social-meta-status.is-live{background:#eaf7ee;color:#217343}
       .social-meta-status.is-warning{background:#fff5e6;color:#936018}
-      .social-meta-account-name{display:block;margin-top:10px;color:#263d30;font-size:14px;overflow-wrap:anywhere}.social-meta-card p{margin:7px 0 0;color:#65756b;font-size:12px;line-height:1.5}
+      .social-meta-account-name{display:block;margin-top:10px;color:#263d30;font-size:14px;overflow-wrap:anywhere}.social-permission-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #e8eee9}.social-permission-row>b{font-size:12px;color:#43584a}.social-meta-card .social-permission-message{margin-top:7px}.social-meta-card p{margin:7px 0 0;color:#65756b;font-size:12px;line-height:1.5}
       .social-meta-card small{display:block;margin-top:7px;color:#758279;font-size:11px;line-height:1.5}
       .social-meta-footnote,.social-last-checked{display:block;margin:12px 0 0;color:#748078;font-size:11px;line-height:1.55}
       .social-dashboard-section .instagram-publishing-heading{display:none}
