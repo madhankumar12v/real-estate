@@ -553,6 +553,63 @@ async function syncFacebookCommentLeads(env){
  }
 }
 
+async function instagramGraphGet(env,path,params={}){
+ const token=String(env.INSTAGRAM_ACCESS_TOKEN||"").trim();
+ if(!token)throw new Error("Instagram comment reading needs INSTAGRAM_ACCESS_TOKEN in Cloudflare Worker secrets.");
+ const u=new URL("https://graph.facebook.com/"+(env.INSTAGRAM_GRAPH_API_VERSION||API_VERSION)+"/"+String(path));
+ for(const [k,v] of Object.entries({...params,access_token:token}))u.searchParams.set(k,String(v));
+ const r=await fetch(u.toString(),{headers:{Accept:"application/json"}}),d=await r.json().catch(()=>({}));
+ if(!r.ok||d.error){
+  const e=d.error||{};
+  if([10,200].includes(Number(e.code)))throw new Error("Meta denied Instagram comment access. Add instagram_manage_comments to the Meta app, grant it to the MrSa Instagram account, regenerate the Instagram/Facebook Login token with this permission, and update INSTAGRAM_ACCESS_TOKEN in Cloudflare. "+String(e.message||"").slice(0,180));
+  if(Number(e.code)===190)throw new Error("Instagram access token is expired or invalid. Verify the token in Cloudflare. "+String(e.message||"").slice(0,150));
+  throw new Error("Instagram Graph API: "+String(e.message||"Comment sync failed").slice(0,300));
+ }
+ return d;
+}
+async function syncInstagramCommentLeads(env){
+ if(!env.SUPABASE_SERVICE_ROLE_KEY)throw new Error("SUPABASE_SERVICE_ROLE_KEY is not configured.");
+ const accountId=String(env.INSTAGRAM_ACCOUNT_ID||"").trim();if(!accountId)throw new Error("INSTAGRAM_ACCOUNT_ID is missing from Cloudflare Worker variables.");
+ const checkedAt=new Date().toISOString(),cutoff=Date.now()-30*86400000;let scanned=0,detected=0,saved=0,mediaScanned=0,skippedOld=0;
+ try{
+  const account=await instagramGraphGet(env,accountId,{fields:"id,username"});
+  const mediaData=await instagramGraphGet(env,accountId+"/media",{fields:"id,caption,permalink,timestamp,media_type",limit:20});
+  for(const media of mediaData.data||[]){
+   if(media.timestamp&&new Date(media.timestamp).getTime()<cutoff)continue;
+   mediaScanned++;
+   let page=await instagramGraphGet(env,media.id+"/comments",{fields:"id,text,timestamp,username",limit:100});
+   let pageCount=0;
+   while(page&&pageCount<5){
+    for(const c of page.data||[]){
+     scanned++;const txt=String(c.text||"").trim(),published=c.timestamp||null;
+     if(published&&new Date(published).getTime()<cutoff){skippedOld++;continue;}
+     if(!txt||!isFacebookPropertyLead(txt))continue;
+     detected++;
+     const persisted=await serviceRequest(env,"instagram_comment_leads?on_conflict=comment_id",{method:"POST",prefer:"resolution=merge-duplicates,return=representation",body:{
+      comment_id:c.id,media_id:media.id,media_caption:String(media.caption||"").slice(0,2000),media_url:media.permalink||null,
+      comment_url:media.permalink||null,author_name:c.username||"Instagram user",comment_text:txt,comment_published_at:published
+     }});
+     if(!Array.isArray(persisted)||!persisted.some(row=>String(row.comment_id)===String(c.id)))throw new Error("Instagram detected a potential enquiry but Supabase did not confirm saving comment "+String(c.id)+". Check instagram_comment_leads table and database permissions.");
+     saved++;
+    }
+    pageCount++;
+    if(!page.paging?.next||pageCount>=5)break;
+    const nextUrl=new URL(page.paging.next);
+    const nextResponse=await fetch(nextUrl.toString(),{headers:{Accept:"application/json"}});
+    page=await nextResponse.json().catch(()=>({}));
+    if(!nextResponse.ok||page.error)throw new Error("Instagram comments pagination failed: "+String(page.error?.message||nextResponse.statusText).slice(0,250));
+   }
+  }
+  const result={status:"success",account:account.username||"Instagram account",mediaScanned,scanned,matched:detected,saved,skippedOld,checkedAt};
+  await serviceRequest(env,"instagram_comment_sync_state?id=eq.1",{method:"PATCH",body:{last_sync_at:checkedAt,last_sync_status:"success",last_sync_message:"Scanned "+scanned+" comments across "+mediaScanned+" recent Instagram posts; detected "+detected+" potential enquiries and confirmed "+saved+" saved/upserted in the dashboard database."}}).catch(()=>{});
+  return result;
+ }catch(error){
+  await serviceRequest(env,"instagram_comment_sync_state?id=eq.1",{method:"PATCH",body:{last_sync_at:checkedAt,last_sync_status:"failed",last_sync_message:"Sync failed after scanning "+scanned+" comments; "+detected+" potential enquiries detected and "+saved+" confirmed saved. "+String(error?.message||"Instagram comment sync failed").slice(0,700)}}).catch(()=>{});
+  throw error;
+ }
+}
+
+
 function isYoutubePropertyLead(v){return /(available|availability|price|rate|cost|budget|size|sq\.?\s*ft|sqft|location|where|address|contact|phone|mobile|number|interested|details|plot|land|property|site visit|விலை|ரேட்|எவ்வளவு|அளவு|சைஸ்|இடம்|எங்கே|முகவரி|தொடர்பு|போன்|மொபைல்|நம்பர்|எண்|விவரம்|கிடைக்குமா|இருக்கா|நிலம்|மனை|பிளாட்|சைட்|வாங்க)/i.test(String(v||"").toLowerCase());}
 async function syncYoutubeCommentLeads(env){
  if(!env.SUPABASE_SERVICE_ROLE_KEY)throw new Error("SUPABASE_SERVICE_ROLE_KEY is not configured.");
@@ -695,6 +752,36 @@ async function handleApi(request,env){
    await serviceRequest(env,"facebook_comment_leads?comment_id=eq."+encodeURIComponent(b.comment_id),{method:"PATCH",body:{lead_status:"converted",crm_enquiry_id:id,converted_at:new Date().toISOString()}});
    return json({success:true,enquiryId:id});
   }
+
+  if(request.method==="GET"&&path==="/api/instagram/leads"){
+   const rows=await serviceRequest(env,"instagram_comment_leads?select=*&order=comment_published_at.desc&limit=500");
+   const state=await serviceRequest(env,"instagram_comment_sync_state?select=last_sync_at,last_sync_status,last_sync_message&id=eq.1&limit=1");
+   return json({leads:rows||[],sync:state?.[0]||null});
+  }
+  if(request.method==="POST"&&path==="/api/instagram/leads/sync")return json(await syncInstagramCommentLeads(env));
+  if(request.method==="POST"&&path==="/api/instagram/leads/status"){
+   const b=await request.json().catch(()=>null);
+   if(!b?.comment_id||!["new","contacted","interested","not_interested"].includes(b.status))throw new HttpError("Invalid Instagram lead status.");
+   await serviceRequest(env,"instagram_comment_leads?comment_id=eq."+encodeURIComponent(b.comment_id),{method:"PATCH",body:{lead_status:b.status}});
+   return json({success:true});
+  }
+  if(request.method==="POST"&&path==="/api/instagram/leads/convert"){
+   const b=await request.json().catch(()=>null),phone=String(b?.buyer_phone||"").replace(/[^0-9]/g,"");
+   if(!b?.comment_id||phone.length<7||phone.length>15)throw new HttpError("Enter a valid customer mobile number before converting this lead.");
+   const found=await serviceRequest(env,"instagram_comment_leads?select=*&comment_id=eq."+encodeURIComponent(b.comment_id)+"&limit=1"),lead=found?.[0];
+   if(!lead)throw new HttpError("Instagram lead not found.",404);
+   if(lead.crm_enquiry_id)return json({success:true,alreadyConverted:true,enquiryId:lead.crm_enquiry_id});
+   const created=await serviceRequest(env,"enquiries",{method:"POST",prefer:"return=representation",body:{
+    buyer_name:lead.author_name||"Instagram user",buyer_phone:phone,buyer_email:null,
+    message:"Instagram comment: "+lead.comment_text+" | Instagram post: "+(lead.media_url||"")+" | Original comment: "+(lead.comment_url||""),
+    source:"instagram",status:"new"
+   }});
+   const id=created?.[0]?.id;if(!id)throw new Error("CRM enquiry was not returned.");
+   const updated=await serviceRequest(env,"instagram_comment_leads?comment_id=eq."+encodeURIComponent(b.comment_id),{method:"PATCH",prefer:"return=representation",body:{lead_status:"converted",crm_enquiry_id:id,converted_at:new Date().toISOString()}});
+   if(!updated?.length)throw new Error("CRM enquiry was created, but Instagram lead conversion status could not be saved. CRM enquiry ID: "+id);
+   return json({success:true,enquiryId:id});
+  }
+
 
   if(request.method==="GET"&&path==="/api/youtube/leads"){
    const rows=await serviceRequest(env,"youtube_comment_leads?select=*&order=comment_published_at.desc&limit=500");const state=await serviceRequest(env,"youtube_comment_sync_state?select=last_sync_at,last_sync_status,last_sync_message&id=eq.1&limit=1");return json({leads:rows||[],sync:state?.[0]||null});
@@ -1070,6 +1157,7 @@ export default {
     ctx.waitUntil((async()=>{
       try{const leadSync=await syncYoutubeCommentLeads(env);console.log("MrSa YouTube comment lead sync:",JSON.stringify(leadSync));}catch(error){console.error("MrSa YouTube comment lead sync:",error?.message||error);}
       try{const facebookLeadSync=await syncFacebookCommentLeads(env);console.log("MrSa Facebook comment lead sync:",JSON.stringify(facebookLeadSync));}catch(error){console.error("MrSa Facebook comment lead sync:",error?.message||error);}
+      try{const instagramLeadSync=await syncInstagramCommentLeads(env);console.log("MrSa Instagram comment lead sync:",JSON.stringify(instagramLeadSync));}catch(error){console.error("MrSa Instagram comment lead sync:",error?.message||error);}
       // Reconcile eligible approved plots every scheduled cycle so missing queue
       // records are backfilled promptly, not only at the daily 10:00 IST run.
       const batch=await generateDailySocialDrafts(env);
