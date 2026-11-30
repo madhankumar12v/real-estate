@@ -34,6 +34,7 @@ export default function YouTubeShortsAutomationPanel({ user }) {
   const [saving, setSaving] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMore, setHasMore] = useState(false)
+  const [rotationVisibleCount, setRotationVisibleCount] = useState(PAGE_SIZE)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
 
@@ -66,6 +67,7 @@ export default function YouTubeShortsAutomationPanel({ user }) {
       setSettings(settingResult.data)
       setPosts(postsResult.data || [])
       setRotationRows(rotationResult.data || [])
+      setRotationVisibleCount(PAGE_SIZE)
       setCounts(nextCounts)
       setHasMore((postsResult.data || []).length === PAGE_SIZE)
     } catch (err) {
@@ -142,6 +144,7 @@ export default function YouTubeShortsAutomationPanel({ user }) {
     }
     return groups
   }, {})).sort((a,b) => new Date(b.latestPublished || b.latestQueueRecord?.updated_at || 0) - new Date(a.latestPublished || a.latestQueueRecord?.updated_at || 0) || a.title.localeCompare(b.title))
+  const visiblePropertyCycles = propertyCycles.slice(0, rotationVisibleCount)
   const cooldownEnd = value => value ? new Date(new Date(value).getTime() + 7 * 24 * 60 * 60 * 1000).toISOString() : null
   const nextRun = settings?.next_run_at || nextHourlySlot(new Date())
 
@@ -194,8 +197,8 @@ export default function YouTubeShortsAutomationPanel({ user }) {
       </div>
 
       <div className="youtube-shorts-history youtube-shorts-rotation">
-        <div className="youtube-shorts-history-heading"><b>Property-wise 7-day rotation</b><small>{propertyCycles.length} properties · latest 1,000 queue records</small></div>
-        {propertyCycles.length ? propertyCycles.map(item => {
+        <div className="youtube-shorts-history-heading"><b>Property-wise 7-day rotation</b><small>{visiblePropertyCycles.length} of {propertyCycles.length} properties shown · latest 1,000 queue records</small></div>
+        {visiblePropertyCycles.length ? visiblePropertyCycles.map(item => {
           const nextEligible = cooldownEnd(item.latestPublished)
           const cooldownActive = nextEligible && new Date(nextEligible) > new Date()
           const queueRecord = item.latestQueueRecord
@@ -218,6 +221,10 @@ export default function YouTubeShortsAutomationPanel({ user }) {
             <span className={'youtube-shorts-status ' + (queueStatus === 'failed' || queueStatus === 'rejected' || queueStatus === 'review_required' ? 'status-failed' : cooldownActive ? 'status-pending' : queueStatus === 'published' ? 'status-published' : 'status-pending')}>{queueStatus === 'failed' ? 'Failed' : queueStatus === 'rejected' ? 'Rejected' : queueStatus === 'review_required' ? 'Needs review' : cooldownActive ? '7-day cooldown' : item.latestPublished ? 'Cooldown complete' : queueLabel}</span>
           </article>
         }) : <p className="muted">No property rotation history is available yet.</p>}
+        <div className="youtube-shorts-history-actions">
+          {rotationVisibleCount < propertyCycles.length && <button className="btn btn-outline youtube-shorts-more" type="button" onClick={() => setRotationVisibleCount(current => Math.min(current + PAGE_SIZE, propertyCycles.length))}><ChevronDown size={14}/>Show more properties</button>}
+          {rotationVisibleCount > PAGE_SIZE && <button className="btn btn-outline youtube-shorts-more" type="button" onClick={() => setRotationVisibleCount(PAGE_SIZE)}>Show less</button>}
+        </div>
       </div>
 
       <div className="youtube-shorts-history">
