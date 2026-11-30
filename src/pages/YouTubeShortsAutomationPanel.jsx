@@ -198,15 +198,15 @@ export default function YouTubeShortsAutomationPanel({ user }) {
           <div className="youtube-shorts-item-main">
             <strong>{post.listing?.title || 'Property listing'}</strong>
             <small>{post.listing?.city || 'Location not available'} · Queue added: {indiaTime(post.created_at)}</small>
-            <small>Attempts: {post.attempt_count || 0} · Last updated: {indiaTime(post.updated_at)}</small>
+            <small>Attempts: {post.attempt_count || 0} · Last status update: {indiaTime(post.updated_at)}</small>
             {post.status === 'processing' && <small>Started: {indiaTime(post.processing_started_at)}</small>}
-            {post.status === 'pending' && post.attempt_count > 0 && <small>Next retry: {indiaTime(post.next_attempt_at)}</small>}
+            {post.next_attempt_at && ['pending','failed'].includes(post.status) && <small>Scheduled / next retry: {indiaTime(post.next_attempt_at)}</small>}
             {post.status === 'published' && <small>Published: {indiaTime(post.published_at)}</small>}
-            {post.status === 'failed' && <small>Last attempt: {indiaTime(post.updated_at)}</small>}
+            {post.status === 'failed' && <small>Last error recorded: {indiaTime(post.updated_at)}</small>}
           </div>
           <span className={'youtube-shorts-status status-' + post.status}>{statusLabel(post.status, post.attempt_count)}</span>
           {post.video_url && <a href={post.video_url} target="_blank" rel="noreferrer" aria-label="Open published Short"><ExternalLink size={15}/></a>}
-          {post.last_error && <small className="youtube-shorts-error">Error: {post.last_error}</small>}
+          {post.last_error && <small className="youtube-shorts-error">Error recorded: {indiaTime(post.updated_at)} · {post.last_error}</small>}
         </article>) : <p className="muted">No YouTube Shorts have been queued yet. The next automation run will scan approved listings automatically.</p>}
         {hasMore && <button className="btn btn-outline youtube-shorts-more" type="button" disabled={loadingMore} onClick={loadMore}><ChevronDown size={14}/>{loadingMore ? 'Loading…' : 'Load older queue records'}</button>}
       </div>
