@@ -42,6 +42,7 @@ export default function PlatformPropertyBreakdown({ platform }) {
       id: listing.id,
       title: listing.title || 'Property listing',
       city: listing.city || listing.locality || listing.district || '',
+      createdAt: listing.created_at || null,
       posts: []
     }]))
     for (const post of [...history, ...queue]) {
@@ -50,14 +51,19 @@ export default function PlatformPropertyBreakdown({ platform }) {
       if (!grouped.has(key)) grouped.set(key, {
         id: key, title: post.listing?.title || 'Property listing',
         city: post.listing?.city || post.listing?.district || '',
+        createdAt: post.listing?.created_at || null,
         posts: []
       })
       const row = grouped.get(key)
       if (!row.posts.some(item => item.id === post.id)) row.posts.push(post)
       if (post.listing?.title) row.title = post.listing.title
       if (post.listing?.city || post.listing?.district) row.city = post.listing.city || post.listing.district
+      if (post.listing?.created_at && !row.createdAt) row.createdAt = post.listing.created_at
     }
-    return [...grouped.values()].sort((a, b) => a.title.localeCompare(b.title))
+    return [...grouped.values()].sort((a, b) => {
+      const dateDifference = new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+      return dateDifference || a.title.localeCompare(b.title)
+    })
   }, [approvedListings, history, queue])
 
   const successful = posts => posts.filter(post => post.status === 'published' || post.permalink)
