@@ -720,9 +720,9 @@ async function handleApi(request,env){
   }
   if(request.method==="GET"&&path==="/api/social-automation/property-history"){
     const [facebook,instagram,approvedListings]=await Promise.all([
-      supabaseRequest(env,token,"facebook_posts?select=id,listing_id,fb_post_id,permalink,published_at,last_attempt_at,last_error,status,created_at,listing:listings(title,city,district)&status=eq.published&order=published_at.desc&limit=1000"),
-      supabaseRequest(env,token,"instagram_posts?select=id,listing_id,ig_media_id,permalink,published_at,last_attempt_at,last_error,status,created_at,listing:listings(title,city,district)&status=eq.published&order=published_at.desc&limit=1000"),
-      supabaseRequest(env,token,"listings?select=id,title,city,district,locality,status&status=eq.approved&order=title.asc&limit=1000")
+      supabaseRequest(env,token,"facebook_posts?select=id,listing_id,fb_post_id,permalink,published_at,last_attempt_at,last_error,status,created_at,listing:listings(title,city,district,created_at)&status=eq.published&order=published_at.desc&limit=1000"),
+      supabaseRequest(env,token,"instagram_posts?select=id,listing_id,ig_media_id,permalink,published_at,last_attempt_at,last_error,status,created_at,listing:listings(title,city,district,created_at)&status=eq.published&order=published_at.desc&limit=1000"),
+      supabaseRequest(env,token,"listings?select=id,title,city,district,locality,status,created_at&status=eq.approved&order=created_at.desc&limit=1000")
     ]);
     return json({facebook:facebook||[],instagram:instagram||[],approvedListings:approvedListings||[]});
   }
