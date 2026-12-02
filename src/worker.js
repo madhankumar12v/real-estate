@@ -285,20 +285,11 @@ async function publishOneForPlatform(env,table,platform,{force=false}={}){
   return {processed:1,platform,published:true,listingId:selected.listing_id};
 }
 async function markStalePublishingForReview(env){
-  const cutoff=new Date(Date.now()-30*60*1000).toISOString();
-  let reviewed=0;
-  for(const table of ["facebook_posts","instagram_posts"]){
-    const rows=await serviceRequest(env,table+"?id=not.is.null&status=eq.publishing&processing_started_at=lt."+encodeURIComponent(cutoff),{
-      method:"PATCH",prefer:"return=representation",
-      body:{
-        status:"review_required",
-        last_error:"This publishing attempt was active for over 30 minutes. It was moved to review_required because Meta may have accepted the post. Verify Facebook/Instagram before retrying.",
-        processing_started_at:null
-      }
-    });
-    reviewed+=(rows||[]).length;
-  }
-  return reviewed;
+  // Intentionally do not mutate stale "publishing" rows automatically.
+  // A timeout does not prove Meta rejected the request; it may have published
+  // successfully. Keep historical and future uncertain rows unchanged so an
+  // administrator can verify Meta before any retry or status transition.
+  return 0;
 }
 
 async function runSocialAutomation(env,{force=false}={}){
