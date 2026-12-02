@@ -195,7 +195,9 @@ async function publishOneForPlatform(env,table,platform,{force=false}={}){
   const latest=await serviceRequest(env,"social_automation_settings?select=enabled&id=eq.1&limit=1");
   if(!latest?.[0]?.enabled) return {processed:0,platform,paused:true};
 
-  const dueFilter=force?"&status=in.(draft,approved,failed)":"&status=in.(draft,approved)&or=(next_attempt_at.is.null,next_attempt_at.lte."+encodeURIComponent(new Date().toISOString())+")";
+  // Never automatically retry historical failed records. Manual runs may bypass
+  // the clock window, but they must still respect the queue due time.
+  const dueFilter="&status=in.(draft,approved)&or=(next_attempt_at.is.null,next_attempt_at.lte."+encodeURIComponent(new Date().toISOString())+")";
   const due=await serviceRequest(env,table+"?select=id,listing_id,caption,image_url,attempt_count,created_at,next_attempt_at&auto_generated=eq.true"+dueFilter+"&order=created_at.asc&limit=1000");
   if(!due?.length) return {processed:0,platform,empty:true};
 
@@ -226,7 +228,7 @@ async function publishOneForPlatform(env,table,platform,{force=false}={}){
   )[0];
 
   const attempt=(Number(selected.attempt_count)||0)+1;
-  const claim=await serviceRequest(env,table+"?id=eq."+encodeURIComponent(selected.id)+"&status=in."+(force?"(draft,approved,failed)":"(draft,approved)")+"&auto_generated=eq.true",{
+  const claim=await serviceRequest(env,table+"?id=eq."+encodeURIComponent(selected.id)+"&status=in.(draft,approved)&auto_generated=eq.true",{
     method:"PATCH",prefer:"return=representation",
     body:{status:"publishing",attempt_count:attempt,last_attempt_at:new Date().toISOString(),processing_started_at:new Date().toISOString(),last_error:null}
   });
@@ -729,9 +731,10 @@ async function handleApi(request,env){
   const {token,user}=await requireAdmin(request,env);
   if(request.method==="POST"&&path==="/api/social-automation/run-now"){
     if(!env.SUPABASE_SERVICE_ROLE_KEY) throw new HttpError("Social automation service role is not configured.",503);
+    // This admin action only reconciles missing drafts. It must never trigger
+    // an immediate Meta publish or retry old failed queue records.
     const generated=await generateDailySocialDrafts(env);
-    const publishing=await runSocialAutomation(env,{force:true});
-    return json({success:true,generated,publishing,rule:"skip published within 7 days; publish never-published or cooldown-expired properties",historyPreserved:true});
+    return json({success:true,generated,publishing:{processed:0,queuedOnly:true},rule:"queue approved properties only; scheduled Worker publishes due draft/approved records during the normal window",historyPreserved:true});
   }
   if(request.method==="GET"&&path==="/api/social-automation/property-history"){
     const [facebook,instagram,approvedListings]=await Promise.all([
