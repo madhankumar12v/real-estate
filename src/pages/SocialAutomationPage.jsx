@@ -8,6 +8,7 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
   const [runtime,setRuntime]=useState(null)
   const [counts,setCounts]=useState({facebookQueued:0,instagramQueued:0,facebookFailed:0,instagramFailed:0,facebookRejected:0,instagramRejected:0,facebookReview:0,instagramReview:0,facebookPublished:0,instagramPublished:0})
   const [propertyHistory,setPropertyHistory]=useState({facebook:[],instagram:[]})
+  const [approvedListings,setApprovedListings]=useState([])
   const [queuePosts,setQueuePosts]=useState({facebook:[],instagram:[]})
   const [dailyReport,setDailyReport]=useState({visitors:0,sessions:0,pageViews:0,whatsappClicks:0,enquiries:0,facebookToday:0,instagramToday:0})
   const [workingPost,setWorkingPost]=useState('')
@@ -32,6 +33,7 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
       const historyData=await historyResponse.json().catch(()=>({}))
       if(!historyResponse.ok)throw new Error(historyData.error||'Could not load property publishing history.')
       setPropertyHistory({facebook:historyData.facebook||[],instagram:historyData.instagram||[]})
+      setApprovedListings(historyData.approvedListings||[])
       const [fbQueueResponse,igQueueResponse]=await Promise.all([fetch('/api/facebook/posts',{headers:{Authorization:'Bearer '+(sessionData.session?.access_token||'')}}),fetch('/api/instagram/posts',{headers:{Authorization:'Bearer '+(sessionData.session?.access_token||'')}})])
       const [fbQueueData,igQueueData]=await Promise.all([fbQueueResponse.json().catch(()=>({})),igQueueResponse.json().catch(()=>({}))])
       if(!fbQueueResponse.ok)throw new Error(fbQueueData.error||'Could not load Facebook approval queue.')
@@ -97,6 +99,10 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
   }
   const propertyRows=useMemo(()=>{
     const grouped=new Map()
+    for(const listing of approvedListings){
+      if(!grouped.has(listing.id))grouped.set(listing.id,{id:listing.id,title:listing.title||'Property listing',city:listing.city||listing.district||'',propertyType:listing.property_type||'Property',images:listing.images||[],facebook:[],instagram:[],postedCount:0,latest:null})
+      else {const row=grouped.get(listing.id);row.propertyType=listing.property_type||'Property';row.images=listing.images||[]}
+    }
     for(const [platform,rows] of [['facebook',propertyHistory.facebook],['instagram',propertyHistory.instagram]]){
       for(const post of rows){
         const key=post.listing_id||post.id
@@ -116,7 +122,7 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
       }
     }
     return [...grouped.values()].sort((a,b)=>a.title.localeCompare(b.title))
-  },[propertyHistory,queuePosts])
+  },[propertyHistory,queuePosts,approvedListings])
   const actOnPost=async(platform,id,action,reason='')=>{
     if(action==='delete'&&!window.confirm('Delete this '+platform+' queue item? This will not delete the property listing.'))return
     const key=platform+':'+id
@@ -145,7 +151,7 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
     }catch(err){setError(err.message||'Could not update the automation setting.')}
     finally{setSaving(false)}
   }
-  const visibleRows=propertyRows.map(row=>{const posts=[...row.facebook.map(post=>({...post,platform:'facebook'})),...row.instagram.map(post=>({...post,platform:'instagram'}))].filter(post=>!platformFilter||post.platform===platformFilter);const latest=[...posts].filter(post=>post.status==='published'||post.permalink).sort((a,b)=>new Date(b.published_at||b.created_at||0)-new Date(a.published_at||a.created_at||0))[0]||null;return {...row,posts,latest,postedCount:posts.filter(post=>post.status==='published'||post.permalink).length}}).filter(row=>row.posts.length>0)
+  const visibleRows=propertyRows.map(row=>{const posts=[...row.facebook.map(post=>({...post,platform:'facebook'})),...row.instagram.map(post=>({...post,platform:'instagram'}))].filter(post=>!platformFilter||post.platform===platformFilter);const latest=[...posts].filter(post=>post.status==='published'||post.permalink).sort((a,b)=>new Date(b.published_at||b.created_at||0)-new Date(a.published_at||a.created_at||0))[0]||null;return {...row,posts,latest,postedCount:posts.filter(post=>post.status==='published'||post.permalink).length}})
   const overviewMetrics=useMemo(()=>{
     const facebook=propertyRows.reduce((sum,row)=>sum+row.facebook.filter(post=>post.status==='published'||post.permalink).length,0)
     const instagram=propertyRows.reduce((sum,row)=>sum+row.instagram.filter(post=>post.status==='published'||post.permalink).length,0)
@@ -298,10 +304,10 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
     {!overviewOnly&&!settingsOnly&&!historyOnly&&<>
     <section className="instagram-publishing-panel" style={{marginTop:24}}>
       <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,flexWrap:'wrap'}}>
-        <div><h2 style={{margin:'0 0 6px'}}>Property publishing manager</h2><p className="muted" style={{margin:0}}>One summary row per property. Expand Publishing History to review individual posts without cluttering the overview.</p></div>
+        <div><h2 style={{margin:'0 0 6px'}}>Property publishing manager</h2><p className="muted" style={{margin:0}}>All admin-approved properties are listed, including those never queued. Facebook and Instagram eligibility are diagnosed independently.</p></div>
         <span className="instagram-post-meta">{visibleRows.length} properties</span>
       </div>
-      <p className="instagram-post-meta" style={{marginTop:12}}>Published counts include successful posts only. Failed records remain in history and are not offered for retry here. “Verify in Meta” records stay locked until checked.</p>
+      <p className="instagram-post-meta" style={{marginTop:12}}>Published counts include successful posts only. Diagnostics identify missing photos, missing queue items, cooldowns, failures and Meta verification locks. Existing records are preserved.</p>
       {visibleRows.length?<div style={{overflowX:'auto',marginTop:16}}>
         <table style={{width:'100%',minWidth:900,borderCollapse:'collapse',textAlign:'left'}}>
           <thead><tr>
@@ -311,6 +317,7 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
             <th style={{padding:'11px 9px',textAlign:'center'}}>Pending</th>
             <th style={{padding:'11px 9px',textAlign:'center'}}>Verify</th>
             <th style={{padding:'11px 9px'}}>Latest published</th>
+            <th style={{padding:'11px 9px'}}>Publishing diagnostics</th>
             <th style={{padding:'11px 9px'}}>Publishing History</th>
           </tr></thead>
           <tbody>{visibleRows.map(row=>{
@@ -328,6 +335,19 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
               <td style={{padding:'13px 9px',textAlign:'center'}}><b>{pending.length}</b></td>
               <td style={{padding:'13px 9px',textAlign:'center'}}>{review.length?<b style={{color:'#b7791f'}}>{review.length} · Locked</b>:'—'}</td>
               <td style={{padding:'13px 9px'}}>{latestPublished?.permalink?<a className="text-link" href={latestPublished.permalink} target="_blank" rel="noreferrer">View {latestPublished.platform==='instagram'?'Instagram':'Facebook'} <ExternalLink size={13}/><span className="instagram-post-meta">{latestPublished.published_at?new Date(latestPublished.published_at).toLocaleDateString('en-IN'):''}</span></a>:'—'}</td>
+              <td style={{padding:'13px 9px',minWidth:190}}>
+                {['facebook','instagram'].map(platform=>{
+                  const platformPosts=row[platform];
+                  const active=platformPosts.find(post=>['publishing','approved','draft','review_required'].includes(post.status));
+                  const failed=platformPosts.find(post=>post.status==='failed');
+                  const hasPhoto=(row.images||[]).some(photo=>/^https:\/\//i.test(String(photo.url||'')));
+                  const lastPublished=platformPosts.filter(post=>post.status==='published'&&post.published_at).sort((a,b)=>new Date(b.published_at)-new Date(a.published_at))[0];
+                  const nextEligible=lastPublished?new Date(lastPublished.published_at).getTime()+7*24*60*60*1000:0;
+                  const state=active?(active.status==='review_required'?'Verify in Meta':active.status==='publishing'?'Publishing now':active.status==='approved'?'Queued':'Draft pending')
+                    :failed?'Failed · inspect history':!hasPhoto?'Photo missing':nextEligible>Date.now()?'Waiting for 7-day rotation':'Ready · queue missing';
+                  return <div key={platform} className="instagram-post-meta" style={{marginBottom:5}}><b>{platform==='facebook'?'Facebook':'Instagram'}:</b> {state}</div>
+                })}
+              </td>
               <td style={{padding:'13px 9px'}}>
                 <details>
                   <summary style={{cursor:'pointer',fontWeight:600,color:'var(--link-color, #276749)'}}>View {historyPosts.length} records</summary>
@@ -356,7 +376,7 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
             </tr>
           })}</tbody>
         </table>
-      </div>:<div className="instagram-empty" style={{marginTop:14}}>No property posts or queue items found.</div>}
+      </div>:<div className="instagram-empty" style={{marginTop:14}}>No admin-approved properties found.</div>}
     </section>
     </>}
     {rejectingPost&&<div role="dialog" aria-modal="true" aria-labelledby="mrsa-reject-title" style={{position:'fixed',inset:0,zIndex:1000,background:'#10251dcc',display:'grid',placeItems:'center',padding:18}}>
