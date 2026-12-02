@@ -1,7 +1,6 @@
 import { Instagram, ShieldCheck, MessageCircle } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import SocialAutomationPage from './SocialAutomationPage'
-import PlatformPropertyBreakdown from '../components/PlatformPropertyBreakdown'
 
 export default function InstagramPublishingPage(){
   return <section className="section page-section instagram-publishing-page">
@@ -16,7 +15,6 @@ export default function InstagramPublishingPage(){
       <Link className="btn btn-outline" to="/admin/instagram-leads"><MessageCircle size={15}/> Instagram Comment Leads</Link>
     </div>
     <SocialAutomationPage propertyManagerOnly />
-    <PlatformPropertyBreakdown platform="instagram" />
     <div className="instagram-setup-note">
       <b><ShieldCheck size={14} style={{verticalAlign:'-3px'}}/> Publishing safeguards</b><br/>
       Only website admin-approved properties are eligible for automatic publishing. The automation checks the public photo and publishing eligibility before posting. Existing publishing history is retained; this page does not retry or delete old records.
