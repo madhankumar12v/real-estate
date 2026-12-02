@@ -81,7 +81,7 @@ async function publishInstagram(env,post,onContainerCreated){
   let instagramImageUrl=imageUrl.toString();
   if(contentType!=="image/jpeg"){
     if(!contentType.startsWith("image/")) throw new Error("Instagram could not identify this property photo as a supported image: "+(contentType||"unknown content type")+".");
-    const workerOrigin=(env.MRSA_PUBLIC_ORIGIN||"https://mrsa.mrsaproperties.workers.dev").replace(/\\/$/,"");
+    const workerOrigin=(env.MRSA_PUBLIC_ORIGIN||"https://mrsa.mrsaproperties.workers.dev").replace(/\/$/,"");
     instagramImageUrl=workerOrigin+"/cdn-cgi/image/format=jpeg,quality=90,background=white/"+imageUrl.toString();
     const convertedCheck=await fetch(instagramImageUrl,{method:"HEAD"});
     const convertedType=(convertedCheck.headers.get("content-type")||"").toLowerCase();
