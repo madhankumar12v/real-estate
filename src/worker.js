@@ -153,16 +153,16 @@ function getIndiaClock(date=new Date()){
   return {hour:Number(values.hour),minute:Number(values.minute)};
 }
 
-async function getEligibleAutoPlotIds(env,listingIds){
+async function getEligibleAutoPropertyIds(env,listingIds){
   const ids=[...new Set((listingIds||[]).filter(Boolean))];
   if(!ids.length) return new Set();
   const inFilter="("+ids.map(id=>encodeURIComponent(id)).join(",")+")";
-  const listings=await serviceRequest(env,"listings?select=id,status,property_type&id=in."+inFilter+"&status=eq.approved&property_type=eq.Plot");
+  const listings=await serviceRequest(env,"listings?select=id,status&id=in."+inFilter+"&status=eq.approved");
   if(!listings?.length) return new Set();
   const approvedIds=listings.map(row=>row.id);
-  const availability=await serviceRequest(env,"plot_availability?select=listing_id,available_count&listing_id=in.("+approvedIds.map(id=>encodeURIComponent(id)).join(",")+")&available_count=gt.0");
-  const availableIds=new Set((availability||[]).filter(row=>Number(row.available_count)>0).map(row=>row.listing_id));
-  return new Set(approvedIds.filter(id=>availableIds.has(id)));
+  const photos=await serviceRequest(env,"listing_images?select=listing_id,url&listing_id=in.("+approvedIds.map(id=>encodeURIComponent(id)).join(",")+")");
+  const photoIds=new Set((photos||[]).filter(row=>/^https:\/\//i.test(String(row.url||""))).map(row=>row.listing_id));
+  return new Set(approvedIds.filter(id=>photoIds.has(id)));
 }
 
 async function publishOneForPlatform(env,table,platform,{force=false}={}){
@@ -173,9 +173,8 @@ async function publishOneForPlatform(env,table,platform,{force=false}={}){
   const due=await serviceRequest(env,table+"?select=id,listing_id,caption,image_url,attempt_count,created_at,next_attempt_at&auto_generated=eq.true"+dueFilter+"&order=created_at.asc&limit=1000");
   if(!due?.length) return {processed:0,platform,empty:true};
 
-  // Eligibility is checked at send time, not only when a draft is generated.
-  // A missing availability row is treated as unavailable (fail closed).
-  const eligibleIds=await getEligibleAutoPlotIds(env,due.map(row=>row.listing_id));
+  // Eligibility is checked at send time: the listing must still be approved and have a public HTTPS photo.
+  const eligibleIds=await getEligibleAutoPropertyIds(env,due.map(row=>row.listing_id));
   if(!eligibleIds.size) return {processed:0,platform,noEligibleAvailablePlots:true};
 
   const history=await serviceRequest(env,table+"?select=listing_id,published_at&status=eq.published&published_at=not.is.null&order=published_at.desc&limit=1000");
@@ -209,9 +208,8 @@ async function publishOneForPlatform(env,table,platform,{force=false}={}){
 
   let result;
   try{
-    // Recheck inventory and approval after claiming the row, immediately before
-    // contacting Meta. If inventory changed, release the queue item untouched.
-    const stillEligible=await getEligibleAutoPlotIds(env,[selected.listing_id]);
+    // Recheck approval and public photo after claiming the row, immediately before contacting Meta.
+    const stillEligible=await getEligibleAutoPropertyIds(env,[selected.listing_id]);
     if(!stillEligible.has(selected.listing_id)){
       await serviceRequest(env,table+"?id=eq."+encodeURIComponent(selected.id)+"&status=eq.publishing",{
         method:"PATCH",
@@ -223,7 +221,7 @@ async function publishOneForPlatform(env,table,platform,{force=false}={}){
           next_attempt_at:new Date(Date.now()+15*60*1000).toISOString()
         }
       });
-      return {processed:0,platform,skippedUnavailableOrUnapproved:true};
+      return {processed:0,platform,skippedMissingPhotoOrUnapproved:true};
     }
 
     result=platform==="facebook"?await publishFacebook(env,selected):await publishInstagram(env,selected,async containerId=>{
@@ -722,7 +720,7 @@ async function handleApi(request,env){
     const [facebook,instagram,approvedListings]=await Promise.all([
       supabaseRequest(env,token,"facebook_posts?select=id,listing_id,fb_post_id,permalink,published_at,last_attempt_at,last_error,status,created_at,listing:listings(title,city,district,created_at)&status=eq.published&order=published_at.desc&limit=1000"),
       supabaseRequest(env,token,"instagram_posts?select=id,listing_id,ig_media_id,permalink,published_at,last_attempt_at,last_error,status,created_at,listing:listings(title,city,district,created_at)&status=eq.published&order=published_at.desc&limit=1000"),
-      supabaseRequest(env,token,"listings?select=id,title,city,district,locality,status,created_at&status=eq.approved&order=created_at.desc&limit=1000")
+      supabaseRequest(env,token,"listings?select=id,title,city,district,locality,status,property_type,created_at,images:listing_images(url)&status=eq.approved&order=created_at.desc&limit=1000")
     ]);
     return json({facebook:facebook||[],instagram:instagram||[],approvedListings:approvedListings||[]});
   }
