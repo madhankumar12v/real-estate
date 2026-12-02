@@ -83,10 +83,24 @@ async function publishInstagram(env,post,onContainerCreated){
     if(!contentType.startsWith("image/")) throw new Error("Instagram could not identify this property photo as a supported image: "+(contentType||"unknown content type")+".");
     const workerOrigin=(env.MRSA_PUBLIC_ORIGIN||"https://mrsa.mrsaproperties.workers.dev").replace(/\/$/,"");
     instagramImageUrl=workerOrigin+"/cdn-cgi/image/format=jpeg,quality=90,background=white/"+imageUrl.toString();
-    const convertedCheck=await fetch(instagramImageUrl,{method:"HEAD"});
+    // Use GET (not HEAD) to verify Cloudflare actually returns JPEG bytes.
+    // A HEAD response alone can report metadata without proving the transformed body.
+    const convertedCheck=await fetch(instagramImageUrl);
     const convertedType=(convertedCheck.headers.get("content-type")||"").toLowerCase();
-    if(!convertedCheck.ok||!convertedType.startsWith("image/jpeg")){
-      throw new Error("MrSa could not convert this property photo to JPEG. Check that Cloudflare Worker image URL transformations are enabled and the Supabase image domain is allowlisted, then retry.");
+    const reader=convertedCheck.body?.getReader();
+    let jpegSignature=new Uint8Array(0);
+    while(reader&&jpegSignature.length<3){
+      const chunk=await reader.read();
+      if(chunk.done) break;
+      const combined=new Uint8Array(jpegSignature.length+(chunk.value?.length||0));
+      combined.set(jpegSignature);
+      if(chunk.value?.length) combined.set(chunk.value,jpegSignature.length);
+      jpegSignature=combined;
+    }
+    await reader?.cancel().catch(()=>{});
+    const isJpegBytes=jpegSignature.length>=3&&jpegSignature[0]===0xff&&jpegSignature[1]===0xd8&&jpegSignature[2]===0xff;
+    if(!convertedCheck.ok||!convertedType.startsWith("image/jpeg")||!isJpegBytes){
+      throw new Error("MrSa could not verify a real JPEG conversion for this property photo. Check Cloudflare Worker image URL transformations and the Supabase image allowlist, then retry.");
     }
   }
   const base="https://graph.facebook.com/"+(env.INSTAGRAM_GRAPH_API_VERSION||API_VERSION);
