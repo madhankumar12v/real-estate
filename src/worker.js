@@ -73,12 +73,24 @@ async function publishInstagram(env,post,onContainerCreated){
   if(!env.INSTAGRAM_ACCESS_TOKEN||!env.INSTAGRAM_ACCOUNT_ID) throw new Error("Instagram publishing is not configured. Add INSTAGRAM_ACCESS_TOKEN and INSTAGRAM_ACCOUNT_ID as Cloudflare secrets/variables.");
   const imageUrl=new URL(post.image_url);
   if(imageUrl.protocol!=="https:") throw new Error("Instagram requires a publicly accessible HTTPS image URL.");
+  const supabaseHost=new URL(env.SUPABASE_URL).hostname;
+  if(imageUrl.hostname!==supabaseHost) throw new Error("Instagram image conversion is currently restricted to MrSa's Supabase image storage domain.");
   const imageCheck=await fetch(imageUrl.toString(),{method:"HEAD"});
   if(!imageCheck.ok) throw new Error("Instagram could not access the property image. Check that the image URL is public.");
   const contentType=(imageCheck.headers.get("content-type")||"").toLowerCase();
-  if(!contentType.startsWith("image/jpeg")) throw new Error("Instagram API image publishing requires a JPEG photo. This listing's first photo is "+(contentType||"an unknown format")+". Upload a JPG/JPEG photo and create a new draft.");
+  let instagramImageUrl=imageUrl.toString();
+  if(contentType!=="image/jpeg"){
+    if(!contentType.startsWith("image/")) throw new Error("Instagram could not identify this property photo as a supported image: "+(contentType||"unknown content type")+".");
+    const workerOrigin=(env.MRSA_PUBLIC_ORIGIN||"https://mrsa.mrsaproperties.workers.dev").replace(/\\/$/,"");
+    instagramImageUrl=workerOrigin+"/cdn-cgi/image/format=jpeg,quality=90,background=white/"+imageUrl.toString();
+    const convertedCheck=await fetch(instagramImageUrl,{method:"HEAD"});
+    const convertedType=(convertedCheck.headers.get("content-type")||"").toLowerCase();
+    if(!convertedCheck.ok||!convertedType.startsWith("image/jpeg")){
+      throw new Error("MrSa could not convert this property photo to JPEG. Check that Cloudflare Worker image URL transformations are enabled and the Supabase image domain is allowlisted, then retry.");
+    }
+  }
   const base="https://graph.facebook.com/"+(env.INSTAGRAM_GRAPH_API_VERSION||API_VERSION);
-  const createParams=new URLSearchParams({image_url:post.image_url,caption:post.caption,access_token:env.INSTAGRAM_ACCESS_TOKEN});
+  const createParams=new URLSearchParams({image_url:instagramImageUrl,caption:post.caption,access_token:env.INSTAGRAM_ACCESS_TOKEN});
   const container=await graphPost(base+"/"+env.INSTAGRAM_ACCOUNT_ID+"/media",createParams);
   if(!container.id) throw new Error("Meta did not return a media container ID.");
   if(onContainerCreated){
