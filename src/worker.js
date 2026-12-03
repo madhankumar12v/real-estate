@@ -1183,8 +1183,14 @@ export default {
       try{const instagramLeadSync=await syncInstagramCommentLeads(env);console.log("MrSa Instagram comment lead sync:",JSON.stringify(instagramLeadSync));}catch(error){console.error("MrSa Instagram comment lead sync:",error?.message||error);}
       // Reconcile eligible approved plots every scheduled cycle so missing queue
       // records are backfilled promptly, not only at the daily 10:00 IST run.
-      const batch=await generateDailySocialDrafts(env);
-      console.log("MrSa scheduled queue reconciliation:",JSON.stringify(batch));
+      // Keep this isolated: a draft-generation failure must not skip daily content
+      // or the existing Facebook/Instagram publishing cycle.
+      try{
+        const batch=await generateDailySocialDrafts(env);
+        console.log("MrSa scheduled queue reconciliation:",JSON.stringify(batch));
+      }catch(error){
+        console.error("MrSa scheduled queue reconciliation:",error?.message||error);
+      }
       try{
         const dailyContent=await runDailyContentAutomation(env);
         console.log("MrSa daily content automation:",JSON.stringify(dailyContent));
