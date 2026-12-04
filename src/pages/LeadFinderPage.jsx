@@ -45,10 +45,13 @@ export default function LeadFinderPage(){
  useEffect(()=>{load()},[load])
  const preview=useMemo(()=>draft.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean).map(post=>analyse(post)),[draft])
  const generatedQueries=useMemo(()=>{
-  const place=keywordLocation==='all'?'Vellore':keywordLocation
+  const place=keywordLocation==='all'?'Vellore and Ranipet region':keywordLocation
   const english={plot:['looking for residential plot in '+place,'need plot to buy in '+place,'plot wanted '+place+' direct buyer'],low:['low budget plot wanted in '+place,'looking for plot under '+(keywordBudget==='any'?'10 lakhs':keywordBudget)+' in '+place,'need small residential land '+place],house:['looking to buy house in '+place,'independent house wanted in '+place,'home buyer '+place],dtcp:['DTCP approved plot wanted in '+place,'RERA approved land buyer '+place,'approved residential plot required '+place],seller:['land for sale by owner in '+place,'direct owner plot sale '+place,'owner selling residential land '+place],investor:['property investment plot buyer '+place,'investment land wanted in '+place,'buy plot for investment '+place]}[keywordType]
   const tamil={plot:[place+' பகுதியில் வீட்டு மனை வேண்டும்',place+' அருகில் மனை வாங்க வேண்டும்',place+' நிலம் வாங்க விரும்புகிறேன்'],low:[place+' குறைந்த விலையில் மனை வேண்டும்',place+' பகுதியில் குறைந்த பட்ஜெட்டில் இடம் தேவை',place+' 10 லட்சத்திற்குள் மனை வேண்டும்'],house:[place+' பகுதியில் வீடு வாங்க வேண்டும்',place+' அருகில் வீடு தேவை',place+' தனி வீடு வாங்க விரும்புகிறேன்'],dtcp:[place+' DTCP அங்கீகாரம் பெற்ற மனை வேண்டும்',place+' அங்கீகரிக்கப்பட்ட வீட்டு மனை தேவை',place+' பட்டா உள்ள மனை வாங்க வேண்டும்'],seller:[place+' பகுதியில் நிலம் விற்பனைக்கு',place+' நேரடி உரிமையாளர் மனை விற்பனை',place+' வீட்டு மனை விற்க வேண்டும்'],investor:[place+' பகுதியில் முதலீட்டிற்கு மனை வேண்டும்',place+' நிலத்தில் முதலீடு செய்ய விரும்புகிறேன்',place+' முதலீட்டு நிலம் தேவை']}[keywordType]
-  const list=keywordLanguage==='english'?english:keywordLanguage==='tamil'?tamil:english.concat(tamil)
+  const budgetSuffix=keywordBudget==='any'?'':' '+keywordBudget+' budget'
+  const englishQueries=english.map(q=>q+budgetSuffix)
+  const tamilQueries=keywordBudget==='any'?tamil:tamil.map(q=>q+' '+keywordBudget)
+  const list=keywordLanguage==='english'?englishQueries:keywordLanguage==='tamil'?tamilQueries:englishQueries.concat(tamilQueries)
   return [...new Set(list.map(q=>q.replace(/\s+/g,' ').trim()))]
  },[keywordType,keywordLocation,keywordBudget,keywordLanguage])
  const copyQueries=async()=>{try{await navigator.clipboard.writeText(generatedQueries.join('\n'));setMessage('Search keywords copied. Paste them into Google or public social searches.');setError('')}catch{setError('Clipboard access is unavailable. Select and copy the keywords manually.')}}
