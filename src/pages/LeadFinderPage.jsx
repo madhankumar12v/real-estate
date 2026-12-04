@@ -79,10 +79,11 @@ export default function LeadFinderPage(){
   const phone=digits.slice(-10)
   setBusy(true);setError('');setMessage('')
   try{
-   const {error}=await supabase.from('enquiries').insert({buyer_name:name,buyer_phone:'+91'+phone,city_town:row.detected_location||null,interest:row.detected_property_type||'Property purchase',budget_range:row.detected_budget||null,message:'Imported from MrSa Lead Finder. Original post: '+row.post_text+(row.post_url?'\nPost URL: '+row.post_url:''),source:row.source_platform||'facebook',status:'New',assigned_to:null,buyer_user_id:null})
+   const source=['facebook','instagram'].includes(row.source_platform)?'other':row.source_platform==='website'?'website':'other'
+   const {error}=await supabase.from('enquiries').insert({buyer_name:name,buyer_phone:'+91'+phone,city_town:row.detected_location||null,interest:row.detected_property_type||'Property purchase',budget_range:row.detected_budget||null,message:'Imported from MrSa Lead Finder. Original post: '+row.post_text+(row.post_url?'\nPost URL: '+row.post_url:''),source,status:'new',assigned_to:null,buyer_user_id:null})
    if(error)throw error
    const {error:updateError}=await supabase.from('lead_finder_posts').update({lead_status:'converted'}).eq('id',row.id)
-   if(updateError)throw updateError
+   if(updateError){setMessage('CRM enquiry created, but Lead Finder status did not update. Refresh before retrying to avoid a duplicate CRM entry.');await load();return}
    setMessage('Lead added to Enquiry CRM.');await load()
   }catch(e){setError(e.message||'Unable to add this lead to CRM.')}finally{setBusy(false)}
  }
