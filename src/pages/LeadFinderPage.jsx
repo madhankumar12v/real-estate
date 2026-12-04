@@ -46,7 +46,7 @@ export default function LeadFinderPage(){
   if(!records.length)return
   setBusy(true);setError('');setMessage('')
   try{
-   const payload=records.filter(r=>r.post_text).map(r=>({...r,source_platform:r.source_platform||platform,post_url:r.post_url||null,author_name:r.author_name||null,lead_status:'new',created_by:(await supabase.auth.getUser()).data.user?.id||null}))
+   const {data:{user}}=await supabase.auth.getUser()\n   const payload=records.filter(r=>r.post_text).map(r=>({...r,source_platform:['facebook','instagram','other'].includes(norm(r.source_platform))?norm(r.source_platform):platform,post_url:r.post_url||null,author_name:r.author_name||null,lead_status:'new',created_by:user?.id||null}))
    if(!payload.length)throw new Error('No valid post text was found.')
    const {error}=await supabase.from('lead_finder_posts').upsert(payload,{onConflict:'fingerprint',ignoreDuplicates:true})
    if(error)throw error
