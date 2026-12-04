@@ -46,7 +46,8 @@ export default function LeadFinderPage(){
   if(!records.length)return
   setBusy(true);setError('');setMessage('')
   try{
-   const {data:{user}}=await supabase.auth.getUser()\n   const payload=records.filter(r=>r.post_text).map(r=>({...r,source_platform:['facebook','instagram','other'].includes(norm(r.source_platform))?norm(r.source_platform):platform,post_url:r.post_url||null,author_name:r.author_name||null,lead_status:'new',created_by:user?.id||null}))
+   const {data:{user}}=await supabase.auth.getUser()
+   const payload=records.filter(r=>r.post_text).map(r=>({...r,source_platform:['facebook','instagram','other'].includes(norm(r.source_platform))?norm(r.source_platform):platform,post_url:r.post_url||null,author_name:r.author_name||null,lead_status:'new',created_by:user?.id||null}))
    if(!payload.length)throw new Error('No valid post text was found.')
    const {error}=await supabase.from('lead_finder_posts').upsert(payload,{onConflict:'fingerprint',ignoreDuplicates:true})
    if(error)throw error
@@ -79,7 +80,7 @@ export default function LeadFinderPage(){
   const phone=digits.slice(-10)
   setBusy(true);setError('');setMessage('')
   try{
-   const source=['facebook','instagram'].includes(row.source_platform)?'other':row.source_platform==='website'?'website':'other'
+   const source=['facebook','instagram','youtube','99acres','olx','housing_com','website','property','whatsapp','phone','other'].includes(row.source_platform)?row.source_platform:'other'
    const {error}=await supabase.from('enquiries').insert({buyer_name:name,buyer_phone:'+91'+phone,city_town:row.detected_location||null,interest:row.detected_property_type||'Property purchase',budget_range:row.detected_budget||null,message:'Imported from MrSa Lead Finder. Original post: '+row.post_text+(row.post_url?'\nPost URL: '+row.post_url:''),source,status:'new',assigned_to:null,buyer_user_id:null})
    if(error)throw error
    const {error:updateError}=await supabase.from('lead_finder_posts').update({lead_status:'converted'}).eq('id',row.id)
