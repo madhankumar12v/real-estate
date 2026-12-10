@@ -100,14 +100,15 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
   const propertyRows=useMemo(()=>{
     const grouped=new Map()
     for(const listing of approvedListings){
-      if(!grouped.has(listing.id))grouped.set(listing.id,{id:listing.id,title:listing.title||'Property listing',city:listing.city||listing.district||'',propertyType:listing.property_type||'Property',images:listing.images||[],facebook:[],instagram:[],postedCount:0,latest:null})
-      else {const row=grouped.get(listing.id);row.propertyType=listing.property_type||'Property';row.images=listing.images||[]}
+      if(!grouped.has(listing.id))grouped.set(listing.id,{id:listing.id,title:listing.title||'Property listing',city:listing.city||listing.district||'',partnerName:listing.partners?.name||'',propertyType:listing.property_type||'Property',images:listing.images||[],facebook:[],instagram:[],postedCount:0,latest:null})
+      else {const row=grouped.get(listing.id);row.partnerName=listing.partners?.name||row.partnerName||'';row.propertyType=listing.property_type||'Property';row.images=listing.images||[]}
     }
     for(const [platform,rows] of [['facebook',propertyHistory.facebook],['instagram',propertyHistory.instagram]]){
       for(const post of rows){
         const key=post.listing_id||post.id
-        if(!grouped.has(key))grouped.set(key,{id:key,title:post.listing?.title||'Property listing',city:post.listing?.city||post.listing?.district||'',facebook:[],instagram:[],postedCount:0,latest:null})
+        if(!grouped.has(key))grouped.set(key,{id:key,title:post.listing?.title||'Property listing',city:post.listing?.city||post.listing?.district||'',partnerName:post.listing?.partners?.name||'',facebook:[],instagram:[],postedCount:0,latest:null})
         const row=grouped.get(key)
+        row.partnerName=row.partnerName||post.listing?.partners?.name||''
         row[platform].push(post)
         row.postedCount+=1
         if(!row.latest||new Date(post.published_at||0)>new Date(row.latest.published_at||0))row.latest={...post,platform}
@@ -116,8 +117,9 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
     for(const [platform,rows] of [['facebook',queuePosts.facebook],['instagram',queuePosts.instagram]]){
       for(const post of rows){
         const key=post.listing_id||post.listing?.id||post.id
-        if(!grouped.has(key))grouped.set(key,{id:key,title:post.listing?.title||'Property listing',city:post.listing?.city||post.listing?.district||'',facebook:[],instagram:[],postedCount:0,latest:null})
+        if(!grouped.has(key))grouped.set(key,{id:key,title:post.listing?.title||'Property listing',city:post.listing?.city||post.listing?.district||'',partnerName:post.listing?.partners?.name||'',facebook:[],instagram:[],postedCount:0,latest:null})
         const row=grouped.get(key)
+        row.partnerName=row.partnerName||post.listing?.partners?.name||''
         if(!row[platform].some(item=>item.id===post.id))row[platform].push(post)
       }
     }
@@ -329,7 +331,7 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
             const latestPublished=[...row.posts].filter(post=>post.status==='published'||post.permalink).sort((a,b)=>new Date(b.published_at||b.created_at||0)-new Date(a.published_at||a.created_at||0))[0];
             const historyPosts=[...row.posts].sort((a,b)=>new Date(b.published_at||b.created_at||b.last_attempt_at||0)-new Date(a.published_at||a.created_at||a.last_attempt_at||0));
             return <tr key={row.id} style={{borderTop:'1px solid var(--border-color, #e5e7eb)'}}>
-              <td style={{padding:'13px 9px'}}><b>{row.title}</b>{row.city&&<div className="instagram-post-meta">{row.city}</div>}</td>
+              <td style={{padding:'13px 9px'}}><b>{row.title}</b>{row.city&&<div className="instagram-post-meta">{row.city}</div>}<div className="instagram-post-meta" style={{fontSize:10,color:'#7b8982'}}>Channel partner: {row.partnerName||'Direct listing'}</div></td>
               <td style={{padding:'13px 9px',textAlign:'center'}}><b>{fbPublished.length}</b><div className="instagram-post-meta">published</div></td>
               <td style={{padding:'13px 9px',textAlign:'center'}}><b>{igPublished.length}</b><div className="instagram-post-meta">published</div></td>
               <td style={{padding:'13px 9px',textAlign:'center'}}><b>{pending.length}</b></td>
@@ -358,7 +360,7 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
                         {post.status==='review_required'&&<span className="instagram-post-meta">Locked</span>}
                       </div>
                       <div className="instagram-post-meta" style={{display:'grid',gap:3,marginTop:6}}>
-                        {post.created_at&&<span>Added to queue: {new Date(post.created_at).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})} IST</span>}
+                        <span>Channel partner: {post.listing?.partners?.name||row.partnerName||'Direct listing'}</span>{post.created_at&&<span>Added to queue: {new Date(post.created_at).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})} IST</span>}
                         {post.auto_generated&&<span>Automatic publishing · No separate social approval</span>}{post.approved_at&&!post.auto_generated&&<span>Approved at: {new Date(post.approved_at).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})} IST</span>}
                         {post.published_at&&<span>Published at: {new Date(post.published_at).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})} IST</span>}{post.next_attempt_at&&['draft','approved','failed'].includes(post.status)&&<span>Next scheduled / retry: {new Date(post.next_attempt_at).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})} IST</span>}{post.last_attempt_at&&<span>Last attempt: {new Date(post.last_attempt_at).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})} IST</span>}{post.processing_started_at&&<span>Processing started: {new Date(post.processing_started_at).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})} IST</span>}
                       </div>
