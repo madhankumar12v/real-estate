@@ -72,10 +72,10 @@ export default function YouTubeShortsAutomationPanel({ user }) {
           .select('id,enabled,privacy_status,updated_at,last_run_started_at,last_run_finished_at,last_run_status,last_run_message,last_scan_at,last_published_at,next_run_at')
           .eq('id', 1).maybeSingle(),
         supabase.from('youtube_shorts')
-          .select('id,listing_id,status,attempt_count,next_attempt_at,processing_started_at,video_id,video_url,last_error,created_at,updated_at,published_at,listing:listings(title,city)')
+          .select('id,listing_id,status,attempt_count,next_attempt_at,processing_started_at,video_id,video_url,last_error,created_at,updated_at,published_at,listing:listings(title,city,partners(name))')
           .order('created_at', { ascending: false }).range(0, PAGE_SIZE - 1),
         supabase.from('youtube_shorts')
-          .select('id,listing_id,status,attempt_count,next_attempt_at,processing_started_at,published_at,last_error,created_at,updated_at,listing:listings(title,city)')
+          .select('id,listing_id,status,attempt_count,next_attempt_at,processing_started_at,published_at,last_error,created_at,updated_at,listing:listings(title,city,partners(name))')
           .not('listing_id', 'is', null).order('updated_at', { ascending: false }).limit(1000),
         ...statuses.map(status => supabase.from('youtube_shorts').select('id', { count: 'exact', head: true }).eq('status', status))
       ])
@@ -109,7 +109,7 @@ export default function YouTubeShortsAutomationPanel({ user }) {
     try {
       const from = posts.length
       const { data, error: queryError } = await supabase.from('youtube_shorts')
-        .select('id,listing_id,status,attempt_count,next_attempt_at,processing_started_at,video_url,last_error,created_at,updated_at,published_at,listing:listings(title,city)')
+        .select('id,listing_id,status,attempt_count,next_attempt_at,processing_started_at,video_url,last_error,created_at,updated_at,published_at,listing:listings(title,city,partners(name))')
         .order('created_at', { ascending: false }).range(from, from + PAGE_SIZE - 1)
       if (queryError) throw queryError
       setPosts(current => [...current, ...(data || [])])
@@ -150,12 +150,14 @@ export default function YouTubeShortsAutomationPanel({ user }) {
       listingId: key,
       title: row.listing?.title || 'Property listing',
       city: row.listing?.city || 'Location not available',
+      partnerName: row.listing?.partners?.name || '',
       publishedCount: 0,
       latestPublished: null,
       latestQueueRecord: null,
       latestError: null
     }
     const item = groups[key]
+    item.partnerName = item.partnerName || row.listing?.partners?.name || ''
     if (row.status === 'published') {
       item.publishedCount += 1
       if (!item.latestPublished || new Date(row.published_at || 0) > new Date(item.latestPublished)) item.latestPublished = row.published_at
@@ -252,6 +254,7 @@ export default function YouTubeShortsAutomationPanel({ user }) {
             <div className="youtube-shorts-item-main">
               <strong>{item.title}</strong>
               <small>{item.city} · Successful Shorts: {item.publishedCount}</small>
+              <small>Channel partner: {item.partnerName || 'Direct listing'}</small>
               <small>Last posted: {indiaTime(item.latestPublished)}</small>
               <small>Next eligible: {indiaTime(nextEligible)}{cooldownActive ? ' · 7-day cooldown active' : ''}</small>
               <small>Queue: <b className={'youtube-shorts-status status-' + queueStatus}>{queueLabel}</b></small>
@@ -274,6 +277,7 @@ export default function YouTubeShortsAutomationPanel({ user }) {
           <div className="youtube-shorts-item-main">
             <strong>{post.listing?.title || 'Property listing'}</strong>
             <small>{post.listing?.city || 'Location not available'} · Queue added: {indiaTime(post.created_at)}</small>
+            <small>Channel partner: {post.listing?.partners?.name || 'Direct listing'}</small>
             <small>Attempts: {post.attempt_count || 0} · Last status update: {indiaTime(post.updated_at)}</small>
             {post.status === 'processing' && <small>Started: {indiaTime(post.processing_started_at)}</small>}
             {post.next_attempt_at && ['pending','failed'].includes(post.status) && <small>Scheduled / next retry: {indiaTime(post.next_attempt_at)}</small>}
