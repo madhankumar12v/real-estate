@@ -110,7 +110,11 @@ export default function PlotInventoryPage() {
       updated_at: new Date().toISOString()
     }, { onConflict: 'listing_id' })
     if (error) setMessage('Could not save ' + listing.title + ': ' + error.message)
-    else setMessage('Availability saved for ' + listing.title + '.')
+    else {
+      const propertyStatus = value.available_count > 0 || value.reserved_count > 0 ? 'available' : value.sold_count > 0 ? 'sold' : 'available'
+      const { error: listingUpdateError } = await supabase.from('listings').update({ availability_status: propertyStatus }).eq('id', listing.id)
+      setMessage(listingUpdateError ? 'Plot counts saved, but property availability could not be updated: ' + listingUpdateError.message : 'Availability saved for ' + listing.title + '.')
+    }
     setBusy(false)
     if (!error) await load()
   }
