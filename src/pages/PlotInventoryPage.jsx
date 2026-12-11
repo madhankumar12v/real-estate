@@ -32,7 +32,7 @@ export default function PlotInventoryPage() {
   const load = async () => {
     setLoading(true)
     const [{ data: rows, error: listingError }, { data: values, error: valueError }] = await Promise.all([
-      supabase.from('listings').select('id,title,city,status').eq('property_type', 'Plot').order('created_at', { ascending: false }),
+      supabase.from('listings').select('id,title,city,status,partners(name)').eq('property_type', 'Plot').order('created_at', { ascending: false }),
       supabase.from('plot_availability').select('*')
     ])
     if (listingError || valueError) throw listingError || valueError
@@ -185,6 +185,7 @@ export default function PlotInventoryPage() {
                     <div className="plot-count-title">
                       <b>{listing.title}</b>
                       <small>{[listing.city, listing.status].filter(Boolean).join(' · ')}</small>
+                      <small>{listing.partners?.name ? 'Channel Partner: ' + listing.partners.name : 'Direct listing'}</small>
                       <span className={'plot-admin-status plot-admin-status-' + plotStatus}>{statusLabels[plotStatus]}</span>
                     </div>
                     <div className="plot-count-fields">
