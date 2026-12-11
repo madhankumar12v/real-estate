@@ -28,6 +28,7 @@ export default function PlotInventoryPage() {
   const [search, setSearch] = useState('')
   const [cityFilter, setCityFilter] = useState('all')
   const [availabilityFilter, setAvailabilityFilter] = useState('all')
+  const [partnerFilter, setPartnerFilter] = useState('all')
 
   const load = async () => {
     setLoading(true)
@@ -61,6 +62,10 @@ export default function PlotInventoryPage() {
     [...new Set(listings.map(item => item.city).filter(Boolean))].sort((a, b) => a.localeCompare(b))
   ), [listings])
 
+  const channelPartners = useMemo(() => (
+    [...new Set(listings.map(item => item.partners?.name).filter(Boolean))].sort((a, b) => a.localeCompare(b))
+  ), [listings])
+
   const summary = useMemo(() => listings.reduce((result, listing) => {
     const value = { ...empty, ...counts[listing.id] }
     result.plots += 1
@@ -77,13 +82,16 @@ export default function PlotInventoryPage() {
       const matchesSearch = !query || [listing.title, listing.city, listing.id]
         .some(value => String(value || '').toLowerCase().includes(query))
       const matchesCity = cityFilter === 'all' || listing.city === cityFilter
+      const partnerName = listing.partners?.name || ''
+      const matchesPartner = partnerFilter === 'all' ||
+        (partnerFilter === '__direct__' ? !partnerName : partnerName === partnerFilter)
       const value = { ...empty, ...counts[listing.id] }
       const hasSavedCounts = Boolean(counts[listing.id])
       const matchesAvailability = availabilityFilter === 'all' ||
         getPlotStatus(value, hasSavedCounts) === availabilityFilter
-      return matchesSearch && matchesCity && matchesAvailability
+      return matchesSearch && matchesCity && matchesAvailability && matchesPartner
     })
-  }, [listings, counts, search, cityFilter, availabilityFilter])
+  }, [listings, counts, search, cityFilter, availabilityFilter, partnerFilter])
 
   const change = (id, key, value) => {
     const number = Math.max(0, Math.floor(Number(value) || 0))
@@ -111,6 +119,7 @@ export default function PlotInventoryPage() {
     setSearch('')
     setCityFilter('all')
     setAvailabilityFilter('all')
+    setPartnerFilter('all')
   }
 
   return (
@@ -153,6 +162,14 @@ export default function PlotInventoryPage() {
               <select value={cityFilter} onChange={event => setCityFilter(event.target.value)}>
                 <option value="all">All cities / towns</option>
                 {cities.map(city => <option key={city} value={city}>{city}</option>)}
+              </select>
+            </label>
+            <label>
+              Channel Partner
+              <select value={partnerFilter} onChange={event => setPartnerFilter(event.target.value)}>
+                <option value="all">All channel partners</option>
+                {channelPartners.map(name => <option key={name} value={name}>{name}</option>)}
+                <option value="__direct__">Direct listing</option>
               </select>
             </label>
             <label>
