@@ -2102,3 +2102,17 @@ footer > span {
 .instagram-empty{padding:22px 12px;text-align:center;color:#78818c;font-size:13px}
 .instagram-setup-note{margin-top:18px;padding:14px 16px;border:1px solid #e9e3d4;background:#fffcf4;border-radius:12px;color:#675a3e;font-size:12px;line-height:1.6}
 @media(max-width:800px){.instagram-publishing-grid{grid-template-columns:1fr}.instagram-publishing-panel{padding:16px}.instagram-post-card{grid-template-columns:58px minmax(0,1fr);gap:10px}.instagram-post-card>img{width:58px;height:58px}}
+
+
+/* Careers vacancies */
+.careers-total{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 22px;color:var(--navy)}
+.careers-total strong{font-size:32px;line-height:1;font-weight:800}
+.careers-total span{font-size:13px;color:var(--muted)}
+.careers-vacancy-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.careers-vacancy{display:flex;flex-direction:column;align-items:flex-start}
+.careers-vacancy-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;width:100%}
+.careers-count{flex:0 0 auto;padding:5px 9px;border-radius:20px;background:#edf5ef;color:#24623b;font-size:11px;font-weight:700}
+.careers-vacancy ul{padding-left:18px;margin:12px 0 18px;color:var(--muted);font-size:12px;line-height:1.8}
+.careers-vacancy .btn{margin-top:auto;font-size:12px;padding:10px 13px}
+@media(max-width:900px){.careers-vacancy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.careers-vacancy-grid{grid-template-columns:1fr}.careers-total strong{font-size:28px}}
