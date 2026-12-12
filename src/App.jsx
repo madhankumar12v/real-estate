@@ -63,24 +63,27 @@ function HomePage(){
  <section className="cta"><div><span className="eyebrow">Build assets • Grow wealth • Create your future</span><h2>Ready to sell your property?</h2><p>Reach interested buyers. Submit your property and let our team review it.</p></div><Link to="/register" className="btn btn-light">List your property <Plus size={17}/></Link></section></>
 }
 function CareersPage(){
- const message='Hello MrSa Properties, I am interested in career opportunities. Please let me know about any current or upcoming openings.';
+ const applyFor=(role)=>waLink('918838037689',`Hello MrSa Properties, I am interested in applying for the ${role} position. Please share the application details.`);
+ const vacancies=[
+  {title:'Digital Marketing',count:5,description:'Manage social media, create engaging content and promote property listings online.',tasks:['Social media management','Content creation and promotion','Online property marketing']},
+  {title:'Sales & Property Consulting',count:10,description:'Help buyers discover suitable properties and support owners through the sales process.',tasks:['Handle buyer enquiries','Assist customers in finding properties','Coordinate with property owners and clients']},
+  {title:'Operations & Customer Support',count:2,description:'Keep property enquiries, listings and customer communication organised.',tasks:['Manage customer enquiries','Coordinate property listings','Customer communication and follow-up']}
+ ];
  return <section className="section page-section careers-page">
   <div className="careers-hero">
    <span className="eyebrow">CAREERS AT MRSA</span>
-   <h1>Build your career with MrSa Properties.</h1>
-   <p className="muted">Be part of a growing property network connecting people with opportunities in Vellore, Katpadi, Gudiyatham, Ranipet, Arcot, Anaicut and Walajah.</p>
-   <a className="btn btn-primary" href={waLink('918838037689',message)} target="_blank" rel="noreferrer"><MessageCircle size={17}/> Express your interest on WhatsApp</a>
+   <h1>We’re hiring! Build your career with MrSa Properties.</h1>
+   <p className="muted">Join our growing real estate team and help buyers and property owners across Vellore and surrounding areas.</p>
+   <div className="careers-total"><strong>17</strong><span>current openings across 3 roles</span></div>
+   <a className="btn btn-primary" href={applyFor('a job')} target="_blank" rel="noreferrer"><MessageCircle size={17}/> Apply on WhatsApp</a>
   </div>
   <div className="careers-content">
-   <div><span className="eyebrow">AREAS OF INTEREST</span><h2>Where you could contribute</h2><p className="muted">We welcome interest from people with skills and experience in areas such as:</p></div>
-   <div className="careers-role-grid">
-    <article><b>Sales & Property Consulting</b><p>Support buyers and property owners through their property journey.</p></article>
-    <article><b>Channel Partner Network</b><p>Build local connections and share genuine property opportunities.</p></article>
-    <article><b>Digital Marketing</b><p>Help more people discover MrSa and its property listings.</p></article>
-    <article><b>Operations & Customer Support</b><p>Help coordinate enquiries, listings and customer communication.</p></article>
+   <div><span className="eyebrow">CURRENT JOB OPENINGS</span><h2>Find your opportunity</h2><p className="muted">Choose a role below and contact our team to apply.</p></div>
+   <div className="careers-role-grid careers-vacancy-grid">
+    {vacancies.map(role=><article key={role.title} className="careers-vacancy"><div className="careers-vacancy-heading"><b>{role.title}</b><span className="careers-count">{role.count} {role.count===1?'vacancy':'vacancies'}</span></div><p>{role.description}</p><ul>{role.tasks.map(task=><li key={task}>{task}</li>)}</ul><a className="btn btn-primary" href={applyFor(role.title)} target="_blank" rel="noreferrer">Apply for this role <MessageCircle size={15}/></a></article>)}
    </div>
   </div>
-  <div className="careers-note"><b>No confirmed vacancies are currently published.</b><p className="muted">You can still contact our team to express your interest. We’ll share details when a suitable opportunity becomes available.</p><a className="text-link" href={waLink('918838037689',message)} target="_blank" rel="noreferrer">Contact our team on WhatsApp →</a></div>
+  <div className="careers-note"><b>Interested in our Channel Partner Network?</b><p className="muted">We also welcome local partners who can build connections and share genuine property opportunities.</p><a className="text-link" href={applyFor('Channel Partner Network')} target="_blank" rel="noreferrer">Contact our team on WhatsApp →</a></div>
  </section>
 }
 function HomeIcon(){return <MapPin size={30}/>}
