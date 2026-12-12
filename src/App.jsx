@@ -88,12 +88,7 @@ function CareersPage(){
 }
 function ChannelPartnersPage(){
  return <section className="section page-section careers-page">
-  <div className="careers-hero">
-   <span className="eyebrow">CHANNEL PARTNER NETWORK</span>
-   <h1>Build Your Network. Grow With MrSa.</h1>
-   <p className="muted">Join our local property network, share genuine property sale opportunities and help buyers connect with property owners across Vellore and surrounding areas.</p>
-  </div>
-    <section className="careers-partner-section">
+  <section className="careers-partner-section">
    <div className="careers-partner-copy">
     <span className="eyebrow">CHANNEL PARTNER NETWORK</span>
     <h2>Build Your Network. Grow With MrSa.</h2>
