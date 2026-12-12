@@ -85,7 +85,7 @@ function CareersPage(){
 }
 function HomeIcon(){return <MapPin size={30}/>}
 function PropertiesPage(){ const [params]=useSearchParams(); const [items,setItems]=useState([]); const [busy,setBusy]=useState(true); const [sort,setSort]=useState('date_newest')
- const [f,setF]=useState({city:params.get('city')||'',locality:params.get('locality')||'',type:params.get('type')||'',availability:params.get('availability')||'',tag:params.get('tag')||''}); const [loadError,setLoadError]=useState('')
+ const [f,setF]=useState({city:params.get('city')||'',locality:params.get('locality')||'',type:params.get('type')||'',availability:'',tag:params.get('tag')||''}); const [loadError,setLoadError]=useState('')
  const load=async(filters=f)=>{
   setBusy(true);setLoadError('');
   const sortConfig={date_newest:{column:'created_at',ascending:false},date_oldest:{column:'created_at',ascending:true},price_low:{column:'price_per_sqft',ascending:true},price_high:{column:'price_per_sqft',ascending:false}}[sort]||{column:'created_at',ascending:false};
