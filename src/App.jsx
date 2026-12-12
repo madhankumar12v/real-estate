@@ -86,15 +86,25 @@ function CareersPage(){
   <section className="careers-partner-section" id="channel-partners">
    <div className="careers-partner-copy">
     <span className="eyebrow">CHANNEL PARTNER NETWORK</span>
-    <h2>Grow with MrSa as a Channel Partner</h2>
-    <p className="muted">Build local connections, share genuine property sale opportunities and help buyers connect with property owners across Vellore and surrounding areas.</p>
-    <a className="btn btn-primary" href={waLink('918838037689','Hello MrSa Properties, I am interested in joining the MrSa Channel Partner Network. My name is: ____. My location: ____. My phone number: ____. My real estate experience: ____. Please share the joining details.')} target="_blank" rel="noreferrer"><MessageCircle size={17}/> Join as Channel Partner</a>
+    <h2>Build Your Network. Grow With MrSa.</h2>
+    <p className="muted">Join our local property network, share genuine property sale opportunities and help buyers connect with property owners across Vellore and surrounding areas.</p>
+    <div className="careers-partner-free"><b>Free to Join</b><span>No registration fee</span></div>
+    <a className="btn btn-primary" href={waLink('918838037689','Hello MrSa Properties, I am interested in joining the MrSa Channel Partner Network. My name is: ____. My phone number: ____. My location: ____. My real estate experience: ____. Please contact me with the joining process.')} target="_blank" rel="noreferrer"><MessageCircle size={17}/> Join as Channel Partner</a>
+    <p className="careers-partner-note">Property submissions are subject to verification and admin approval before they are published.</p>
    </div>
    <div className="careers-partner-details">
-    <b>Who can join?</b>
-    <ul><li>Real estate agents and brokers</li><li>Property owners and local representatives</li><li>Independent property consultants</li><li>People with local property market knowledge</li></ul>
-    <b>How you can contribute</b>
-    <ul><li>Share genuine property sale opportunities</li><li>Connect property buyers and sellers</li><li>Refer available plots, land and properties</li><li>Build your local property network</li></ul>
+    <div>
+     <b>Who can join?</b>
+     <ul><li>Real estate agents and brokers</li><li>Property owners and local representatives</li><li>Independent property consultants</li><li>People with local property market knowledge</li></ul>
+    </div>
+    <div>
+     <b>How you can contribute</b>
+     <ul><li>Share genuine property sale opportunities</li><li>Connect property buyers and sellers</li><li>Refer available plots, land and properties</li><li>Build your local property network</li></ul>
+    </div>
+    <div className="careers-partner-process">
+     <b>How to join</b>
+     <ol><li>Send your name, phone number and location.</li><li>Our team will contact you and explain the process.</li><li>Complete onboarding and follow the property submission guidelines.</li><li>Start sharing genuine properties for review.</li></ol>
+    </div>
    </div>
   </section>
  </section>
