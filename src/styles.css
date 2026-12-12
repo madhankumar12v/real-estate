@@ -2116,3 +2116,14 @@ footer > span {
 .careers-vacancy .btn{margin-top:auto;font-size:12px;padding:10px 13px}
 @media(max-width:900px){.careers-vacancy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.careers-vacancy-grid{grid-template-columns:1fr}.careers-total strong{font-size:28px}}
+
+
+/* Dedicated channel partner registration section on Careers */
+.careers-partner-section{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:start;margin-top:30px;padding:30px;border:1px solid var(--line);border-radius:16px;background:#fafbf9}
+.careers-partner-copy h2{font:600 29px 'Playfair Display';color:var(--navy);margin:10px 0}
+.careers-partner-copy>p{max-width:540px;line-height:1.7;margin-bottom:20px}
+.careers-partner-details{padding:20px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.careers-partner-details b{font-size:13px;color:var(--navy)}
+.careers-partner-details ul{padding-left:18px;margin:9px 0 18px;color:var(--muted);font-size:12px;line-height:1.9}
+.careers-partner-details ul:last-child{margin-bottom:0}
+@media(max-width:700px){.careers-partner-section{grid-template-columns:1fr;padding:21px;gap:20px}.careers-partner-copy h2{font-size:25px}}
