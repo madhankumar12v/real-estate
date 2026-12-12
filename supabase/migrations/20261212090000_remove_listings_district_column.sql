@@ -23,7 +23,7 @@ begin
       coalesce(nullif(btrim(l.title), ''), 'Property for sale')
       || E'\n' || coalesce(nullif(btrim(l.property_type), ''), 'Property') || ' for sale in '
       || coalesce(nullif(concat_ws(', ', nullif(btrim(l.locality), ''),
-          nullif(btrim(l.city), ''), null), ''), 'Tamil Nadu')
+          nullif(btrim(l.city), '')), ''), 'Tamil Nadu')
       || E'\nRate: ' || case when l.price_per_sqft is null then 'Price on request'
         else '₹' || to_char(l.price_per_sqft, 'FM999,999,999,990.##') || ' per sq.ft.' end
       || E'\n\nவேலூர், காட்பாடி, குடியாத்தம், ராணிப்பேட்டை, ஆற்காடு, அணைக்கட்டு, வாலாஜா பகுதிகளில் உங்கள் அடுத்த சொத்து வாய்ப்பை MrSa Properties உடன் கண்டறியுங்கள். மேலும் விவரங்கள் மற்றும் பார்வைக்கு எங்களைத் தொடர்புகொள்ளுங்கள்.'
@@ -60,7 +60,7 @@ begin
       coalesce(nullif(btrim(l.title), ''), 'Property for sale')
       || E'\n' || coalesce(nullif(btrim(l.property_type), ''), 'Property') || ' for sale in '
       || coalesce(nullif(concat_ws(', ', nullif(btrim(l.locality), ''),
-          nullif(btrim(l.city), ''), null), ''), 'Tamil Nadu')
+          nullif(btrim(l.city), '')), ''), 'Tamil Nadu')
       || E'\nRate: ' || case when l.price_per_sqft is null then 'Price on request'
         else '₹' || to_char(l.price_per_sqft, 'FM999,999,999,990.##') || ' per sq.ft.' end
       || E'\n\nவேலூர், காட்பாடி, குடியாத்தம், ராணிப்பேட்டை, ஆற்காடு, அணைக்கட்டு, வாலாஜா பகுதிகளில் உங்கள் அடுத்த சொத்து வாய்ப்பை MrSa Properties உடன் கண்டறியுங்கள். மேலும் விவரங்கள் மற்றும் பார்வைக்கு எங்களைத் தொடர்புகொள்ளுங்கள்.'
@@ -148,7 +148,7 @@ begin
   v_place := coalesce(
     nullif(concat_ws(', ',
       nullif(btrim(new.locality), ''),
-      nullif(btrim(new.city), ''),
+      nullif(btrim(new.city), '')
     ), ''),
     'Tamil Nadu'
   );
