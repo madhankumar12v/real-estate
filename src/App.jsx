@@ -83,7 +83,20 @@ function CareersPage(){
     {vacancies.map(role=><article key={role.title} className="careers-vacancy"><div className="careers-vacancy-heading"><b>{role.title}</b><span className="careers-count">{role.count} {role.count===1?'vacancy':'vacancies'}</span></div><p>{role.description}</p><ul>{role.tasks.map(task=><li key={task}>{task}</li>)}</ul><a className="btn btn-primary" href={applyFor(role.title)} target="_blank" rel="noreferrer">Apply for this role <MessageCircle size={15}/></a></article>)}
    </div>
   </div>
-  <div className="careers-note"><b>Interested in our Channel Partner Network?</b><p className="muted">We also welcome local partners who can build connections and share genuine property opportunities.</p><a className="text-link" href={applyFor('Channel Partner Network')} target="_blank" rel="noreferrer">Contact our team on WhatsApp →</a></div>
+  <section className="careers-partner-section" id="channel-partners">
+   <div className="careers-partner-copy">
+    <span className="eyebrow">CHANNEL PARTNER NETWORK</span>
+    <h2>Grow with MrSa as a Channel Partner</h2>
+    <p className="muted">Build local connections, share genuine property sale opportunities and help buyers connect with property owners across Vellore and surrounding areas.</p>
+    <a className="btn btn-primary" href={waLink('918838037689','Hello MrSa Properties, I am interested in joining the MrSa Channel Partner Network. My name is: ____. My location: ____. My phone number: ____. My real estate experience: ____. Please share the joining details.')} target="_blank" rel="noreferrer"><MessageCircle size={17}/> Join as Channel Partner</a>
+   </div>
+   <div className="careers-partner-details">
+    <b>Who can join?</b>
+    <ul><li>Real estate agents and brokers</li><li>Property owners and local representatives</li><li>Independent property consultants</li><li>People with local property market knowledge</li></ul>
+    <b>How you can contribute</b>
+    <ul><li>Share genuine property sale opportunities</li><li>Connect property buyers and sellers</li><li>Refer available plots, land and properties</li><li>Build your local property network</li></ul>
+   </div>
+  </section>
  </section>
 }
 function HomeIcon(){return <MapPin size={30}/>}
