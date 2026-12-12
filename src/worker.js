@@ -738,9 +738,9 @@ async function handleApi(request,env){
   }
   if(request.method==="GET"&&path==="/api/social-automation/property-history"){
     const [facebook,instagram,approvedListings]=await Promise.all([
-      supabaseRequest(env,token,"facebook_posts?select=id,listing_id,fb_post_id,permalink,published_at,last_attempt_at,last_error,status,created_at,listing:listings(title,city,district,created_at,partners(name))&status=eq.published&order=published_at.desc&limit=1000"),
-      supabaseRequest(env,token,"instagram_posts?select=id,listing_id,ig_media_id,permalink,published_at,last_attempt_at,last_error,status,created_at,listing:listings(title,city,district,created_at,partners(name))&status=eq.published&order=published_at.desc&limit=1000"),
-      supabaseRequest(env,token,"listings?select=id,title,city,district,locality,status,property_type,created_at,partners(name),images:listing_images(url)&status=eq.approved&order=created_at.desc&limit=1000")
+      supabaseRequest(env,token,"facebook_posts?select=id,listing_id,fb_post_id,permalink,published_at,last_attempt_at,last_error,status,created_at,listing:listings(title,city,created_at,partners(name))&status=eq.published&order=published_at.desc&limit=1000"),
+      supabaseRequest(env,token,"instagram_posts?select=id,listing_id,ig_media_id,permalink,published_at,last_attempt_at,last_error,status,created_at,listing:listings(title,city,created_at,partners(name))&status=eq.published&order=published_at.desc&limit=1000"),
+      supabaseRequest(env,token,"listings?select=id,title,city,locality,status,property_type,created_at,partners(name),images:listing_images(url)&status=eq.approved&order=created_at.desc&limit=1000")
     ]);
     return json({facebook:facebook||[],instagram:instagram||[],approvedListings:approvedListings||[]});
   }
@@ -830,11 +830,11 @@ async function handleApi(request,env){
     });
   }
   if(request.method==="GET"&&path==="/api/instagram/listings"){
-    const listings=await supabaseRequest(env,token,"listings?select=id,title,city,district,locality,property_type,price_per_sqft,description,images:listing_images(url)&status=eq.approved&order=created_at.desc&limit=100");
+    const listings=await supabaseRequest(env,token,"listings?select=id,title,city,locality,property_type,price_per_sqft,description,images:listing_images(url)&status=eq.approved&order=created_at.desc&limit=100");
     return json({listings:listings||[]});
   }
   if(request.method==="GET"&&path==="/api/instagram/posts"){
-    const posts=await supabaseRequest(env,token,"instagram_posts?select=id,listing_id,caption,image_url,status,ig_media_id,permalink,last_error,created_at,published_at,auto_generated,attempt_count,next_attempt_at,last_attempt_at,processing_started_at,approved_at,approved_by,listing:listings(title,city,district,status,partners(name))&order=created_at.desc&limit=1000");
+    const posts=await supabaseRequest(env,token,"instagram_posts?select=id,listing_id,caption,image_url,status,ig_media_id,permalink,last_error,created_at,published_at,auto_generated,attempt_count,next_attempt_at,last_attempt_at,processing_started_at,approved_at,approved_by,listing:listings(title,city,status,partners(name))&order=created_at.desc&limit=1000");
     return json({posts:posts||[]});
   }
   if(request.method==="POST"&&path==="/api/instagram/posts"){
@@ -909,11 +909,11 @@ async function handleApi(request,env){
     return json({facebookPageIdConfigured:Boolean(String(env.FACEBOOK_PAGE_ID||"").trim()),facebookPageAccessTokenConfigured:Boolean(String(env.FACEBOOK_PAGE_ACCESS_TOKEN||"").trim())});
   }
   if(request.method==="GET"&&path==="/api/facebook/listings"){
-    const listings=await supabaseRequest(env,token,"listings?select=id,title,city,district,locality,property_type,price_per_sqft,description,images:listing_images(url)&status=eq.approved&order=created_at.desc&limit=100");
+    const listings=await supabaseRequest(env,token,"listings?select=id,title,city,locality,property_type,price_per_sqft,description,images:listing_images(url)&status=eq.approved&order=created_at.desc&limit=100");
     return json({listings:listings||[]});
   }
   if(request.method==="GET"&&path==="/api/facebook/posts"){
-    const posts=await supabaseRequest(env,token,"facebook_posts?select=id,listing_id,caption,image_url,status,fb_media_id,fb_post_id,permalink,last_error,created_at,published_at,auto_generated,attempt_count,next_attempt_at,last_attempt_at,processing_started_at,approved_at,approved_by,listing:listings(title,city,district,status,partners(name))&order=created_at.desc&limit=1000");
+    const posts=await supabaseRequest(env,token,"facebook_posts?select=id,listing_id,caption,image_url,status,fb_media_id,fb_post_id,permalink,last_error,created_at,published_at,auto_generated,attempt_count,next_attempt_at,last_attempt_at,processing_started_at,approved_at,approved_by,listing:listings(title,city,status,partners(name))&order=created_at.desc&limit=1000");
     return json({posts:posts||[]});
   }
   if(request.method==="POST"&&path==="/api/facebook/posts"){
@@ -1049,7 +1049,7 @@ function replaceMeta(html,key,content){
 async function renderPropertySeo(request,env,assetsResponse,id){
   let rows;
   try{
-    rows=await publicSupabase(env,"listings?select=id,title,property_type,district,city,locality,price_per_sqft,area_sqft,description,updated_at&id=eq."+encodeURIComponent(id)+"&status=eq.approved&limit=1");
+    rows=await publicSupabase(env,"listings?select=id,title,property_type,city,locality,price_per_sqft,area_sqft,description,updated_at&id=eq."+encodeURIComponent(id)+"&status=eq.approved&limit=1");
   }catch(error){
     console.error("Property SEO lookup failed:",error?.message||error);
     return assetsResponse;
@@ -1058,7 +1058,7 @@ async function renderPropertySeo(request,env,assetsResponse,id){
   if(!property) return new Response("Property not found",{status:404,headers:{"Content-Type":"text/plain; charset=utf-8","X-Robots-Tag":"noindex, nofollow"}});
   const title=plainText(property.title)||"Property";
   const typeLabel=plainText(property.property_type)||"Property";
-  const place=[...new Map([property.locality,property.city,property.district]
+  const place=[...new Map([property.locality,property.city]
     .filter(Boolean)
     .map(value=>[plainText(value).toLocaleLowerCase("en-IN"),plainText(value)])
     .filter(([key])=>key)).values()].join(", ");
@@ -1082,7 +1082,7 @@ async function renderPropertySeo(request,env,assetsResponse,id){
   const address={
     "@type":"PostalAddress",
     "addressLocality":property.locality||property.city||undefined,
-    "addressRegion":property.district||"Tamil Nadu",
+    "addressRegion":"Tamil Nadu",
     "addressCountry":"IN"
   };
   const entityType=property.property_type==="Plot"?"LandParcel":

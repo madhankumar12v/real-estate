@@ -17,7 +17,7 @@ export default function PropertyEnquiryPage(){
   let active=true
   const load=async()=>{
    setLoading(true)
-   const {data,error}=await supabase.from('listings').select('id,title,city,district').eq('id',id).eq('status','approved').maybeSingle()
+   const {data,error}=await supabase.from('listings').select('id,title,city').eq('id',id).eq('status','approved').maybeSingle()
    if(!active)return
    if(error){console.error('Unable to load property enquiry:',error.message);setNotice('Unable to load this property. Please return to the property listing and try again.')}
    setProperty(data||null)
@@ -85,7 +85,7 @@ export default function PropertyEnquiryPage(){
  return <section className="section page-section narrow">
   <span className="eyebrow">PROPERTY ENQUIRY</span>
   <h1>Contact about this property</h1>
-  <div className="contact-card"><b>{property.title}</b><p className="muted">{property.city}, {property.district}</p></div>
+  <div className="contact-card"><b>{property.title}</b><p className="muted">{property.city}</p></div>
   <form className="form-card" onSubmit={submit}>
    <label>Your name<input required autoComplete="name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></label>
    <label>Mobile number<input required type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/></label>

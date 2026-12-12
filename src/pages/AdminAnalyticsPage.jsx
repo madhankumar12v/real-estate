@@ -106,11 +106,11 @@ export default function AdminAnalyticsPage() {
     setError('')
     try {
       const [listings, enquiries, profiles, partners, views] = await Promise.all([
-        supabase.from('listings').select('id,title,status,property_type,created_at,partner_id,listing_tag,city,district'),
-        supabase.from('enquiries').select('id,listing_id,created_at,status,assigned_to,city_town,listings(id,title,city,district,property_type)'),
+        supabase.from('listings').select('id,title,status,property_type,created_at,partner_id,listing_tag,city'),
+        supabase.from('enquiries').select('id,listing_id,created_at,status,assigned_to,city_town,listings(id,title,city,property_type)'),
         supabase.from('profiles').select('id,role,created_at'),
         supabase.from('partners').select('id,name,is_active'),
-        supabase.from('listing_views').select('id,listing_id,viewed_at,listings(id,title,city,district,property_type)')
+        supabase.from('listing_views').select('id,listing_id,viewed_at,listings(id,title,city,property_type)')
       ])
       const failed = [listings, enquiries, profiles, partners].find(result => result.error)
       if (failed) throw failed.error
@@ -196,7 +196,7 @@ export default function AdminAnalyticsPage() {
     filtered.enquiries.forEach(row => {
       const listing = row.listings
       if (!listing?.id) return
-      const item = counts.get(listing.id) || { id: listing.id, title: listing.title || 'Untitled property', city: listing.city || listing.district || 'Location not added', enquiries: 0 }
+      const item = counts.get(listing.id) || { id: listing.id, title: listing.title || 'Untitled property', city: listing.city || 'Location not added', enquiries: 0 }
       item.enquiries += 1
       counts.set(listing.id, item)
     })
@@ -208,7 +208,7 @@ export default function AdminAnalyticsPage() {
     filtered.views.forEach(row => {
       const listing = row.listings
       if (!listing?.id) return
-      const item = counts.get(listing.id) || { id: listing.id, title: listing.title || 'Untitled property', city: listing.city || listing.district || 'Location not added', views: 0 }
+      const item = counts.get(listing.id) || { id: listing.id, title: listing.title || 'Untitled property', city: listing.city || 'Location not added', views: 0 }
       item.views += 1
       counts.set(listing.id, item)
     })
