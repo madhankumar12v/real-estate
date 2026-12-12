@@ -100,13 +100,13 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
   const propertyRows=useMemo(()=>{
     const grouped=new Map()
     for(const listing of approvedListings){
-      if(!grouped.has(listing.id))grouped.set(listing.id,{id:listing.id,title:listing.title||'Property listing',city:listing.city||listing.district||'',partnerName:listing.partners?.name||'',propertyType:listing.property_type||'Property',images:listing.images||[],facebook:[],instagram:[],postedCount:0,latest:null})
+      if(!grouped.has(listing.id))grouped.set(listing.id,{id:listing.id,title:listing.title||'Property listing',city:listing.city||'',partnerName:listing.partners?.name||'',propertyType:listing.property_type||'Property',images:listing.images||[],facebook:[],instagram:[],postedCount:0,latest:null})
       else {const row=grouped.get(listing.id);row.partnerName=listing.partners?.name||row.partnerName||'';row.propertyType=listing.property_type||'Property';row.images=listing.images||[]}
     }
     for(const [platform,rows] of [['facebook',propertyHistory.facebook],['instagram',propertyHistory.instagram]]){
       for(const post of rows){
         const key=post.listing_id||post.id
-        if(!grouped.has(key))grouped.set(key,{id:key,title:post.listing?.title||'Property listing',city:post.listing?.city||post.listing?.district||'',partnerName:post.listing?.partners?.name||'',facebook:[],instagram:[],postedCount:0,latest:null})
+        if(!grouped.has(key))grouped.set(key,{id:key,title:post.listing?.title||'Property listing',city:post.listing?.city||'',partnerName:post.listing?.partners?.name||'',facebook:[],instagram:[],postedCount:0,latest:null})
         const row=grouped.get(key)
         row.partnerName=row.partnerName||post.listing?.partners?.name||''
         row[platform].push(post)
@@ -117,7 +117,7 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
     for(const [platform,rows] of [['facebook',queuePosts.facebook],['instagram',queuePosts.instagram]]){
       for(const post of rows){
         const key=post.listing_id||post.listing?.id||post.id
-        if(!grouped.has(key))grouped.set(key,{id:key,title:post.listing?.title||'Property listing',city:post.listing?.city||post.listing?.district||'',partnerName:post.listing?.partners?.name||'',facebook:[],instagram:[],postedCount:0,latest:null})
+        if(!grouped.has(key))grouped.set(key,{id:key,title:post.listing?.title||'Property listing',city:post.listing?.city||'',partnerName:post.listing?.partners?.name||'',facebook:[],instagram:[],postedCount:0,latest:null})
         const row=grouped.get(key)
         row.partnerName=row.partnerName||post.listing?.partners?.name||''
         if(!row[platform].some(item=>item.id===post.id))row[platform].push(post)
