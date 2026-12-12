@@ -2127,3 +2127,14 @@ footer > span {
 .careers-partner-details ul{padding-left:18px;margin:9px 0 18px;color:var(--muted);font-size:12px;line-height:1.9}
 .careers-partner-details ul:last-child{margin-bottom:0}
 @media(max-width:700px){.careers-partner-section{grid-template-columns:1fr;padding:21px;gap:20px}.careers-partner-copy h2{font-size:25px}}
+
+
+/* Channel Partner Network: free joining and onboarding guidance */
+.careers-partner-free{display:flex;align-items:center;gap:10px;margin:0 0 17px;padding:10px 13px;border:1px solid #dcebe2;border-radius:9px;background:#f1f8f3;width:max-content;max-width:100%}
+.careers-partner-free b{color:#216344;font-size:13px}
+.careers-partner-free span{color:#64766b;font-size:11px}
+.careers-partner-note{margin:13px 0 0;color:var(--muted);font-size:11px;line-height:1.6;max-width:540px}
+.careers-partner-details{display:grid;gap:16px}
+.careers-partner-details ul,.careers-partner-process ol{margin-bottom:0}
+.careers-partner-process{padding-top:14px;border-top:1px solid var(--line)}
+.careers-partner-process ol{padding-left:18px;margin-top:9px;color:var(--muted);font-size:12px;line-height:1.9}
