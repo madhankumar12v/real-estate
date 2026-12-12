@@ -213,6 +213,6 @@ comment on function public.enqueue_social_posts_after_listing_approval() is
   'On website admin approval, queues each platform independently for any property type with a public HTTPS photo. No plot inventory or separate social approval is required.';
 
 
--- Drop only the unused listings.district column. No CASCADE is used:
--- if a dependent database object remains, PostgreSQL will abort safely.
-alter table public.listings drop column if exists district;
+-- Stage 1: allow the new City / Town-only form to write before the app is deployed.
+-- Keep the legacy column temporarily; Stage 2 drops it after the new code is live.
+alter table public.listings alter column district drop not null;
