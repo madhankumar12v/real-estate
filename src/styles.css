@@ -2387,3 +2387,83 @@ footer > span {
     white-space:nowrap;
   }
 }
+
+
+/* Clear, grouped navigation: keep the five main destinations visible and
+   place secondary links and account tools in labelled dropdowns. */
+.topbar nav .nav-dropdown{position:relative;display:block;flex:0 0 auto}
+.topbar nav .nav-dropdown summary{
+  list-style:none;display:flex;align-items:center;gap:6px;min-height:38px;
+  padding:7px 9px;border-radius:8px;color:#40566a;font-size:13px;
+  font-weight:600;cursor:pointer;white-space:nowrap
+}
+.topbar nav .nav-dropdown summary::-webkit-details-marker{display:none}
+.topbar nav .nav-dropdown summary:hover,
+.topbar nav .nav-dropdown[open] summary{background:#f0f6f2;color:#16765b}
+.nav-dropdown-menu{
+  position:absolute;top:calc(100% + 8px);left:0;z-index:1100;
+  display:none;min-width:210px;padding:7px;background:#fff;
+  border:1px solid #dfe7e9;border-radius:10px;
+  box-shadow:0 12px 30px rgba(20,43,74,.16)
+}
+.nav-dropdown[open] .nav-dropdown-menu{display:flex;flex-direction:column;gap:2px}
+.topbar nav .nav-dropdown-menu a{
+  display:flex;align-items:center;gap:9px;min-height:40px;
+  padding:9px 11px;border-radius:7px;color:#40566a;font-size:13px;
+  white-space:nowrap
+}
+.topbar nav .nav-dropdown-menu a:hover,
+.topbar nav .nav-dropdown-menu a.active{background:#eef6f1;color:#16765b}
+.topbar nav a.nav-post-link{
+  padding:8px 11px;border-radius:8px;background:#16765b;color:#fff;
+  font-weight:700;white-space:nowrap
+}
+.topbar nav a.nav-post-link:hover{background:#105d47;color:#fff}
+@media (min-width:1201px) and (max-width:1500px){
+  .topbar{gap:12px;padding-left:clamp(16px,2vw,30px);padding-right:clamp(16px,2vw,30px)}
+  .topbar > button.mobile-float-toggle{display:none!important}
+  .topbar > nav#site-navigation{display:flex!important;position:static!important;
+    width:auto!important;max-height:none!important;overflow:visible!important;
+    margin:0!important;padding:0!important;flex:1 1 auto;justify-content:center;
+    align-items:center;gap:clamp(7px,.9vw,14px);border:0!important;
+    background:transparent!important;box-shadow:none!important}
+  .topbar nav a{font-size:12px;gap:4px;white-space:nowrap}
+  .topbar nav a svg,.topbar nav summary svg{width:14px;height:14px;flex:0 0 auto}
+  .topbar nav .nav-dropdown summary{font-size:12px;padding:6px}
+  .topbar .userlabel{max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .topbar > .nav-actions{flex:0 0 auto;gap:8px;margin-left:0!important}
+  .topbar > .nav-actions .btn{padding:9px 11px;white-space:nowrap}
+}
+@media (min-width:901px) and (max-width:1200px){
+  .topbar > button.mobile-float-toggle{display:inline-flex!important}
+  .topbar > nav#site-navigation{display:none!important}
+  .topbar > nav#site-navigation.nav-open{
+    display:flex!important;position:absolute!important;top:calc(100% + 7px)!important;
+    right:16px!important;left:auto!important;width:320px!important;
+    max-width:calc(100vw - 32px)!important;max-height:calc(100vh - 100px)!important;
+    overflow-y:auto!important;flex-direction:column!important;align-items:stretch!important;
+    gap:3px!important;padding:10px!important;border:1px solid #dce5e9!important;
+    border-radius:12px!important;background:#fff!important;
+    box-shadow:0 10px 28px rgba(20,43,74,.2)!important;z-index:1100!important
+  }
+  .topbar > nav#site-navigation.nav-open>a,
+  .topbar > nav#site-navigation.nav-open .nav-dropdown summary{
+    display:flex!important;align-items:center!important;min-height:42px!important;
+    padding:10px 12px!important;border-radius:7px!important;color:#263b4c!important
+  }
+  .topbar > nav#site-navigation.nav-open .nav-dropdown-menu{
+    position:static;box-shadow:none;border:0;border-radius:0;padding:2px 0 5px 14px
+  }
+  .topbar > nav#site-navigation.nav-open .nav-dropdown-menu a{white-space:normal}
+}
+@media (max-width:900px){
+  .topbar nav .nav-dropdown{width:100%}
+  .topbar nav .nav-dropdown summary{min-height:42px;padding:10px 12px}
+  .topbar nav .nav-dropdown-menu{position:static;min-width:0;margin:0 0 5px 12px;
+    border:0;border-left:2px solid #dce9e1;border-radius:0;box-shadow:none;padding:2px 0 2px 8px}
+  .topbar nav .nav-dropdown-menu a{white-space:normal}
+  .topbar nav a.nav-post-link{justify-content:flex-start}
+}
+@media (max-width:620px){
+  .topbar > nav#site-navigation.nav-open{left:16px!important;right:72px!important;width:auto!important}
+}
