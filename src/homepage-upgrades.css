@@ -43,3 +43,8 @@
  .enquiry-fields-grid{grid-template-columns:1fr}
  .enquiry-field-full{grid-column:auto}
 }
+
+/* Fix the unused right-side blank area in the How MrSa Works section */
+.how-it-works-section{width:100%;max-width:none;box-sizing:border-box;}
+.how-it-works-inner{width:100%;max-width:1160px;box-sizing:border-box;margin-left:auto;margin-right:auto;}
+@media(min-width:701px){.how-it-works-inner{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);}}
