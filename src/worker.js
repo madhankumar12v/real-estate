@@ -1183,6 +1183,56 @@ async function renderPropertySeo(request,env,assetsResponse,id){
   }});
 }
 
+
+async function renderBlogSeo(request,env,assetsResponse,slug){
+  let rows;
+  try{
+    rows=await publicSupabase(env,"blog_articles?select=title,slug,category,excerpt,content,seo_title,seo_description,tamil_title,published_at,updated_at&slug=eq."+encodeURIComponent(slug)+"&status=eq.published&limit=1");
+  }catch(error){
+    console.error("Blog SEO lookup failed:",error?.message||error);
+    return assetsResponse;
+  }
+  const article=rows?.[0];
+  if(!article) return new Response("Guide not found",{status:404,headers:{"Content-Type":"text/plain; charset=utf-8","X-Robots-Tag":"noindex, nofollow"}});
+  const title=plainText(article.seo_title||article.title)||"Property Guide";
+  const description=Array.from(plainText(article.seo_description||article.excerpt||article.content||"Property buying and selling guidance from MrSa Properties.")).slice(0,300).join("");
+  const canonical=SITE_ORIGIN+"/blog/"+encodeURIComponent(article.slug);
+  const data={
+    "@context":"https://schema.org",
+    "@type":"Article",
+    "headline":plainText(article.title),
+    "description":description,
+    "articleSection":plainText(article.category)||"Property Guides",
+    "inLanguage":"en-IN",
+    "datePublished":article.published_at||undefined,
+    "dateModified":article.updated_at||article.published_at||undefined,
+    "mainEntityOfPage":{"@type":"WebPage","@id":canonical},
+    "publisher":{"@id":SITE_ORIGIN+"/#organization"}
+  };
+  let html=await assetsResponse.text();
+  html=html.replace(/<title>[^]*?<\/title>/i,"<title>"+escapeHtml(title+" | MrSa Properties")+"</title>");
+  html=replaceMeta(html,"description",description);
+  html=replaceMeta(html,"robots","index,follow");
+  html=replaceMeta(html,"og:site_name","MrSa Properties");
+  html=replaceMeta(html,"og:url",canonical);
+  html=replaceMeta(html,"og:title",title+" | MrSa Properties");
+  html=replaceMeta(html,"og:description",description);
+  html=replaceMeta(html,"og:type","article");
+  html=replaceMeta(html,"twitter:card","summary");
+  html=replaceMeta(html,"twitter:title",title+" | MrSa Properties");
+  html=replaceMeta(html,"twitter:description",description);
+  const canonicalPattern=/<link\b(?=[^>]*\brel\s*=\s*(['"])canonical\1)[^>]*>/i;
+  const canonicalTag='<link rel="canonical" href="'+escapeHtml(canonical)+'">';
+  html=canonicalPattern.test(html)?html.replace(canonicalPattern,canonicalTag):html.replace("</head>",canonicalTag+"\n</head>");
+  html=html.replace("</head>",'<script type="application/ld+json">'+safeJsonLd(data)+'</script>\n</head>');
+  return new Response(html,{status:200,headers:{
+    "Content-Type":"text/html; charset=utf-8",
+    "Cache-Control":"public, max-age=60, s-maxage=300",
+    "X-Robots-Tag":"index, follow",
+    "X-MrSa-SEO":"blog-article-metadata"
+  }});
+}
+
 export default {
   async scheduled(controller,env,ctx){
     const clock=getIndiaClock(new Date(controller.scheduledTime||Date.now()));
@@ -1232,6 +1282,12 @@ export default {
         console.error("Dynamic sitemap unavailable; serving static sitemap:",error?.message||error);
         return env.ASSETS.fetch(request);
       }
+    }
+    const blogMatch=url.pathname.match(/^\\/blog\\/([a-z0-9-]+)$/i);
+    if(request.method==="GET"&&blogMatch){
+      const assetsResponse=await env.ASSETS.fetch(request);
+      if(!assetsResponse.ok) return assetsResponse;
+      return renderBlogSeo(request,env,assetsResponse,blogMatch[1]);
     }
     const propertyMatch=url.pathname.match(/^\/property\/([0-9a-f-]{36})$/i);
     if(request.method==="GET"&&propertyMatch){
