@@ -6,7 +6,7 @@ export default function DailyContentPage() {
   return <section className="section page-section">
     <div className="section-heading" style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:16,flexWrap:'wrap'}}>
       <div><span className="eyebrow">MRSA PROPERTIES · CONTENT STUDIO</span><h1><BookOpen size={25} style={{verticalAlign:'-4px'}}/> Daily Content &amp; Vlog</h1><p className="muted">Daily useful content for organic reach, local discovery and website visits.</p></div>
-      <Link className="btn btn-outline" to="/admin/social"><ArrowLeft size={16}/> Social Media Manager</Link>
+      <div style={{display:"flex",gap:8,flexWrap:"wrap"}}><Link className="btn btn-primary" to="/admin/education-studio">Tamil Education Studio</Link><Link className="btn btn-outline" to="/admin/social"><ArrowLeft size={16}/> Social Media Manager</Link></div>
     </div>
     <div className="daily-content-grid">
       <article><span><MapPin size={17}/></span><b>Local property insights</b><p>Vellore, Katpadi, Ranipet, Arcot and nearby area highlights.</p></article>
