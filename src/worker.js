@@ -993,7 +993,7 @@ async function generateDailySocialDrafts(env){
 
 const SITE_ORIGIN = "https://mrsa.mrsaproperties.workers.dev";
 const STATIC_SITEMAP_PATHS = [
-  "/", "/properties", "/loan-assistance", "/careers", "/disclaimer",
+  "/", "/properties", "/loan-assistance", "/careers", "/blog", "/disclaimer",
   "/privacy-policy", "/terms-and-conditions", "/pricing-policy",
   "/refund-policy", "/contact", "/buyer-safety"
 ];
@@ -1022,10 +1022,20 @@ async function buildDynamicSitemap(env,request){
     rows.push(...batch);
     if(batch.length<1000) break;
   }
-  const urls=STATIC_SITEMAP_PATHS.map(path=>({loc:SITE_ORIGIN+path,priority:path==="/"?"1.0":path==="/properties"?"0.9":"0.4"}));
+  const urls=STATIC_SITEMAP_PATHS.map(path=>({loc:SITE_ORIGIN+path,priority:path==="/"?"1.0":path==="/properties"?"0.9":path==="/blog"?"0.7":"0.4"}));
   for(const row of rows||[]){
     if(!row.id) continue;
     urls.push({loc:SITE_ORIGIN+"/property/"+encodeURIComponent(row.id),lastmod:row.updated_at||null,priority:"0.8"});
+  }
+  // Include only published guides; the public Supabase policy prevents drafts
+  // from being exposed to the sitemap or search engines.
+  const articles=await publicSupabase(env,"blog_articles?select=slug,published_at,updated_at&status=eq.published&order=published_at.desc&limit=1000").catch(error=>{
+    console.warn("Published blog sitemap lookup unavailable:",error?.message||error);
+    return [];
+  });
+  for(const article of articles||[]){
+    if(!article.slug) continue;
+    urls.push({loc:SITE_ORIGIN+"/blog/"+encodeURIComponent(article.slug),lastmod:article.updated_at||article.published_at||null,priority:"0.7"});
   }
   const body='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
     urls.map(item=>"  <url><loc>"+escapeHtml(item.loc)+"</loc>"+(item.lastmod?"<lastmod>"+escapeHtml(new Date(item.lastmod).toISOString().slice(0,10))+"</lastmod>":"")+"<priority>"+item.priority+"</priority></url>").join("\n")+
