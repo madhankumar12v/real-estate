@@ -1109,7 +1109,7 @@ async function renderVideosSeo(assetsResponse){
   const description="Watch public property walkthroughs, plot updates and real-estate videos from MrSa Wealth Properties across Vellore and nearby towns.";
   const data={"@context":"https://schema.org","@type":"CollectionPage","@id":canonical+"#webpage","url":canonical,"name":title,"description":description,"inLanguage":"en-IN","publisher":{"@id":SITE_ORIGIN+"/#organization"}};
   let html=await assetsResponse.text();
-  html=html.replace(/<title>[^]*?<\\/title>/i,"<title>"+escapeHtml(title)+"</title>");
+  html=html.replace(/<title>[^]*?<\/title>/i,"<title>"+escapeHtml(title)+"</title>");
   html=replaceMeta(html,"description",description);
   html=replaceMeta(html,"robots","index,follow");
   html=replaceMeta(html,"og:site_name","MrSa Properties");
@@ -1120,10 +1120,10 @@ async function renderVideosSeo(assetsResponse){
   html=replaceMeta(html,"twitter:card","summary_large_image");
   html=replaceMeta(html,"twitter:title",title);
   html=replaceMeta(html,"twitter:description",description);
-  const pattern=/<link\\b(?=[^>]*\\brel\\s*=\\s*(['"])canonical\\1)[^>]*>/i;
+  const pattern=/<link\b(?=[^>]*\brel\s*=\s*(['"])canonical\1)[^>]*>/i;
   const tag='<link rel="canonical" href="'+escapeHtml(canonical)+'">';
-  html=pattern.test(html)?html.replace(pattern,tag):html.replace("</head>",tag+"\\n</head>");
-  html=html.replace("</head>",'<script type="application/ld+json">'+safeJsonLd(data)+'</script>\\n</head>');
+  html=pattern.test(html)?html.replace(pattern,tag):html.replace("</head>",tag+"\n</head>");
+  html=html.replace("</head>",'<script type="application/ld+json">'+safeJsonLd(data)+'</script>\n</head>');
   return new Response(html,{status:200,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"public, max-age=60, s-maxage=300","X-Robots-Tag":"index, follow","X-MrSa-SEO":"videos-metadata"}});
 }
 
