@@ -10,7 +10,7 @@ const starterArticles = [
  {slug:'how-owners-can-submit-property',category:'Selling Guides',title:'How Property Owners Can Submit a Listing',tamil:'சொத்து உரிமையாளர்கள் எப்படி பதிவு செய்யலாம்?',excerpt:'Prepare accurate property information and genuine photographs before submitting a property for review.',date:'14 December 2026',readTime:'2 min read',sections:[['Prepare accurate details','Keep the property title, property type, town, locality, plot dimensions and asking price details ready. Only provide details you can substantiate.'],['Use genuine photographs','Share clear, recent photographs of the actual property and make sure you have permission to use them.'],['Submit for review','Submit the property through the MrSa website. Every submission is subject to admin review and approval before it appears publicly.'],['Keep availability updated','Inform the MrSa team if the property is reserved, sold or otherwise unavailable so the public information can be kept accurate.']]}
 ]
 const formatDate=value=>value?new Date(value).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}):'MrSa Properties'
-const toArticle=row=>({...row,date:formatDate(row.published_at||row.created_at),readTime:`${Math.max(1,Math.ceil(String(row.content||'').split(/\\s+/).filter(Boolean).length/200))} min read`,sections:null})
+const toArticle=row=>({...row,date:formatDate(row.published_at||row.created_at),readTime:`${Math.max(1,Math.ceil(String(row.content||'').split(/\s+/).filter(Boolean).length/200))} min read`,sections:null})
 export default function BlogPage(){
  const {slug}=useParams()
  const [published,setPublished]=useState([])
@@ -23,7 +23,7 @@ export default function BlogPage(){
   <Link className="text-link" to="/blog"><ArrowLeft size={16}/> All Property Guides</Link>
   <div className="blog-detail-heading"><span className="eyebrow">{article.category}</span><h1>{article.title}</h1>{(article.tamil||article.tamil_title)&&<p className="blog-tamil-title">{article.tamil||article.tamil_title}</p>}<div className="blog-meta"><span><CalendarDays size={15}/> {article.date}</span><span>{article.readTime}</span></div></div>
   <div className="blog-article-body"><p className="blog-lead">{article.excerpt}</p>
-   {article.sections?article.sections.map(([heading,body])=><section key={heading}><h2>{heading}</h2><p>{body}</p></section>):String(article.content||'').split(/\\n\\s*\\n/).filter(Boolean).map((paragraph,index)=>{const heading=paragraph.match(/^#{1,3}\\s+(.+)/);return heading?<h2 key={index}>{heading[1]}</h2>:<p key={index}>{paragraph.replace(/^[-*]\\s+/,'')}</p>})}
+   {article.sections?article.sections.map(([heading,body])=><section key={heading}><h2>{heading}</h2><p>{body}</p></section>):String(article.content||'').split(/\n\s*\n/).filter(Boolean).map((paragraph,index)=>{const heading=paragraph.match(/^#{1,3}\s+(.+)/);return heading?<h2 key={index}>{heading[1]}</h2>:<p key={index}>{paragraph.replace(/^[-*]\s+/,'')}</p>})}
    <div className="blog-notice"><b>Important:</b> This guide is for general information only, not legal advice or a guarantee about any property. Verify documents, approvals and current availability independently with qualified professionals and relevant authorities.</div>
    <div className="blog-cta"><div><h2>Ready to explore properties?</h2><p>Search current listings and confirm details before arranging a visit.</p></div><Link className="btn btn-primary" to="/properties">Explore Properties <ArrowRight size={16}/></Link></div>
   </div>
