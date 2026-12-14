@@ -1356,7 +1356,7 @@ export default {
       }
     }
     const notFoundHeaders={"Content-Type":"text/plain; charset=utf-8","X-Robots-Tag":"noindex, nofollow"};
-    const localityMatch=url.pathname.match(/^\\/properties-in\\/([a-z0-9-]+)$/i);
+    const localityMatch=url.pathname.match(/^\/properties-in\/([a-z0-9-]+)$/i);
     if(request.method==="GET"&&localityMatch){
       const assetsResponse=await env.ASSETS.fetch(request);
       if(!assetsResponse.ok) return assetsResponse;
