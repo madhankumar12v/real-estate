@@ -8,10 +8,6 @@ alter table public.listings add constraint listings_property_type_check
 -- Improve common public listing and admin dashboard queries.
 create index if not exists listings_approved_created_at_idx
   on public.listings (created_at desc) where status = 'approved';
-create index if not exists listings_approved_price_idx
-  on public.listings (price asc) where status = 'approved';
-create index if not exists listings_district_type_idx
-  on public.listings (district, property_type) where status = 'approved';
 create index if not exists listings_owner_created_at_idx
   on public.listings (user_id, created_at desc);
 create index if not exists listing_images_listing_position_idx
