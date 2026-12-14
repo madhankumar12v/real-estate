@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, MapPin } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, MapPin, Search } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
 const starterArticles = [
@@ -13,6 +13,17 @@ const formatDate=value=>value?new Date(value).toLocaleDateString('en-IN',{day:'n
 const toArticle=row=>({...row,date:formatDate(row.published_at||row.created_at),readTime:`${Math.max(1,Math.ceil(String(row.content||'').split(/\s+/).filter(Boolean).length/200))} min read`,sections:null})
 export default function BlogPage(){
  const {slug}=useParams()
+ const categories=[
+  {name:'Buying Guides',tamil:'மனை வாங்கும் வழிகாட்டிகள்',desc:'Plan your purchase with confidence.',icon:'⌂'},
+  {name:'Legal & Documents',tamil:'EC, பட்டா, பத்திரம்',desc:'Understand checks and key documents.',icon:'▤'},
+  {name:'Selling Guides',tamil:'சொத்து விற்பனை',desc:'Prepare and present your property.',icon:'↗'},
+  {name:'Local Guides',tamil:'வேலூர் பகுதி வழிகாட்டிகள்',desc:'Explore Vellore and nearby areas.',icon:'⌖'},
+  {name:'Home Loans',tamil:'வீட்டுக் கடன் தகவல்கள்',desc:'Learn about home-loan basics.',icon:'₹'},
+  {name:'Property Knowledge',tamil:'சொத்து பற்றிய அடிப்படைகள்',desc:'Build your property knowledge.',icon:'▧'}
+ ]
+ const [activeCategory,setActiveCategory]=useState('All')
+ const [query,setQuery]=useState('')
+ const [visibleCount,setVisibleCount]=useState(6)
  const [published,setPublished]=useState([])
  useEffect(()=>{if(!supabase)return;let active=true;supabase.from('blog_articles').select('id,slug,category,title,tamil_title,excerpt,content,seo_title,seo_description,published_at,created_at').eq('status','published').order('published_at',{ascending:false}).then(({data,error})=>{if(active&&!error)setPublished((data||[]).map(toArticle))});return()=>{active=false}},[])
  const articles=[...published,...starterArticles.filter(item=>!published.some(row=>row.slug===item.slug))]
@@ -28,17 +39,6 @@ export default function BlogPage(){
    <div className="blog-cta"><div><h2>Ready to explore properties?</h2><p>Search current listings and confirm details before arranging a visit.</p></div><Link className="btn btn-primary" to="/properties">Explore Properties <ArrowRight size={16}/></Link></div>
   </div>
  </section>
- const categories=[
-  {name:'Buying Guides',tamil:'மனை வாங்கும் வழிகாட்டிகள்',desc:'Plan your purchase with confidence.',icon:'⌂'},
-  {name:'Legal & Documents',tamil:'EC, பட்டா, பத்திரம்',desc:'Understand checks and key documents.',icon:'▤'},
-  {name:'Selling Guides',tamil:'சொத்து விற்பனை',desc:'Prepare and present your property.',icon:'↗'},
-  {name:'Local Guides',tamil:'வேலூர் பகுதி வழிகாட்டிகள்',desc:'Explore Vellore and nearby areas.',icon:'⌖'},
-  {name:'Home Loans',tamil:'வீட்டுக் கடன் தகவல்கள்',desc:'Learn about home-loan basics.',icon:'₹'},
-  {name:'Property Knowledge',tamil:'சொத்து பற்றிய அடிப்படைகள்',desc:'Build your property knowledge.',icon:'▧'}
- ]
- const [activeCategory,setActiveCategory]=useState('All')
- const [query,setQuery]=useState('')
- const [visibleCount,setVisibleCount]=useState(6)
  const featured=articles[0]
  const matches=articles.filter(item=>(activeCategory==='All'||item.category===activeCategory)&&(!query.trim()||[item.title,item.tamil,item.tamil_title,item.excerpt,item.category].filter(Boolean).join(' ').toLowerCase().includes(query.trim().toLowerCase())))
  const latest=matches.filter(item=>item.slug!==featured?.slug)
