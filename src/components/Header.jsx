@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
-import { Activity, Youtube, PlusCircle, LayoutDashboard, LogIn, LogOut, Menu, X, Heart, Users, Handshake, Banknote, House, Briefcase, Share2, BookOpen, ChevronDown, MoreHorizontal } from 'lucide-react'
+import { Activity, Youtube, PlusCircle, LayoutDashboard, LogIn, LogOut, Menu, X, Heart, Users, Handshake, Banknote, House, Briefcase, Share2, BookOpen, ChevronDown } from 'lucide-react'
 import { useState } from 'react'
 
 export default function Header({user, profile, onSignOut}) {
@@ -22,13 +22,8 @@ export default function Header({user, profile, onSignOut}) {
    <NavLink to="/videos" onClick={closeMenu}><Youtube size={16}/> Videos</NavLink>
    <NavLink to="/loan-assistance" onClick={closeMenu}><Banknote size={16}/> Loan Assistance</NavLink>
    <NavLink to="/blog" onClick={closeMenu}><BookOpen size={16}/> Property Guides</NavLink>
-   <details className="nav-dropdown">
-    <summary><MoreHorizontal size={16}/> More <ChevronDown size={14}/></summary>
-    <div className="nav-dropdown-menu">
-     <NavLink to="/careers" onClick={closeMenu}><Briefcase size={16}/> Careers</NavLink>
-     <NavLink to="/channel-partners" onClick={closeMenu}><Handshake size={16}/> Channel Partners</NavLink>
-    </div>
-   </details>
+   <NavLink to="/careers" onClick={closeMenu}><Briefcase size={16}/> Careers</NavLink>
+   <NavLink to="/channel-partners" onClick={closeMenu}><Handshake size={16}/> Channel Partners</NavLink>
    {user&&<NavLink className="nav-post-link" to="/post" onClick={closeMenu}><PlusCircle size={16}/> Post property</NavLink>}
    {user&&(isAdmin||profile?.role==='agent'||profile?.role==='partner')&&<details className="nav-dropdown nav-admin-dropdown">
     <summary><LayoutDashboard size={16}/> {isAdmin?'Admin':profile?.role==='partner'?'Partner':'Dashboard'} <ChevronDown size={14}/></summary>
