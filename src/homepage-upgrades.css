@@ -1,0 +1,45 @@
+/* Homepage polish: clearer search, trust cues and compact mobile layout */
+.hero-light{padding-top:clamp(42px,5.5vw,72px);padding-bottom:clamp(42px,5.5vw,72px)}
+.hero-light .hero-copy{min-width:0}
+.hero-light .search-panel-simple{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:10px;padding:15px;margin-top:26px;border:1px solid #e2ebe6;box-shadow:0 14px 38px rgba(32,54,75,.09)}
+.search-panel-simple>label{display:grid;gap:6px;min-width:0;padding:2px 5px}
+.search-panel-simple>label>span{font-size:11px;font-weight:700;color:#526779}
+.search-panel-simple input,.search-panel-simple select{width:100%;min-width:0;border:1px solid #e3e9e6;border-radius:8px;padding:12px 10px;color:#263d50;background:#fff}
+.search-panel-simple>.btn{grid-column:1/-1;width:100%;min-height:45px}
+.hero-trust{flex-wrap:wrap;row-gap:10px}
+.live-property-stats-section{background:linear-gradient(180deg,#fff 0%,#f8fbf9 100%)}
+.category-tile{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.category-tile:hover{transform:translateY(-3px);border-color:#b8d4c7;box-shadow:0 10px 24px rgba(32,54,75,.07)}
+.property-card{height:100%;display:flex;flex-direction:column}
+.property-card .card-image-wrap{position:relative}
+.property-card .card-body{display:flex;flex:1;flex-direction:column}
+.property-card .card-meta{margin-top:auto;padding-top:13px}
+.featured-properties-section,.latest-properties-section{scroll-margin-top:90px}
+.enquiry-section{scroll-margin-top:90px}
+.enquiry-form{min-width:0}
+.enquiry-form input,.enquiry-form select,.enquiry-form textarea{min-width:0;max-width:100%}
+@media(max-width:900px){
+ .hero-light{grid-template-columns:1fr;gap:28px}
+ .hero-light .hero-art{display:block;max-width:620px;width:100%;margin:0 auto}
+ .hero-light .hero-art img{height:300px}
+ .hero-light .hero-note{right:10px;bottom:12px}
+}
+@media(max-width:620px){
+ .hero-light{padding:36px 16px 32px;gap:22px}
+ .hero-light h1{font-size:clamp(38px,11vw,48px);margin:12px 0}
+ .hero-light .hero-copy>p{font-size:13px;line-height:1.65}
+ .hero-light .search-panel-simple{grid-template-columns:1fr;gap:7px;padding:12px;margin-top:20px;border-radius:12px}
+ .search-panel-simple>label{padding:0}
+ .search-panel-simple input,.search-panel-simple select{padding:11px 10px;font-size:13px}
+ .search-panel-simple>.btn{grid-column:auto;margin-top:4px}
+ .hero-trust{gap:10px 16px;margin-top:17px;font-size:10px}
+ .hero-light .hero-art img{height:225px;border-width:5px;border-radius:15px}
+ .hero-light .hero-note{right:8px;bottom:8px;padding:11px 13px}
+ .hero-note b{font-size:12px}.hero-note span{font-size:10px}
+ .live-property-stats-section{padding-top:23px;padding-bottom:23px}
+ .featured-properties-section,.latest-properties-section{padding-top:38px;padding-bottom:38px}
+ .enquiry-section{padding:34px 16px}
+ .enquiry-form{padding:17px}
+ .enquiry-fields-grid{grid-template-columns:1fr}
+ .enquiry-field-full{grid-column:auto}
+}
