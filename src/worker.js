@@ -1283,7 +1283,7 @@ export default {
         return env.ASSETS.fetch(request);
       }
     }
-    const blogMatch=url.pathname.match(/^\\/blog\\/([a-z0-9-]+)$/i);
+    const blogMatch=url.pathname.match(/^\/blog\/([a-z0-9-]+)$/i);
     if(request.method==="GET"&&blogMatch){
       const assetsResponse=await env.ASSETS.fetch(request);
       if(!assetsResponse.ok) return assetsResponse;
