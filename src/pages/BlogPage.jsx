@@ -49,10 +49,6 @@ export default function BlogPage(){
    <div><span className="eyebrow"><BookOpen size={15}/> MRSA INSIGHTS</span><h1>Real Estate Guides</h1><p>Practical property knowledge for every step — from choosing a plot to checking documents and selling your property.</p><p className="blog-tamil-title">மனை வாங்குதல், ஆவணங்கள் சரிபார்த்தல், சொத்து விற்பனை மற்றும் வேலூர் பகுதி வழிகாட்டிகள்.</p></div>
    <div className="blog-hero-mark"><BookOpen size={44}/><span>Learn · Verify · Decide</span></div>
   </div>
-  {featured&&(activeCategory==='All'||featured.category===activeCategory)&&(!query.trim()||[featured.title,featured.tamil,featured.tamil_title,featured.excerpt,featured.category].filter(Boolean).join(' ').toLowerCase().includes(query.trim().toLowerCase()))&&<section className="blog-featured">
-   <div className="blog-featured-copy"><span className="blog-featured-label">FEATURED GUIDE · {featured.category}</span><div className="blog-meta"><span><CalendarDays size={14}/> {featured.date}</span><span>{featured.readTime}</span></div><h2>{featured.title}</h2>{(featured.tamil||featured.tamil_title)&&<p className="blog-tamil-title">{featured.tamil||featured.tamil_title}</p>}<p>{featured.excerpt}</p><Link className="btn btn-primary" to={`/blog/${featured.slug}`}>Read featured guide <ArrowRight size={16}/></Link></div>
-   <div className="blog-featured-art"><BookOpen size={62}/><span>MRSA PROPERTY KNOWLEDGE</span></div>
-  </section>}
   <div className="blog-content-layout">
    <main className="blog-main-column">
     <div className="blog-toolbar blog-list-toolbar"><div><h2>{activeCategory==='All'?'Latest articles':activeCategory}</h2><p className="muted">{matches.length} {matches.length===1?'guide':'guides'} available</p></div><div className="blog-filter-tabs"><button className={activeCategory==='All'?'active':''} onClick={()=>{setActiveCategory('All');setVisibleCount(6)}}>All guides</button>{categories.map(c=><button key={c.name} className={activeCategory===c.name?'active':''} onClick={()=>{setActiveCategory(c.name);setVisibleCount(6)}}>{c.name}</button>)}</div></div>
