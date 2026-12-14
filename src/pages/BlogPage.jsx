@@ -23,7 +23,46 @@ export default function BlogPage(){
  useEffect(()=>{if(!supabase)return;let active=true;supabase.from('blog_articles').select('id,slug,category,title,tamil_title,excerpt,content,seo_title,seo_description,published_at,created_at').eq('status','published').order('published_at',{ascending:false}).then(({data,error})=>{if(active&&!error)setPublished((data||[]).map(toArticle))});return()=>{active=false}},[])
  const articles=published
  const article=slug?articles.find(item=>item.slug===slug):null
- useEffect(()=>{const title=article?(article.seo_title||article.title)+' | MrSa Properties':'Property Guides & Real Estate Insights in Vellore | MrSa Properties';const description=article?(article.seo_description||article.excerpt||'Practical property information from MrSa Properties.'):'Practical property buying, selling, legal document and local real estate guides for Vellore and nearby areas.';document.title=title;let meta=document.querySelector('meta[name="description"]');if(!meta){meta=document.createElement('meta');meta.name='description';document.head.appendChild(meta)}meta.content=description;return()=>{document.title='MrSa Properties'}},[article?.slug])
+ useEffect(()=>{
+  const title=article?(article.seo_title||article.title)+' | MrSa Properties':slug?'Property Guide | MrSa Properties':'Property Guides in Vellore | Tamil Nadu Real Estate Articles | MrSa Properties'
+  const description=article?(article.seo_description||article.excerpt||'Practical property information from MrSa Properties.'):'Read practical Tamil and English property guides for Vellore and Tamil Nadu. Learn about plot buying, Patta, Chitta, EC, approvals, home loans and selling property.'
+  const canonical='https://mrsa.mrsaproperties.workers.dev'+(slug?'/blog/'+encodeURIComponent(slug):'/blog')
+  document.title=title
+  const setMeta=(selector,attribute,value)=>{
+   let node=document.head.querySelector(selector)
+   if(!node){node=document.createElement('meta');node.setAttribute(attribute,selector.includes('property=')?selector.match(/property="([^"]+)"/)?.[1]:selector.match(/name="([^"]+)"/)?.[1]);document.head.appendChild(node)}
+   node.setAttribute('content',value)
+  }
+  setMeta('meta[name="description"]','name',description)
+  setMeta('meta[property="og:site_name"]','property','MrSa Properties')
+  setMeta('meta[property="og:url"]','property',canonical)
+  setMeta('meta[property="og:title"]','property',title)
+  setMeta('meta[property="og:description"]','property',description)
+  setMeta('meta[property="og:type"]','property',article?'article':'website')
+  setMeta('meta[name="twitter:card"]','name','summary_large_image')
+  setMeta('meta[name="twitter:title"]','name',title)
+  setMeta('meta[name="twitter:description"]','name',description)
+  let canonicalNode=document.head.querySelector('link[rel="canonical"]')
+  if(!canonicalNode){canonicalNode=document.createElement('link');canonicalNode.rel='canonical';document.head.appendChild(canonicalNode)}
+  canonicalNode.href=canonical
+  const schema=article?{
+   '@context':'https://schema.org','@type':'Article','headline':article.title,
+   'description':description,'articleSection':article.category||'Property Guides',
+   'inLanguage':/[\\u0B80-\\u0BFF]/.test((article.tamil_title||'')+' '+article.title)?'ta-IN':'en-IN',
+   'datePublished':article.published_at||undefined,
+   'mainEntityOfPage':{'@type':'WebPage','@id':canonical},
+   'publisher':{'@id':'https://mrsa.mrsaproperties.workers.dev/#organization'}
+  }:{
+   '@context':'https://schema.org','@type':'CollectionPage','@id':canonical+'#webpage',
+   'url':canonical,'name':title,'description':description,'inLanguage':['en-IN','ta-IN'],
+   'publisher':{'@id':'https://mrsa.mrsaproperties.workers.dev/#organization'},
+   'mainEntity':{'@type':'ItemList','numberOfItems':articles.length,'itemListElement':articles.map((item,index)=>({'@type':'ListItem','position':index+1,'url':canonical+'/'+encodeURIComponent(item.slug),'name':item.title}))}
+  }
+  let schemaNode=document.getElementById('mrsa-blog-jsonld')
+  if(!schemaNode){schemaNode=document.createElement('script');schemaNode.id='mrsa-blog-jsonld';schemaNode.type='application/ld+json';document.head.appendChild(schemaNode)}
+  schemaNode.textContent=JSON.stringify(schema).replace(/</g,'\\u003c')
+  return ()=>{document.getElementById('mrsa-blog-jsonld')?.remove()}
+ },[slug,article?.slug,articles.length])
  if(slug&&!article)return <section className="section page-section"><h1>Guide not found</h1><p className="muted">This guide may have moved or is not available.</p><Link className="btn btn-primary" to="/blog">Browse Property Guides</Link></section>
  if(article)return <section className="section page-section blog-detail">
   <Link className="text-link" to="/blog"><ArrowLeft size={16}/> All Property Guides</Link>
