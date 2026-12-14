@@ -34,7 +34,7 @@ export function LocalityLinks() {
   if (!available.length) return null
   return <section className="section locality-links-section">
     <div className="section-heading"><div><span className="eyebrow">EXPLORE BY LOCATION</span><h2>Properties across our service areas</h2><p className="muted">Browse approved property listings in towns where we currently have opportunities.</p></div></div>
-    <div className="category-grid">{available.map(([slug,name]) => <Link className="category-tile" key={slug} to={'/properties-in/'+slug}><MapPin size={18}/><b>{name}</b><small>View available properties ↗</small></Link>)}</div>
+    <nav className="locality-location-list" aria-label="Explore properties by location">{available.map(([slug,name]) => <Link className="locality-location-link" key={slug} to={'/properties-in/'+slug}><MapPin size={16} aria-hidden="true"/><span>{name}</span></Link>)}</nav>
   </section>
 }
 
