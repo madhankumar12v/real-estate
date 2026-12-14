@@ -2172,3 +2172,20 @@ footer > span {
 .blog-article-body section p{line-height:1.8;color:var(--muted,#475569);margin:0}
 .blog-notice{padding:16px;border:1px solid var(--line,#e5e7eb);border-radius:12px;line-height:1.7;font-size:.9rem;margin:26px 0}
 @media(max-width:700px){.blog-grid{grid-template-columns:1fr}.blog-toolbar,.blog-bottom-cta,.blog-cta{align-items:flex-start;flex-direction:column}.blog-hero{padding-top:18px}.blog-card{padding:17px}}
+
+/* Daily Blog Manager */
+.admin-blog-page{max-width:1040px}
+.admin-blog-form{margin:22px 0 30px}
+.admin-blog-form .section-heading{margin-bottom:12px}
+.admin-blog-form .section-heading h2{font-size:25px;margin:0 0 5px}
+.admin-blog-form label{display:block;margin:14px 0;color:#526272;font-size:12px;font-weight:700}
+.admin-blog-form input,.admin-blog-form select,.admin-blog-form textarea{display:block;width:100%;min-width:0;margin-top:7px;padding:11px 12px;border:1px solid #dfe6e8;border-radius:7px;background:#fff;color:#243746;font:inherit;font-size:13px;outline-color:#6ba88f}
+.admin-blog-form textarea{resize:vertical;line-height:1.6}
+.admin-blog-actions{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0 10px}
+.admin-blog-form>small{display:block;color:var(--muted);font-size:11px;line-height:1.6}
+.admin-blog-toolbar{margin-top:34px}
+.admin-blog-row{flex-wrap:wrap}
+.admin-blog-row .row-grow{min-width:180px}
+.admin-blog-row .btn{padding:8px 11px;font-size:11px}
+.blog-article-body>p:not(.blog-lead){white-space:pre-line;line-height:1.8;color:var(--muted,#475569)}
+@media(max-width:620px){.admin-blog-form{padding:17px}.admin-blog-row{align-items:flex-start}.admin-blog-row .btn{font-size:10px;padding:7px 9px}.admin-blog-actions .btn{flex:1}}
