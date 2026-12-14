@@ -9,6 +9,7 @@ export default function AdminBlogPage() {
  const [articles,setArticles]=useState([])
  const [form,setForm]=useState(blank)
  const [editingId,setEditingId]=useState(null)
+ const [existingPublishedAt,setExistingPublishedAt]=useState(null)
  const [message,setMessage]=useState('')
  const [busy,setBusy]=useState(false)
  const [filter,setFilter]=useState('all')
@@ -19,14 +20,14 @@ export default function AdminBlogPage() {
  }
  useEffect(()=>{load()},[])
  const change=(key,value)=>setForm(current=>({...current,[key]:value}))
- const startEdit=article=>{setEditingId(article.id);setForm({title:article.title||'',slug:article.slug||'',category:article.category||'Buying Guides',tamil_title:article.tamil_title||'',excerpt:article.excerpt||'',content:article.content||'',seo_title:article.seo_title||'',seo_description:article.seo_description||''});setMessage('Editing: '+article.title);window.scrollTo({top:0,behavior:'smooth'})}
- const reset=()=>{setEditingId(null);setForm(blank);setMessage('')}
+ const startEdit=article=>{setEditingId(article.id);setExistingPublishedAt(article.published_at||null);setForm({title:article.title||'',slug:article.slug||'',category:article.category||'Buying Guides',tamil_title:article.tamil_title||'',excerpt:article.excerpt||'',content:article.content||'',seo_title:article.seo_title||'',seo_description:article.seo_description||''});setMessage('Editing: '+article.title);window.scrollTo({top:0,behavior:'smooth'})}
+ const reset=()=>{setEditingId(null);setExistingPublishedAt(null);setForm(blank);setMessage('')}
  const save=async publish=>{
   if(!form.title.trim()||!form.content.trim()){setMessage('Please enter an article title and full article content.');return}
   setBusy(true);setMessage('')
   const slug=makeSlug(form.slug||form.title)
   if(!slug){setMessage('Please enter a valid English URL slug.');setBusy(false);return}
-  const payload={title:form.title.trim(),slug,category:form.category,tamil_title:form.tamil_title.trim()||null,excerpt:form.excerpt.trim()||null,content:form.content.trim(),seo_title:form.seo_title.trim()||form.title.trim(),seo_description:form.seo_description.trim()||form.excerpt.trim()||null,status:publish?'published':'draft',published_at:publish?new Date().toISOString():null}
+  const payload={title:form.title.trim(),slug,category:form.category,tamil_title:form.tamil_title.trim()||null,excerpt:form.excerpt.trim()||null,content:form.content.trim(),seo_title:form.seo_title.trim()||form.title.trim(),seo_description:form.seo_description.trim()||form.excerpt.trim()||null,status:publish?'published':'draft',published_at:publish?(existingPublishedAt||new Date().toISOString()):null}
   const result=editingId?await supabase.from('blog_articles').update(payload).eq('id',editingId):await supabase.from('blog_articles').insert(payload)
   if(result.error)setMessage('Could not save article: '+result.error.message)
   else{reset();setMessage(publish?'Article published.':'Draft saved.');await load()}
