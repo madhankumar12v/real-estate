@@ -29,7 +29,7 @@ export default function AdminBlogPage() {
   const payload={title:form.title.trim(),slug,category:form.category,tamil_title:form.tamil_title.trim()||null,excerpt:form.excerpt.trim()||null,content:form.content.trim(),seo_title:form.seo_title.trim()||form.title.trim(),seo_description:form.seo_description.trim()||form.excerpt.trim()||null,status:publish?'published':'draft',published_at:publish?new Date().toISOString():null}
   const result=editingId?await supabase.from('blog_articles').update(payload).eq('id',editingId):await supabase.from('blog_articles').insert(payload)
   if(result.error)setMessage('Could not save article: '+result.error.message)
-  else{setMessage(publish?'Article published.':'Draft saved.');reset();await load()}
+  else{reset();setMessage(publish?'Article published.':'Draft saved.');await load()}
   setBusy(false)
  }
  const changeStatus=async(article,status)=>{
