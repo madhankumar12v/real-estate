@@ -725,6 +725,32 @@ async function runDailyContentAutomation(env){
   return {enabled:true,generated,published:[facebook,instagram],destination:"Facebook + Instagram",cadence:"one organic content post per India calendar day"};
 }
 
+async function getPublicYouTubeVideos(env,pageToken=""){
+  const accessToken=await youtubeAccessToken(env);
+  const channelData=await youtubeApi(accessToken,"channels",{part:"snippet,contentDetails",mine:"true"});
+  const channel=channelData.items?.[0];
+  if(!channel) throw new Error("The connected Google account does not have an accessible YouTube channel.");
+  const configuredChannel=String(env.YOUTUBE_CHANNEL_ID||"").trim();
+  if(configuredChannel&&configuredChannel!==channel.id) throw new Error("The connected YouTube channel does not match the configured MrSa channel.");
+  const uploadsPlaylist=channel.contentDetails?.relatedPlaylists?.uploads;
+  if(!uploadsPlaylist) throw new Error("The MrSa YouTube uploads playlist could not be found.");
+  const playlistParams={part:"snippet,contentDetails",playlistId:uploadsPlaylist,maxResults:24};
+  if(pageToken) playlistParams.pageToken=pageToken;
+  const playlist=await youtubeApi(accessToken,"playlistItems",playlistParams);
+  const ids=(playlist.items||[]).map(item=>item.contentDetails?.videoId||item.snippet?.resourceId?.videoId).filter(Boolean);
+  if(!ids.length) return {channel:{id:channel.id,title:channel.snippet?.title||"MrSa Wealth Properties"},videos:[],nextPageToken:playlist.nextPageToken||null};
+  const details=await youtubeApi(accessToken,"videos",{part:"snippet,status",id:ids.join(",")});
+  const byId=new Map((details.items||[]).filter(item=>item.status?.privacyStatus==="public").map(item=>[item.id,item]));
+  const videos=ids.map(id=>byId.get(id)).filter(Boolean).map(item=>({
+    id:item.id,
+    title:item.snippet?.title||"MrSa Properties video",
+    description:item.snippet?.description||"",
+    publishedAt:item.snippet?.publishedAt||null,
+    thumbnailUrl:item.snippet?.thumbnails?.maxres?.url||item.snippet?.thumbnails?.standard?.url||item.snippet?.thumbnails?.high?.url||item.snippet?.thumbnails?.medium?.url||""
+  })).filter(item=>item.thumbnailUrl);
+  return {channel:{id:channel.id,title:channel.snippet?.title||"MrSa Wealth Properties"},videos,nextPageToken:playlist.nextPageToken||null};
+}
+
 async function handleApi(request,env){
   const url=new URL(request.url);
   const path=url.pathname;
@@ -993,7 +1019,7 @@ async function generateDailySocialDrafts(env){
 
 const SITE_ORIGIN = "https://mrsa.mrsaproperties.workers.dev";
 const STATIC_SITEMAP_PATHS = [
-  "/", "/properties", "/loan-assistance", "/careers", "/blog", "/disclaimer",
+  "/", "/properties", "/videos", "/loan-assistance", "/careers", "/blog", "/disclaimer",
   "/privacy-policy", "/terms-and-conditions", "/pricing-policy",
   "/refund-policy", "/contact", "/buyer-safety"
 ];
@@ -1077,6 +1103,30 @@ function seoUnavailableResponse(contentType){
     }
   });
 }
+async function renderVideosSeo(assetsResponse){
+  const canonical=SITE_ORIGIN+"/videos";
+  const title="Property Videos | MrSa Wealth Properties";
+  const description="Watch public property walkthroughs, plot updates and real-estate videos from MrSa Wealth Properties across Vellore and nearby towns.";
+  const data={"@context":"https://schema.org","@type":"CollectionPage","@id":canonical+"#webpage","url":canonical,"name":title,"description":description,"inLanguage":"en-IN","publisher":{"@id":SITE_ORIGIN+"/#organization"}};
+  let html=await assetsResponse.text();
+  html=html.replace(/<title>[^]*?<\\/title>/i,"<title>"+escapeHtml(title)+"</title>");
+  html=replaceMeta(html,"description",description);
+  html=replaceMeta(html,"robots","index,follow");
+  html=replaceMeta(html,"og:site_name","MrSa Properties");
+  html=replaceMeta(html,"og:url",canonical);
+  html=replaceMeta(html,"og:title",title);
+  html=replaceMeta(html,"og:description",description);
+  html=replaceMeta(html,"og:type","website");
+  html=replaceMeta(html,"twitter:card","summary_large_image");
+  html=replaceMeta(html,"twitter:title",title);
+  html=replaceMeta(html,"twitter:description",description);
+  const pattern=/<link\\b(?=[^>]*\\brel\\s*=\\s*(['"])canonical\\1)[^>]*>/i;
+  const tag='<link rel="canonical" href="'+escapeHtml(canonical)+'">';
+  html=pattern.test(html)?html.replace(pattern,tag):html.replace("</head>",tag+"\\n</head>");
+  html=html.replace("</head>",'<script type="application/ld+json">'+safeJsonLd(data)+'</script>\\n</head>');
+  return new Response(html,{status:200,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"public, max-age=60, s-maxage=300","X-Robots-Tag":"index, follow","X-MrSa-SEO":"videos-metadata"}});
+}
+
 async function renderPropertySeo(request,env,assetsResponse,id){
   let rows;
   try{
@@ -1336,6 +1386,15 @@ export default {
   },
   async fetch(request,env){
     const url=new URL(request.url);
+    if(request.method==="GET"&&url.pathname==="/api/public/youtube-videos"){
+      try{
+        const pageToken=String(url.searchParams.get("pageToken")||"").slice(0,512);
+        const data=await getPublicYouTubeVideos(env,pageToken);
+        return new Response(JSON.stringify(data),{headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"public, max-age=300","X-Content-Type-Options":"nosniff"}});
+      }catch(error){
+        return new Response(JSON.stringify({error:error?.message||"YouTube videos are temporarily unavailable."}),{status:503,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
+      }
+    }
     if(url.pathname==="/api/youtube/oauth/start"||url.pathname==="/api/youtube/oauth/callback"){
       try{return await handleYouTubeOAuth(request,env);}
       catch(error){
@@ -1356,6 +1415,11 @@ export default {
       }
     }
     const notFoundHeaders={"Content-Type":"text/plain; charset=utf-8","X-Robots-Tag":"noindex, nofollow"};
+    if(request.method==="GET"&&url.pathname==="/videos"){
+      const assetsResponse=await env.ASSETS.fetch(request);
+      if(!assetsResponse.ok) return assetsResponse;
+      return renderVideosSeo(assetsResponse);
+    }
     const localityMatch=url.pathname.match(/^\/properties-in\/([a-z0-9-]+)$/i);
     if(request.method==="GET"&&localityMatch){
       const assetsResponse=await env.ASSETS.fetch(request);
