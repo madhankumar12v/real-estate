@@ -69,4 +69,3 @@ export default function BlogPage(){
   <div className="blog-bottom-cta"><div><h2>Looking for a property?</h2><p>Explore listings across Vellore and surrounding towns.</p></div><Link className="btn btn-primary" to="/properties">Find a Property <MapPin size={16}/></Link></div>
  </section>
 }
-}
