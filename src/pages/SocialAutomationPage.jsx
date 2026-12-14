@@ -83,7 +83,7 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
     if(!active)return 'No active queue item'
     if(active.status==='publishing')return 'Publishing now'
     if(active.status==='approved')return 'Queued · waiting for publisher'
-    if(active.status==='draft')return 'Draft · not approved'
+    if(active.status==='draft')return active.auto_generated?'Scheduled · automatic':'Draft · manual approval needed'
     if(active.status==='failed')return 'Failed · manual review needed'
     if(active.status==='review_required')return 'Verify in Meta · locked'
     return 'No active queue item'
@@ -208,7 +208,7 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
       </div>
       <div className="mrsa-overview-table-head mrsa-status-heading"><div><h3>Queue &amp; post status</h3><p className="muted">Platform-wise counts to help you manage pending work and resolve issues.</p></div><span>{counts.facebookQueued+counts.instagramQueued} queued · {counts.facebookFailed+counts.instagramFailed} failed · {counts.facebookRejected+counts.instagramRejected} rejected · {counts.facebookReview+counts.instagramReview} verify</span></div>
       <div className="mrsa-status-grid">
-        <article className="mrsa-status-card"><span><i className="mrsa-status-dot queue"/> Facebook queue</span><strong>{counts.facebookQueued}</strong><small>Draft + approved + publishing</small></article>
+        <article className="mrsa-status-card"><span><i className="mrsa-status-dot queue"/> Facebook queue</span><strong>{counts.facebookQueued}</strong><small>Automatic scheduled + due + publishing</small></article>
         <article className="mrsa-status-card"><span><i className="mrsa-status-dot queue"/> Instagram queue</span><strong>{counts.instagramQueued}</strong><small>Draft + approved + publishing</small></article>
         <article className="mrsa-status-card"><span><i className="mrsa-status-dot failed"/> Facebook failed</span><strong>{counts.facebookFailed}</strong><small>Needs review or retry</small></article>
         <article className="mrsa-status-card"><span><i className="mrsa-status-dot failed"/> Instagram failed</span><strong>{counts.instagramFailed}</strong><small>Needs review or retry</small></article>
@@ -345,7 +345,7 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
                   const hasPhoto=(row.images||[]).some(photo=>/^https:\/\//i.test(String(photo.url||'')));
                   const lastPublished=platformPosts.filter(post=>post.status==='published'&&post.published_at).sort((a,b)=>new Date(b.published_at)-new Date(a.published_at))[0];
                   const nextEligible=lastPublished?new Date(lastPublished.published_at).getTime()+7*24*60*60*1000:0;
-                  const state=active?(active.status==='review_required'?'Verify in Meta':active.status==='publishing'?'Publishing now':active.status==='approved'?'Queued':'Draft pending')
+                  const state=active?(active.status==='review_required'?'Verify in Meta':active.status==='publishing'?'Publishing now':active.status==='approved'?'Queued · automatic':active.auto_generated?'Scheduled · automatic':'Draft · manual approval needed')
                     :failed?'Failed · inspect history':!hasPhoto?'Photo missing':nextEligible>Date.now()?'Waiting for 7-day rotation':'Ready · queue missing';
                   return <div key={platform} className="instagram-post-meta" style={{marginBottom:5}}><b>{platform==='facebook'?'Facebook':'Instagram'}:</b> {state}</div>
                 })}
@@ -356,7 +356,7 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
                   <div style={{minWidth:260,display:'grid',gap:9,padding:'12px 2px'}}>
                     {historyPosts.map(post=><div key={post.platform+post.id} style={{padding:'9px 10px',border:'1px solid var(--border-color, #e5e7eb)',borderRadius:9}}>
                       <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,flexWrap:'wrap'}}>
-                        <b style={{fontSize:12}}>{post.platform==='facebook'?'Facebook':'Instagram'} · {post.status==='review_required'?'Verify in Meta':post.status}</b>
+                        <b style={{fontSize:12}}>{post.platform==='facebook'?'Facebook':'Instagram'} · {post.status==='review_required'?'Verify in Meta':post.status==='draft'&&post.auto_generated?'Scheduled · automatic':post.status}</b>
                         {post.status==='review_required'&&<span className="instagram-post-meta">Locked</span>}
                       </div>
                       <div className="instagram-post-meta" style={{display:'grid',gap:3,marginTop:6}}>
