@@ -20,7 +20,7 @@ export default function BlogPage(){
  const [query,setQuery]=useState('')
  const [visibleCount,setVisibleCount]=useState(6)
  const [published,setPublished]=useState([])
- useEffect(()=>{if(!supabase)return;let active=true;supabase.from('blog_articles').select('id,slug,category,title,tamil_title,excerpt,content,seo_title,seo_description,published_at,created_at').eq('status','published').order('published_at',{ascending:false}).then(({data,error})=>{if(active&&!error)setPublished((data||[]).map(toArticle))});return()=>{active=false}},[])
+ useEffect(()=>{if(!supabase)return;let active=true;supabase.from('blog_articles').select('id,slug,category,title,tamil_title,excerpt,content,seo_title,seo_description,published_at,updated_at,created_at').eq('status','published').order('published_at',{ascending:false}).then(({data,error})=>{if(active&&!error)setPublished((data||[]).map(toArticle))});return()=>{active=false}},[])
  const articles=published
  const article=slug?articles.find(item=>item.slug===slug):null
  useEffect(()=>{
@@ -49,18 +49,20 @@ export default function BlogPage(){
    '@context':'https://schema.org','@type':'Article','headline':article.title,
    'description':description,'articleSection':article.category||'Property Guides',
    'inLanguage':/[\\u0B80-\\u0BFF]/.test((article.tamil_title||'')+' '+article.title)?'ta-IN':'en-IN',
-   'datePublished':article.published_at||undefined,
+   'datePublished':article.published_at||undefined,'dateModified':article.updated_at||article.published_at||undefined,
    'mainEntityOfPage':{'@type':'WebPage','@id':canonical},
    'publisher':{'@id':'https://mrsa.mrsaproperties.workers.dev/#organization'}
-  }:{
+  }:slug?null:{
    '@context':'https://schema.org','@type':'CollectionPage','@id':canonical+'#webpage',
    'url':canonical,'name':title,'description':description,'inLanguage':['en-IN','ta-IN'],
    'publisher':{'@id':'https://mrsa.mrsaproperties.workers.dev/#organization'},
    'mainEntity':{'@type':'ItemList','numberOfItems':articles.length,'itemListElement':articles.map((item,index)=>({'@type':'ListItem','position':index+1,'url':canonical+'/'+encodeURIComponent(item.slug),'name':item.title}))}
   }
-  let schemaNode=document.getElementById('mrsa-blog-jsonld')
-  if(!schemaNode){schemaNode=document.createElement('script');schemaNode.id='mrsa-blog-jsonld';schemaNode.type='application/ld+json';document.head.appendChild(schemaNode)}
-  schemaNode.textContent=JSON.stringify(schema).replace(/</g,'\\u003c')
+  if(schema){
+   let schemaNode=document.getElementById('mrsa-blog-jsonld')
+   if(!schemaNode){schemaNode=document.createElement('script');schemaNode.id='mrsa-blog-jsonld';schemaNode.type='application/ld+json';document.head.appendChild(schemaNode)}
+   schemaNode.textContent=JSON.stringify(schema).replace(/</g,'\\u003c')
+  }
   return ()=>{document.getElementById('mrsa-blog-jsonld')?.remove()}
  },[slug,article?.slug,articles.length])
  if(slug&&!article)return <section className="section page-section"><h1>Guide not found</h1><p className="muted">This guide may have moved or is not available.</p><Link className="btn btn-primary" to="/blog">Browse Property Guides</Link></section>
