@@ -1056,13 +1056,24 @@ function replaceMeta(html,key,content){
   const tag='<meta '+attribute+'="'+key+'" content="'+escaped+'">';
   return pattern.test(html)?html.replace(pattern,tag):html.replace("</head>","  "+tag+"\n</head>");
 }
+function seoUnavailableResponse(contentType){
+  return new Response(contentType+" details are temporarily unavailable. Please try again shortly.",{
+    status:503,
+    headers:{
+      "Content-Type":"text/plain; charset=utf-8",
+      "Cache-Control":"no-store",
+      "Retry-After":"300",
+      "X-Robots-Tag":"noindex, nofollow"
+    }
+  });
+}
 async function renderPropertySeo(request,env,assetsResponse,id){
   let rows;
   try{
     rows=await publicSupabase(env,"listings?select=id,title,property_type,city,locality,price_per_sqft,area_sqft,description,updated_at&id=eq."+encodeURIComponent(id)+"&status=eq.approved&limit=1");
   }catch(error){
     console.error("Property SEO lookup failed:",error?.message||error);
-    return assetsResponse;
+    return seoUnavailableResponse("Property");
   }
   const property=rows?.[0];
   if(!property) return new Response("Property not found",{status:404,headers:{"Content-Type":"text/plain; charset=utf-8","X-Robots-Tag":"noindex, nofollow"}});
@@ -1190,7 +1201,7 @@ async function renderBlogSeo(request,env,assetsResponse,slug){
     rows=await publicSupabase(env,"blog_articles?select=title,slug,category,excerpt,content,seo_title,seo_description,tamil_title,published_at,updated_at&slug=eq."+encodeURIComponent(slug)+"&status=eq.published&limit=1");
   }catch(error){
     console.error("Blog SEO lookup failed:",error?.message||error);
-    return assetsResponse;
+    return seoUnavailableResponse("Guide");
   }
   const article=rows?.[0];
   if(!article) return new Response("Guide not found",{status:404,headers:{"Content-Type":"text/plain; charset=utf-8","X-Robots-Tag":"noindex, nofollow"}});
@@ -1283,17 +1294,24 @@ export default {
         return env.ASSETS.fetch(request);
       }
     }
-    const blogMatch=url.pathname.match(/^\/blog\/([a-z0-9-]+)$/i);
+    const notFoundHeaders={"Content-Type":"text/plain; charset=utf-8","X-Robots-Tag":"noindex, nofollow"};
+    const blogMatch=url.pathname.match(/^\/blog\/([^/]+)$/i);
     if(request.method==="GET"&&blogMatch){
+      let slug;
+      try{slug=decodeURIComponent(blogMatch[1]);}catch{return new Response("Guide not found",{status:404,headers:notFoundHeaders});}
+      if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(slug)) return new Response("Guide not found",{status:404,headers:notFoundHeaders});
       const assetsResponse=await env.ASSETS.fetch(request);
       if(!assetsResponse.ok) return assetsResponse;
-      return renderBlogSeo(request,env,assetsResponse,blogMatch[1]);
+      return renderBlogSeo(request,env,assetsResponse,slug);
     }
-    const propertyMatch=url.pathname.match(/^\/property\/([0-9a-f-]{36})$/i);
+    const propertyMatch=url.pathname.match(/^\/property\/([^/]+)$/i);
     if(request.method==="GET"&&propertyMatch){
+      let propertyId;
+      try{propertyId=decodeURIComponent(propertyMatch[1]);}catch{return new Response("Property not found",{status:404,headers:notFoundHeaders});}
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(propertyId)) return new Response("Property not found",{status:404,headers:notFoundHeaders});
       const assetsResponse=await env.ASSETS.fetch(request);
       if(!assetsResponse.ok) return assetsResponse;
-      return renderPropertySeo(request,env,assetsResponse,propertyMatch[1]);
+      return renderPropertySeo(request,env,assetsResponse,propertyId);
     }
     return env.ASSETS.fetch(request);
   }
