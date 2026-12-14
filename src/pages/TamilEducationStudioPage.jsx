@@ -31,7 +31,7 @@ export default function TamilEducationStudioPage() {
   return <section className="section page-section">
     <div className="section-heading" style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap'}}>
       <div><span className="eyebrow">MRSA PROPERTIES · EDUCATIONAL CONTENT</span><h1><BookOpen size={25} style={{verticalAlign:'-4px'}}/> Tamil Educational Video Studio</h1><p className="muted">Useful buyer education in Tamil. No property promotion, prices or sales pitch.</p></div>
-      <Link className="btn btn-outline" to="/admin/vlog"><ArrowLeft size={16}/> Daily Content</Link>
+      <div style={{display:"flex",gap:8,flexWrap:"wrap"}}><Link className="btn btn-outline" to="/admin/education-videos">Video Queue</Link><Link className="btn btn-outline" to="/admin/vlog"><ArrowLeft size={16}/> Daily Content</Link></div>
     </div>
     <div className="edu-notice"><ShieldCheck size={18}/><div><b>Separate from property Shorts</b><p>This studio uses its own script library. Existing YouTube property videos, publishing queues and history are not changed.</p></div></div>
     <div className="edu-layout">
