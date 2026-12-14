@@ -997,6 +997,11 @@ const STATIC_SITEMAP_PATHS = [
   "/privacy-policy", "/terms-and-conditions", "/pricing-policy",
   "/refund-policy", "/contact", "/buyer-safety"
 ];
+const LOCALITY_LANDING_PAGES = {
+  vellore:"Vellore",katpadi:"Katpadi",gudiyatham:"Gudiyatham",ranipet:"Ranipet",
+  arcot:"Arcot",anaicut:"Anaicut",walajah:"Walajah",sholinghur:"Sholinghur",
+  ambur:"Ambur",vaniyambadi:"Vaniyambadi"
+};
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
   "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
 }[char]));
@@ -1017,7 +1022,7 @@ async function buildDynamicSitemap(env,request){
   // stable batches so Supabase's row limit cannot silently truncate the sitemap.
   const rows=[];
   for(let offset=0;offset<49989;offset+=1000){
-    const batch=await publicSupabase(env,"listings?select=id,updated_at&status=eq.approved&order=updated_at.desc,id.asc&limit=1000&offset="+offset);
+    const batch=await publicSupabase(env,"listings?select=id,updated_at,city,locality&status=eq.approved&order=updated_at.desc,id.asc&limit=1000&offset="+offset);
     if(!batch?.length) break;
     rows.push(...batch);
     if(batch.length<1000) break;
@@ -1026,6 +1031,11 @@ async function buildDynamicSitemap(env,request){
   for(const row of rows||[]){
     if(!row.id) continue;
     urls.push({loc:SITE_ORIGIN+"/property/"+encodeURIComponent(row.id),lastmod:row.updated_at||null,priority:"0.8"});
+  }
+  // Add only locality pages backed by at least one approved listing.
+  for(const [slug,name] of Object.entries(LOCALITY_LANDING_PAGES)){
+    const hasListings=(rows||[]).some(row=>[row.city,row.locality].some(value=>String(value||"").toLocaleLowerCase("en-IN").includes(name.toLocaleLowerCase("en-IN"))));
+    if(hasListings) urls.push({loc:SITE_ORIGIN+"/properties-in/"+slug,priority:"0.7"});
   }
   // Include only published guides; the public Supabase policy prevents drafts
   // from being exposed to the sitemap or search engines.
@@ -1195,6 +1205,57 @@ async function renderPropertySeo(request,env,assetsResponse,id){
 }
 
 
+async function renderLocalitySeo(request,env,assetsResponse,slug){
+  const location=LOCALITY_LANDING_PAGES[slug];
+  if(!location) return new Response("Location not found",{status:404,headers:{"Content-Type":"text/plain; charset=utf-8","X-Robots-Tag":"noindex, nofollow"}});
+  let rows;
+  try{
+    const filter="(city.ilike.*"+location+"*,locality.ilike.*"+location+"*)";
+    rows=await publicSupabase(env,"listings?select=id,title,city,locality&status=eq.approved&or="+encodeURIComponent(filter)+"&limit=1");
+  }catch(error){
+    console.error("Locality SEO lookup failed:",error?.message||error);
+    return seoUnavailableResponse("Property listings");
+  }
+  if(!rows?.length) return new Response("No current approved listings for this location",{status:404,headers:{"Content-Type":"text/plain; charset=utf-8","X-Robots-Tag":"noindex, nofollow"}});
+  const canonical=SITE_ORIGIN+"/properties-in/"+slug;
+  const title="Properties for Sale in "+location+" | MrSa Properties";
+  const description="Explore admin-reviewed plots, land, homes and commercial properties for sale in "+location+", Tamil Nadu. View current listings and enquire with MrSa Properties.";
+  const data={
+    "@context":"https://schema.org","@type":"CollectionPage","@id":canonical+"#webpage",
+    "url":canonical,"name":title,"description":description,"inLanguage":"en-IN",
+    "about":{"@type":"Place","name":location,"address":{"@type":"PostalAddress","addressRegion":"Tamil Nadu","addressCountry":"IN"}},
+    "publisher":{"@id":SITE_ORIGIN+"/#organization"}
+  };
+  const breadcrumbs={
+    "@context":"https://schema.org","@type":"BreadcrumbList",
+    "itemListElement":[
+      {"@type":"ListItem","position":1,"name":"Home","item":SITE_ORIGIN+"/"},
+      {"@type":"ListItem","position":2,"name":"Properties","item":SITE_ORIGIN+"/properties"},
+      {"@type":"ListItem","position":3,"name":"Properties in "+location,"item":canonical}
+    ]
+  };
+  let html=await assetsResponse.text();
+  html=html.replace(/<title>[^]*?<\/title>/i,"<title>"+escapeHtml(title)+"</title>");
+  html=replaceMeta(html,"description",description);
+  html=replaceMeta(html,"robots","index,follow");
+  html=replaceMeta(html,"og:site_name","MrSa Properties");
+  html=replaceMeta(html,"og:url",canonical);
+  html=replaceMeta(html,"og:title",title);
+  html=replaceMeta(html,"og:description",description);
+  html=replaceMeta(html,"og:type","website");
+  html=replaceMeta(html,"twitter:card","summary_large_image");
+  html=replaceMeta(html,"twitter:title",title);
+  html=replaceMeta(html,"twitter:description",description);
+  const canonicalPattern=/<link\b(?=[^>]*\brel\s*=\s*(['"])canonical\1)[^>]*>/i;
+  const canonicalTag='<link rel="canonical" href="'+escapeHtml(canonical)+'">';
+  html=canonicalPattern.test(html)?html.replace(canonicalPattern,canonicalTag):html.replace("</head>",canonicalTag+"\n</head>");
+  html=html.replace("</head>",'<script type="application/ld+json">'+safeJsonLd(data)+'</script>\n<script type="application/ld+json">'+safeJsonLd(breadcrumbs)+'</script>\n</head>');
+  return new Response(html,{status:200,headers:{
+    "Content-Type":"text/html; charset=utf-8","Cache-Control":"public, max-age=60, s-maxage=300",
+    "X-Robots-Tag":"index, follow","X-MrSa-SEO":"locality-metadata"
+  }});
+}
+
 async function renderBlogSeo(request,env,assetsResponse,slug){
   let rows;
   try{
@@ -1214,7 +1275,7 @@ async function renderBlogSeo(request,env,assetsResponse,slug){
     "headline":plainText(article.title),
     "description":description,
     "articleSection":plainText(article.category)||"Property Guides",
-    "inLanguage":"en-IN",
+    "inLanguage":(/[\u0B80-\u0BFF]/.test(plainText(article.tamil_title||article.title)+" "+plainText(article.content))?"ta-IN":"en-IN"),
     "datePublished":article.published_at||undefined,
     "dateModified":article.updated_at||article.published_at||undefined,
     "mainEntityOfPage":{"@type":"WebPage","@id":canonical},
@@ -1295,6 +1356,12 @@ export default {
       }
     }
     const notFoundHeaders={"Content-Type":"text/plain; charset=utf-8","X-Robots-Tag":"noindex, nofollow"};
+    const localityMatch=url.pathname.match(/^\/properties-in\/([a-z0-9-]+)$/i);
+    if(request.method==="GET"&&localityMatch){
+      const assetsResponse=await env.ASSETS.fetch(request);
+      if(!assetsResponse.ok) return assetsResponse;
+      return renderLocalitySeo(request,env,assetsResponse,localityMatch[1].toLowerCase());
+    }
     const blogMatch=url.pathname.match(/^\/blog\/([^/]+)$/i);
     if(request.method==="GET"&&blogMatch){
       let slug;
