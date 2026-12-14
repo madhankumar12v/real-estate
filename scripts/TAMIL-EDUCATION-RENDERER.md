@@ -13,27 +13,27 @@ This is an isolated, free-first rendering helper. It does **not** modify the Clo
 ## One-time Windows setup
 
 1. Install Node.js 20 or later.
-2. Install FFmpeg and make both \`ffmpeg\` and \`ffprobe\` available in Windows PATH.
-3. Install Piper TTS: \`py -m pip install piper-tts\`
-4. Download the two Rasa Female Tamil model files into a local \`models\` folder:
-   - \`ta_IN-rasa_female-medium.onnx\`
-   - \`ta_IN-rasa_female-medium.onnx.json\`
+2. Install FFmpeg and make both `ffmpeg` and `ffprobe` available in Windows PATH.
+3. Install Piper TTS: `py -m pip install piper-tts`
+4. Download the two Rasa Female Tamil model files into a local `models` folder:
+   - `ta_IN-rasa_female-medium.onnx`
+   - `ta_IN-rasa_female-medium.onnx.json`
    Model source: https://huggingface.co/tinisoft/piper-ta_IN-rasa_female-medium
    License shown by the model publisher: CC BY 4.0. Keep the model attribution with any redistributed voice/model files.
-5. Install a Tamil font such as Noto Sans Tamil. The default renderer font name is \`Noto Sans Tamil\`.
+5. Install a Tamil font such as Noto Sans Tamil. The default renderer font name is `Noto Sans Tamil`.
 
-Piper's executable is expected to be named \`piper\`. If Windows does not resolve it, pass \`--piper\` with the full path to \`piper.exe\`.
+Piper's executable is expected to be named `piper`. If Windows does not resolve it, pass `--piper` with the full path to `piper.exe`.
 
 ## Prepare the input
 
-Create \`input.json\`:
+Create `input.json`:
 
-\`\`\`json
+```json
 {
   "title": "மனை வாங்கும் முன் சரிபார்க்க வேண்டிய ஆவணங்கள்",
   "script_tamil": "உங்கள் அங்கீகரிக்கப்பட்ட தமிழ் கல்வி உரையை இங்கே இடவும்."
 }
-\`\`\`
+```
 
 Choose a legally usable portrait background image (1080×1920 recommended). Use a generic land/property educational image, not a customer photo unless you have permission.
 
@@ -41,15 +41,15 @@ Choose a legally usable portrait background image (1080×1920 recommended). Use 
 
 From the repository root, run:
 
-\`\`\`powershell
+```powershell
 node scripts/tamil-education-renderer.mjs --input .\input.json --image .\background.jpg --model .\models\ta_IN-rasa_female-medium.onnx --output .\output\mrsa-tamil-education-draft.mp4
-\`\`\`
+```
 
 Optional executable/font overrides:
 
-\`\`\`powershell
+```powershell
 node scripts/tamil-education-renderer.mjs --input .\input.json --image .\background.jpg --model .\models\ta_IN-rasa_female-medium.onnx --output .\output\draft.mp4 --piper "C:\Tools\Piper\piper.exe" --font "Noto Sans Tamil"
-\`\`\`
+```
 
 ## Important limitations
 
