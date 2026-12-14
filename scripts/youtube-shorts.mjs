@@ -119,7 +119,7 @@ async function renderShort(listing, imageRows, directory) {
     run('ffmpeg', ['-hide_banner','-loglevel','error','-y','-i',source,'-vf','scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1','-frames:v','1','-q:v','3',target]);
   }
 
-  const place = [listing.locality, listing.city, listing.district].filter(Boolean).join(', ');
+  const place = [listing.locality, listing.city].filter(Boolean).join(', ');
   const rate = Number(listing.price_per_sqft) > 0
     ? '₹' + Number(listing.price_per_sqft).toLocaleString('en-IN') + ' / sq.ft.'
     : 'Price on request';
@@ -326,7 +326,7 @@ async function main() {
     const directory = await mkdtemp(path.join(os.tmpdir(), 'mrsa-short-'));
     let uploadConfirmed = false;
     try {
-      const listings = await db('listings?select=id,title,property_type,city,district,locality,price_per_sqft,area_sqft,description,status&id=eq.' + encodeURIComponent(job.listing_id) + '&limit=1');
+      const listings = await db('listings?select=id,title,property_type,city,locality,price_per_sqft,area_sqft,description,status&id=eq.' + encodeURIComponent(job.listing_id) + '&limit=1');
       const listing = listings?.[0];
       if (!listing || listing.status !== 'approved') throw new Error('The property is no longer admin-approved. Upload blocked.');
 
