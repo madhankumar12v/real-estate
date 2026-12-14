@@ -1123,7 +1123,7 @@ async function renderVideosSeo(assetsResponse){
   const pattern=/<link\b(?=[^>]*\brel\s*=\s*(['"])canonical\1)[^>]*>/i;
   const tag='<link rel="canonical" href="'+escapeHtml(canonical)+'">';
   html=pattern.test(html)?html.replace(pattern,tag):html.replace("</head>",tag+"\n</head>");
-  html=html.replace("</head>",'<script type="application/ld+json">'+safeJsonLd(data)+'</script>\n</head>');
+  html=html.replace("</head>",'<script id="mrsa-blog-jsonld" type="application/ld+json">'+safeJsonLd(data)+'</script>\n</head>');
   return new Response(html,{status:200,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"public, max-age=60, s-maxage=300","X-Robots-Tag":"index, follow","X-MrSa-SEO":"videos-metadata"}});
 }
 
@@ -1306,6 +1306,53 @@ async function renderLocalitySeo(request,env,assetsResponse,slug){
   }});
 }
 
+async function renderBlogIndexSeo(env,assetsResponse){
+  const canonical=SITE_ORIGIN+"/blog";
+  const title="Property Guides in Vellore | Tamil Nadu Real Estate Articles | MrSa Properties";
+  const description="Read practical Tamil and English property guides for Vellore and Tamil Nadu. Learn about plot buying, Patta, Chitta, EC, approvals, home loans and selling property.";
+  let articles=[];
+  try{
+    articles=await publicSupabase(env,"blog_articles?select=slug,title,category,excerpt,tamil_title,published_at&status=eq.published&order=published_at.desc&limit=100");
+  }catch(error){
+    console.error("Blog index SEO lookup failed:",error?.message||error);
+    return seoUnavailableResponse("Property guides");
+  }
+  const itemList=(articles||[]).filter(item=>item.slug&&item.title).map((item,index)=>({
+    "@type":"ListItem","position":index+1,
+    "url":canonical+"/"+encodeURIComponent(item.slug),
+    "name":plainText(item.title)
+  }));
+  const data={
+    "@context":"https://schema.org","@type":"CollectionPage",
+    "@id":canonical+"#webpage","url":canonical,"name":title,
+    "description":description,"inLanguage":["en-IN","ta-IN"],
+    "publisher":{"@id":SITE_ORIGIN+"/#organization"},
+    "mainEntity":{"@type":"ItemList","itemListOrder":"https://schema.org/ItemListOrderDescending","numberOfItems":itemList.length,"itemListElement":itemList}
+  };
+  let html=await assetsResponse.text();
+  html=html.replace(/<title>[^]*?<\/title>/i,"<title>"+escapeHtml(title)+"</title>");
+  html=replaceMeta(html,"description",description);
+  html=replaceMeta(html,"robots","index,follow");
+  html=replaceMeta(html,"og:site_name","MrSa Properties");
+  html=replaceMeta(html,"og:url",canonical);
+  html=replaceMeta(html,"og:title",title);
+  html=replaceMeta(html,"og:description",description);
+  html=replaceMeta(html,"og:type","website");
+  html=replaceMeta(html,"twitter:card","summary_large_image");
+  html=replaceMeta(html,"twitter:title",title);
+  html=replaceMeta(html,"twitter:description",description);
+  const canonicalPattern=/<link\b(?=[^>]*\brel\s*=\s*(['"])canonical\1)[^>]*>/i;
+  const canonicalTag='<link rel="canonical" href="'+escapeHtml(canonical)+'">';
+  html=canonicalPattern.test(html)?html.replace(canonicalPattern,canonicalTag):html.replace("</head>",canonicalTag+"\n</head>");
+  html=html.replace("</head>",'<script id="mrsa-blog-jsonld" type="application/ld+json">'+safeJsonLd(data)+'</script>\n</head>');
+  return new Response(html,{status:200,headers:{
+    "Content-Type":"text/html; charset=utf-8",
+    "Cache-Control":"public, max-age=60, s-maxage=300",
+    "X-Robots-Tag":"index, follow",
+    "X-MrSa-SEO":"blog-index-metadata"
+  }});
+}
+
 async function renderBlogSeo(request,env,assetsResponse,slug){
   let rows;
   try{
@@ -1346,7 +1393,7 @@ async function renderBlogSeo(request,env,assetsResponse,slug){
   const canonicalPattern=/<link\b(?=[^>]*\brel\s*=\s*(['"])canonical\1)[^>]*>/i;
   const canonicalTag='<link rel="canonical" href="'+escapeHtml(canonical)+'">';
   html=canonicalPattern.test(html)?html.replace(canonicalPattern,canonicalTag):html.replace("</head>",canonicalTag+"\n</head>");
-  html=html.replace("</head>",'<script type="application/ld+json">'+safeJsonLd(data)+'</script>\n</head>');
+  html=html.replace("</head>",'<script id="mrsa-blog-jsonld" type="application/ld+json">'+safeJsonLd(data)+'</script>\n</head>');
   return new Response(html,{status:200,headers:{
     "Content-Type":"text/html; charset=utf-8",
     "Cache-Control":"public, max-age=60, s-maxage=300",
@@ -1425,6 +1472,11 @@ export default {
       const assetsResponse=await env.ASSETS.fetch(request);
       if(!assetsResponse.ok) return assetsResponse;
       return renderLocalitySeo(request,env,assetsResponse,localityMatch[1].toLowerCase());
+    }
+    if(request.method==="GET"&&url.pathname==="/blog"){
+      const assetsResponse=await env.ASSETS.fetch(request);
+      if(!assetsResponse.ok) return assetsResponse;
+      return renderBlogIndexSeo(env,assetsResponse);
     }
     const blogMatch=url.pathname.match(/^\/blog\/([^/]+)$/i);
     if(request.method==="GET"&&blogMatch){
