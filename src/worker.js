@@ -1405,31 +1405,43 @@ async function renderBlogSeo(request,env,assetsResponse,slug){
 export default {
   async scheduled(controller,env,ctx){
     const clock=getIndiaClock(new Date(controller.scheduledTime||Date.now()));
-    if(clock.minute%15!==0) return;
+    // Cloudflare counts outbound requests across one Worker execution. Run one
+    // independent workload per 15-minute cycle so comment scans and draft
+    // reconciliation cannot consume the publishing cycle's subrequest budget.
+    // The cron trigger remains every minute; each selected slot repeats every 15 minutes.
+    const slot=clock.minute%15;
+    if(![0,2,4,6,8,10].includes(slot))return;
     ctx.waitUntil((async()=>{
-      try{const leadSync=await syncYoutubeCommentLeads(env);console.log("MrSa YouTube comment lead sync:",JSON.stringify(leadSync));}catch(error){console.error("MrSa YouTube comment lead sync:",error?.message||error);}
-      try{const facebookLeadSync=await syncFacebookCommentLeads(env);console.log("MrSa Facebook comment lead sync:",JSON.stringify(facebookLeadSync));}catch(error){console.error("MrSa Facebook comment lead sync:",error?.message||error);}
-      try{const instagramLeadSync=await syncInstagramCommentLeads(env);console.log("MrSa Instagram comment lead sync:",JSON.stringify(instagramLeadSync));}catch(error){console.error("MrSa Instagram comment lead sync:",error?.message||error);}
-      // Reconcile eligible approved plots every scheduled cycle so missing queue
-      // records are backfilled promptly, not only at the daily 10:00 IST run.
-      // Keep this isolated: a draft-generation failure must not skip daily content
-      // or the existing Facebook/Instagram publishing cycle.
-      try{
-        const batch=await generateDailySocialDrafts(env);
-        console.log("MrSa scheduled queue reconciliation:",JSON.stringify(batch));
-      }catch(error){
-        console.error("MrSa scheduled queue reconciliation:",error?.message||error);
+      if(slot===0){
+        try{const cycle=await runSocialAutomation(env);console.log("MrSa automatic publishing cycle:",JSON.stringify(cycle));}
+        catch(error){console.error("MrSa social automation:",error?.message||error);}
+        return;
       }
-      try{
-        const dailyContent=await runDailyContentAutomation(env);
-        console.log("MrSa daily content automation:",JSON.stringify(dailyContent));
-      }catch(error){
-        // A missing/unapplied daily-content migration must never stop the existing Meta property queue.
-        console.error("MrSa daily content automation:",error?.message||error);
+      if(slot===2){
+        try{const batch=await generateDailySocialDrafts(env);console.log("MrSa scheduled queue reconciliation:",JSON.stringify(batch));}
+        catch(error){console.error("MrSa scheduled queue reconciliation:",error?.message||error);}
+        return;
       }
-      const cycle=await runSocialAutomation(env);
-      console.log("MrSa automatic publishing cycle:",JSON.stringify(cycle));
-    })().catch(error=>console.error("MrSa social automation:",error?.message||error)));
+      if(slot===4){
+        try{const dailyContent=await runDailyContentAutomation(env);console.log("MrSa daily content automation:",JSON.stringify(dailyContent));}
+        catch(error){console.error("MrSa daily content automation:",error?.message||error);}
+        return;
+      }
+      if(slot===6){
+        try{const leadSync=await syncYoutubeCommentLeads(env);console.log("MrSa YouTube comment lead sync:",JSON.stringify(leadSync));}
+        catch(error){console.error("MrSa YouTube comment lead sync:",error?.message||error);}
+        return;
+      }
+      if(slot===8){
+        try{const leadSync=await syncFacebookCommentLeads(env);console.log("MrSa Facebook comment lead sync:",JSON.stringify(leadSync));}
+        catch(error){console.error("MrSa Facebook comment lead sync:",error?.message||error);}
+        return;
+      }
+      if(slot===10){
+        try{const leadSync=await syncInstagramCommentLeads(env);console.log("MrSa Instagram comment lead sync:",JSON.stringify(leadSync));}
+        catch(error){console.error("MrSa Instagram comment lead sync:",error?.message||error);}
+      }
+    })().catch(error=>console.error("MrSa scheduled workload:",error?.message||error)));
   },
   async fetch(request,env){
     const url=new URL(request.url);
