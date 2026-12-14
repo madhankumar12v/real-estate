@@ -1214,7 +1214,7 @@ async function renderBlogSeo(request,env,assetsResponse,slug){
     "headline":plainText(article.title),
     "description":description,
     "articleSection":plainText(article.category)||"Property Guides",
-    "inLanguage":"en-IN",
+    "inLanguage":(/[\\u0B80-\\u0BFF]/.test(plainText(article.tamil_title||article.title)+" "+plainText(article.content))?"ta-IN":"en-IN"),
     "datePublished":article.published_at||undefined,
     "dateModified":article.updated_at||article.published_at||undefined,
     "mainEntityOfPage":{"@type":"WebPage","@id":canonical},
