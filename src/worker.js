@@ -1235,7 +1235,7 @@ async function renderLocalitySeo(request,env,assetsResponse,slug){
     ]
   };
   let html=await assetsResponse.text();
-  html=html.replace(/<title>[^]*?<\\/title>/i,"<title>"+escapeHtml(title)+"</title>");
+  html=html.replace(/<title>[^]*?<\/title>/i,"<title>"+escapeHtml(title)+"</title>");
   html=replaceMeta(html,"description",description);
   html=replaceMeta(html,"robots","index,follow");
   html=replaceMeta(html,"og:site_name","MrSa Properties");
@@ -1246,10 +1246,10 @@ async function renderLocalitySeo(request,env,assetsResponse,slug){
   html=replaceMeta(html,"twitter:card","summary_large_image");
   html=replaceMeta(html,"twitter:title",title);
   html=replaceMeta(html,"twitter:description",description);
-  const canonicalPattern=/<link\\b(?=[^>]*\\brel\\s*=\\s*(['"])canonical\\1)[^>]*>/i;
+  const canonicalPattern=/<link\b(?=[^>]*\brel\s*=\s*(['"])canonical\1)[^>]*>/i;
   const canonicalTag='<link rel="canonical" href="'+escapeHtml(canonical)+'">';
-  html=canonicalPattern.test(html)?html.replace(canonicalPattern,canonicalTag):html.replace("</head>",canonicalTag+"\\n</head>");
-  html=html.replace("</head>",'<script type="application/ld+json">'+safeJsonLd(data)+'</script>\\n<script type="application/ld+json">'+safeJsonLd(breadcrumbs)+'</script>\\n</head>');
+  html=canonicalPattern.test(html)?html.replace(canonicalPattern,canonicalTag):html.replace("</head>",canonicalTag+"\n</head>");
+  html=html.replace("</head>",'<script type="application/ld+json">'+safeJsonLd(data)+'</script>\n<script type="application/ld+json">'+safeJsonLd(breadcrumbs)+'</script>\n</head>');
   return new Response(html,{status:200,headers:{
     "Content-Type":"text/html; charset=utf-8","Cache-Control":"public, max-age=60, s-maxage=300",
     "X-Robots-Tag":"index, follow","X-MrSa-SEO":"locality-metadata"
