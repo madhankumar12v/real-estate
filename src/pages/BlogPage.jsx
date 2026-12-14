@@ -39,9 +39,8 @@ export default function BlogPage(){
    <div className="blog-cta"><div><h2>Ready to explore properties?</h2><p>Search current listings and confirm details before arranging a visit.</p></div><Link className="btn btn-primary" to="/properties">Explore Properties <ArrowRight size={16}/></Link></div>
   </div>
  </section>
- const featured=articles[0]
- const matches=articles.filter(item=>(activeCategory==='All'||item.category===activeCategory)&&(!query.trim()||[item.title,item.tamil,item.tamil_title,item.excerpt,item.category].filter(Boolean).join(' ').toLowerCase().includes(query.trim().toLowerCase())))
- const latest=matches.filter(item=>item.slug!==featured?.slug)
+ const matches=articles.filter(item=>(activeCategory==='All'||item.category===activeCategory)&&(!query.trim()||[item.title,item.tamil,item.tamil_title,item.excerpt,item.content,item.category].filter(Boolean).join(' ').toLowerCase().includes(query.trim().toLowerCase())))
+ const latest=matches
  const recent=articles.slice(0,4)
  return <section className="section page-section blog-page">
   <div className="blog-breadcrumb"><Link to="/">Home</Link><span>/</span><span>Property Guides</span></div>
