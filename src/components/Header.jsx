@@ -1,11 +1,52 @@
 import { Link, NavLink } from 'react-router-dom'
-import { Activity, Youtube, PlusCircle, LayoutDashboard, LogIn, LogOut, Menu, X, Heart, Users, Handshake, Banknote, House, Briefcase, Share2, Search, BookOpen } from 'lucide-react'
+import { Activity, Youtube, PlusCircle, LayoutDashboard, LogIn, LogOut, Menu, X, Heart, Users, Handshake, Banknote, House, Briefcase, Share2, BookOpen, ChevronDown, MoreHorizontal } from 'lucide-react'
 import { useState } from 'react'
+
 export default function Header({user, profile, onSignOut}) {
  const [open,setOpen]=useState(false)
- return <header className="topbar"><Link className="brand" to="/" onClick={()=>setOpen(false)}><img className="brand-logo" src="/mrsa-logo.png" alt="MrSa Properties" /><span className="brand-copy"><b>MrSa Properties</b><small>BUY • SELL • DISCOVER</small></span></Link>
- <button className="mobile-float-toggle" type="button" aria-label="Toggle navigation" aria-expanded={open} aria-controls="site-navigation" onClick={()=>setOpen(!open)}>{open ? <X size={21}/> : <Menu size={21}/>}</button>
- <nav id="site-navigation" className={open?'nav-open':''}><NavLink to="/properties" onClick={()=>setOpen(false)}><House size={16} aria-hidden="true"/> Properties</NavLink><NavLink to="/saved" onClick={()=>setOpen(false)}><Heart size={16} aria-hidden="true"/> Saved</NavLink><NavLink to="/videos" onClick={()=>setOpen(false)}><Youtube size={16} aria-hidden="true"/> Videos</NavLink><NavLink to="/loan-assistance" onClick={()=>setOpen(false)}><Banknote size={16} aria-hidden="true"/> Loan Assistance</NavLink><NavLink to="/blog" onClick={()=>setOpen(false)}><BookOpen size={16} aria-hidden="true"/> Property Guides</NavLink><NavLink to="/careers" onClick={()=>setOpen(false)}><Briefcase size={16} aria-hidden="true"/> Careers</NavLink><NavLink to="/channel-partners" onClick={()=>setOpen(false)}><Handshake size={16} aria-hidden="true"/> Channel Partners</NavLink>{user&&<NavLink to="/post" onClick={()=>setOpen(false)}><PlusCircle size={16}/> Post property</NavLink>}{user&&<NavLink to={profile?.role==='admin'?'/admin':profile?.role==='partner'?'/partners':'/dashboard'} onClick={()=>setOpen(false)}><LayoutDashboard size={16}/> Dashboard</NavLink>}{user&&['admin','agent'].includes(profile?.role)&&<NavLink to='/crm' onClick={()=>setOpen(false)}><Users size={16}/> Enquiries</NavLink>}{user&&profile?.role==='admin'&&<NavLink to='/admin/loan-enquiries' onClick={()=>setOpen(false)}><Banknote size={16}/> Loan leads</NavLink>}{user&&profile?.role==='admin'&&<NavLink to="/admin/blog" onClick={()=>setOpen(false)}><BookOpen size={16}/> Blog Manager</NavLink>}{user&&profile?.role==='admin'&&<NavLink to="/admin/social" onClick={()=>setOpen(false)}><Share2 size={16} aria-hidden="true"/> Social Media</NavLink>}{user&&profile?.role==='admin'&&<NavLink to='/admin/traffic-sources' onClick={()=>setOpen(false)}><Activity size={16}/> Traffic &amp; Enquiries</NavLink>}{user&&['admin','partner'].includes(profile?.role)&&<NavLink to='/partners' onClick={()=>setOpen(false)}><Handshake size={16}/> Partner Portal</NavLink>}</nav>
- <div className="nav-actions">{user?<><span className="userlabel">{user.email}</span><button className="btn btn-ghost" onClick={onSignOut}><LogOut size={16}/> Logout</button></>:<Link className="btn btn-primary" to="/login"><LogIn size={16}/> Login / Register</Link>}</div>
+ const closeMenu=()=>setOpen(false)
+ const isAdmin=profile?.role==='admin'
+ const isAgent=['admin','agent'].includes(profile?.role)
+ const isPartner=['admin','partner'].includes(profile?.role)
+ return <header className="topbar">
+  <Link className="brand" to="/" onClick={closeMenu}>
+   <img className="brand-logo" src="/mrsa-logo.png" alt="MrSa Properties" />
+   <span className="brand-copy"><b>MrSa Properties</b><small>BUY • SELL • DISCOVER</small></span>
+  </Link>
+  <button className="mobile-float-toggle" type="button" aria-label="Toggle navigation" aria-expanded={open} aria-controls="site-navigation" onClick={()=>setOpen(!open)}>
+   {open ? <X size={21}/> : <Menu size={21}/>}
+  </button>
+  <nav id="site-navigation" className={open?'nav-open':''}>
+   <NavLink to="/properties" onClick={closeMenu}><House size={16}/> Properties</NavLink>
+   <NavLink to="/saved" onClick={closeMenu}><Heart size={16}/> Saved</NavLink>
+   <NavLink to="/videos" onClick={closeMenu}><Youtube size={16}/> Videos</NavLink>
+   <NavLink to="/loan-assistance" onClick={closeMenu}><Banknote size={16}/> Loan Assistance</NavLink>
+   <NavLink to="/blog" onClick={closeMenu}><BookOpen size={16}/> Property Guides</NavLink>
+   <details className="nav-dropdown">
+    <summary><MoreHorizontal size={16}/> More <ChevronDown size={14}/></summary>
+    <div className="nav-dropdown-menu">
+     <NavLink to="/careers" onClick={closeMenu}><Briefcase size={16}/> Careers</NavLink>
+     <NavLink to="/channel-partners" onClick={closeMenu}><Handshake size={16}/> Channel Partners</NavLink>
+    </div>
+   </details>
+   {user&&<NavLink className="nav-post-link" to="/post" onClick={closeMenu}><PlusCircle size={16}/> Post property</NavLink>}
+   {user&&(isAdmin||profile?.role==='agent'||profile?.role==='partner')&&<details className="nav-dropdown nav-admin-dropdown">
+    <summary><LayoutDashboard size={16}/> {isAdmin?'Admin':profile?.role==='partner'?'Partner':'Dashboard'} <ChevronDown size={14}/></summary>
+    <div className="nav-dropdown-menu">
+     <NavLink to={isAdmin?'/admin':profile?.role==='partner'?'/partners':'/dashboard'} onClick={closeMenu}><LayoutDashboard size={16}/> Dashboard</NavLink>
+     {isAgent&&<NavLink to="/crm" onClick={closeMenu}><Users size={16}/> Enquiries</NavLink>}
+     {isAdmin&&<>
+      <NavLink to="/admin/loan-enquiries" onClick={closeMenu}><Banknote size={16}/> Loan leads</NavLink>
+      <NavLink to="/admin/blog" onClick={closeMenu}><BookOpen size={16}/> Blog Manager</NavLink>
+      <NavLink to="/admin/social" onClick={closeMenu}><Share2 size={16}/> Social Media</NavLink>
+      <NavLink to="/admin/traffic-sources" onClick={closeMenu}><Activity size={16}/> Traffic &amp; Enquiries</NavLink>
+     </>}
+     {isPartner&&<NavLink to="/partners" onClick={closeMenu}><Handshake size={16}/> Partner Portal</NavLink>}
+    </div>
+   </details>}
+  </nav>
+  <div className="nav-actions">
+   {user?<><span className="userlabel">{user.email}</span><button className="btn btn-ghost" onClick={onSignOut}><LogOut size={16}/> Logout</button></>:<Link className="btn btn-primary" to="/login"><LogIn size={16}/> Login / Register</Link>}
+  </div>
  </header>
 }
