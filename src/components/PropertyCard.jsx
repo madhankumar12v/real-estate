@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { MapPin, ArrowUpRight, Heart, Share2, CalendarDays } from 'lucide-react'
+import { MapPin, ArrowUpRight, Heart, Share2, CalendarDays, Images } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { placeholder, money } from '../lib/helpers'
 import { getFavorites, toggleFavorite } from '../lib/favorites'
@@ -35,7 +35,7 @@ export default function PropertyCard({p}) {
           : 'SOLD OUT'
     : null
   const plotStatusClass=plotStatus==='SOLD OUT'?'plot-card-status-sold':plotStatus==='AVAILABLE'?'plot-card-status-available':plotStatus==='RESERVATION IN PROGRESS'?'plot-card-status-reserved':'plot-card-status-pending'
-  return <article className="property-card"><div className="card-image-wrap"><Link to={`/property/${p.id}`} className="card-image"><img src={p.images?.[0] || placeholder} alt={p.title} loading="lazy" decoding="async"/><span className="status-pill">{p.property_type}</span>{isNew&&<span className="new-pill">New</span>}</Link><button className={saved?'favorite-btn saved':'favorite-btn'} aria-label={saved?'Remove saved property':'Save property'} aria-pressed={saved} onClick={()=>setSaved(toggleFavorite(p.id))}><Heart size={18} fill={saved?'currentColor':'none'}/></button></div>
+  return <article className="property-card"><div className="card-image-wrap"><Link to={`/property/${p.id}`} className="card-image"><img src={p.images?.[0] || placeholder} alt={p.title} loading="lazy" decoding="async"/><span className="status-pill">{p.property_type}</span>{isNew&&<span className="new-pill">New</span>}{(p.images?.length||0)>1&&<span className="card-photo-count" aria-label={`${p.images.length} property photos`}><Images size={13}/>{p.images.length}</span>}</Link><button className={saved?'favorite-btn saved':'favorite-btn'} aria-label={saved?'Remove saved property':'Save property'} aria-pressed={saved} onClick={()=>setSaved(toggleFavorite(p.id))}><Heart size={18} fill={saved?'currentColor':'none'}/></button></div>
     <div className="card-body"><Link to={`/property/${p.id}`}><h3>{p.title}</h3></Link><p className="muted"><MapPin size={15}/>{p.locality ? `${p.locality}, ` : ''}{p.city}</p>
     {p.price!==null&&p.price!==undefined&&p.price!==''&&<div className="card-total-price">{money(p.price)}</div>}
     {p.area_sqft!==null&&p.area_sqft!==undefined&&p.area_sqft!==''&&<div className="card-area">{Number(p.area_sqft).toLocaleString('en-IN',{maximumFractionDigits:2})} sq.ft.</div>}
