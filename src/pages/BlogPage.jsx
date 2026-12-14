@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, MapPin, Search } from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import { sanitizeBlogHtml } from '../lib/blogHtml'
 
 const starterArticles = [
  {slug:'before-buying-a-plot-checklist',category:'Buying Guides',title:'Before Buying a Plot: A Practical Checklist',tamil:'மனை வாங்குவதற்கு முன் சரிபார்க்க வேண்டிய முக்கிய விஷயங்கள்',excerpt:'A clear starting point for checking ownership, documents, approvals, boundaries and site access before you make a decision.',date:'14 December 2026',readTime:'4 min read',sections:[['1. Confirm ownership','Ask for the parent documents and current title documents. Check that the person offering the property has the legal authority to sell it.'],['2. Review the Encumbrance Certificate','Obtain an up-to-date EC for the relevant survey details and period. An EC is an important check, but it is not a substitute for a full title review.'],['3. Check layout approvals','Verify the applicable layout approval and conditions with the relevant authority. Do not rely only on a brochure or verbal assurance.'],['4. Match the site details','Compare the survey number, plot number, dimensions and boundaries with the documents. Visit the actual site and confirm road access.'],['5. Get independent legal advice','Have a qualified property lawyer review the title and documents before paying an advance or signing an agreement.']]},
@@ -34,7 +35,7 @@ export default function BlogPage(){
   <Link className="text-link" to="/blog"><ArrowLeft size={16}/> All Property Guides</Link>
   <div className="blog-detail-heading"><span className="eyebrow">{article.category}</span><h1>{article.title}</h1>{(article.tamil||article.tamil_title)&&<p className="blog-tamil-title">{article.tamil||article.tamil_title}</p>}<div className="blog-meta"><span><CalendarDays size={15}/> {article.date}</span><span>{article.readTime}</span></div></div>
   <div className="blog-article-body"><p className="blog-lead">{article.excerpt}</p>
-   {article.sections?article.sections.map(([heading,body])=><section key={heading}><h2>{heading}</h2><p>{body}</p></section>):String(article.content||'').split(/\n\s*\n/).filter(Boolean).map((paragraph,index)=>{const heading=paragraph.match(/^#{1,3}\s+(.+)/);return heading?<h2 key={index}>{heading[1]}</h2>:<p key={index}>{paragraph.replace(/^[-*]\s+/,'')}</p>})}
+   {article.sections?article.sections.map(([heading,body])=><section key={heading}><h2>{heading}</h2><p>{body}</p></section>):<div className="blog-rich-content" dangerouslySetInnerHTML={{__html:sanitizeBlogHtml(article.content||'')}}/>}
    <div className="blog-notice"><b>Important:</b> This guide is for general information only, not legal advice or a guarantee about any property. Verify documents, approvals and current availability independently with qualified professionals and relevant authorities.</div>
    <div className="blog-cta"><div><h2>Ready to explore properties?</h2><p>Search current listings and confirm details before arranging a visit.</p></div><Link className="btn btn-primary" to="/properties">Explore Properties <ArrowRight size={16}/></Link></div>
   </div>
