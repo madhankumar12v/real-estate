@@ -73,14 +73,21 @@ const pages = {
     ]
   },
   'buyer-safety': {
-    title: 'Buyer Safety Guidelines',
-    intro: 'Take time to check every property and seller independently before making a commitment.',
+    title: '10-Point Property Document Checklist',
+    intro: 'Use this practical checklist when reviewing a property. Ask an independent property lawyer and the relevant authorities to verify the records that apply to the specific property.',
     sections: [
-      ['Meet and identify', 'Meet the owner or authorised representative where practical. Confirm their identity and written authority to sell or advertise the property.'],
-      ['Check documents', 'Ask an independent property lawyer to review title and ownership documents, encumbrance records, applicable revenue records, planning and building approvals, RERA details wherever applicable, and any loans, disputes or restrictions.'],
-      ['Inspect the property', 'Visit the actual site, check boundaries, access, measurements, utilities and surrounding conditions. Do not rely only on photographs, maps or verbal assurances.'],
-      ['Confirm price and payment terms', 'Confirm the final price, inclusions, timelines and payment conditions in writing. Make payments only after appropriate checks, to the verified entitled person, and obtain receipts. Avoid cash or transfers to unrelated third parties.'],
-      ['Remember', 'A listing being visible or approved for publication on MrSa does not mean its ownership, documents or legal status have been certified by MrSa.']
+      ['1. Parent title documents', 'Review the chain of title and previous ownership documents for the period advised by your property lawyer. Confirm how the seller acquired the property and whether the chain is complete.'],
+      ['2. Latest Patta and relevant revenue records', 'Check the latest Patta, Chitta, Adangal or other applicable revenue records and confirm that the details are consistent with the property and seller. Revenue records alone do not establish title.'],
+      ['3. Encumbrance Certificate (EC)', 'Obtain and review an up-to-date EC for an appropriate period. Ask your lawyer to investigate entries, gaps, mortgages, releases and other transactions that may require further checks.'],
+      ['4. Survey number and subdivision', 'Match the survey number, subdivision, village and extent across the title documents, revenue records and official survey records.'],
+      ['5. Field Measurement Book (FMB) and boundary details', 'Review the relevant FMB sketch and compare the recorded measurements and boundaries with the actual site. Seek an official survey where necessary.'],
+      ['6. Layout approval, where applicable', 'For plots and layouts, verify the applicable planning or layout approval with the issuing authority. Check the approved plan and ensure the specific plot matches it.'],
+      ['7. Access road and right of way', 'Confirm lawful and practical access to the property. Check road width, public access records and any registered easement or right-of-way documents where relevant.'],
+      ['8. Land-use classification and applicable restrictions', 'Check the land classification, zoning, permitted use, waterbody or environmental restrictions, acquisition notices and other restrictions with the relevant authorities.'],
+      ['9. Pending litigation or claims', 'Ask your lawyer to make appropriate searches and enquiries for pending cases, ownership claims, family or succession disputes, attachments, acquisition proceedings and other claims.'],
+      ['10. Physical measurements and site inspection', 'Visit the property and compare its location, boundaries, dimensions, access and physical condition with the documents. Use a qualified surveyor where needed.'],
+      ['Additional buyer safety checks', 'Confirm the seller’s identity and authority to sell, applicable building or RERA approvals, property tax and utility dues, loans or releases, and written payment terms. Obtain independent legal advice before paying an advance or signing an agreement.'],
+      ['Important notice', 'This checklist is general buyer guidance, not a legal opinion, title search, document authentication or certification by MrSa Properties. A listing being reviewed or published on MrSa does not mean its ownership, documents, approvals or legal status have been independently verified. Buyers must obtain independent verification from a qualified property lawyer, surveyor and relevant authorities.']
     ]
   }
 }
