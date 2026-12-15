@@ -2508,3 +2508,74 @@ footer .footer-social-links a:focus-visible{
   footer .footer-social-links{gap:10px;margin:18px auto 16px}
   footer .footer-social-links a{min-width:calc(50% - 5px);min-height:46px;padding:10px 12px;font-size:13px}
 }
+
+
+/* Footer bottom row: readable copyright opposite compact social links */
+footer {
+  grid-template-areas:
+    "brand disclaimer"
+    "tagline disclaimer"
+    "policies policies"
+    "copyright social";
+  column-gap: 28px;
+}
+footer > span {
+  grid-area: copyright;
+  justify-self: start;
+  align-self: center;
+  margin: 8px 0 0;
+  padding-top: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+footer > .footer-social-links {
+  grid-area: social;
+  justify-self: end;
+  align-self: center;
+  width: auto;
+  max-width: 100%;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin: 8px 0 0;
+}
+footer .footer-social-links a {
+  min-width: 0;
+  min-height: 38px;
+  gap: 6px;
+  padding: 8px 11px;
+  font-size: 11px;
+}
+footer .footer-social-links a svg {
+  width: 17px;
+  height: 17px;
+  flex-basis: 17px;
+}
+@media (max-width: 700px) {
+  footer {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "brand"
+      "tagline"
+      "disclaimer"
+      "policies"
+      "copyright"
+      "social";
+  }
+  footer > span {
+    justify-self: start;
+    margin-top: 4px;
+    font-size: 13px;
+  }
+  footer > .footer-social-links {
+    justify-self: start;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0 0;
+  }
+  footer .footer-social-links a {
+    min-width: calc(50% - 4px);
+    min-height: 40px;
+    font-size: 11px;
+  }
+}
