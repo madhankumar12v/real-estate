@@ -2579,3 +2579,10 @@ footer .footer-social-links a svg {
     font-size: 11px;
   }
 }
+
+
+/* Admin property photo manager */
+.admin-photo-manager{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:9px 0;font-size:11px;color:var(--muted)}
+.admin-photo-upload{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:7px 11px;font-size:11px;cursor:pointer}
+.admin-photo-upload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.admin-photo-upload:has(input:disabled){opacity:.55;cursor:not-allowed}
