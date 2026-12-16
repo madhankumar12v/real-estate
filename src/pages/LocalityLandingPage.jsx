@@ -14,24 +14,13 @@ const LOCATIONS = {
   walajah: 'Walajah',
   sholinghur: 'Sholinghur',
   ambur: 'Ambur',
+  arni: 'Arni',
+  chennai: 'Chennai',
   vaniyambadi: 'Vaniyambadi'
 }
 
 export function LocalityLinks() {
-  const [available, setAvailable] = useState([])
-  useEffect(() => {
-    if (!supabase) return
-    let active = true
-    supabase.from('listings').select('city,locality').eq('status','approved').then(({data,error}) => {
-      if (!active || error) return
-      const rows = data || []
-      setAvailable(Object.entries(LOCATIONS).filter(([,name]) =>
-        rows.some(row => [row.city,row.locality].some(value => String(value || '').toLocaleLowerCase('en-IN').includes(name.toLocaleLowerCase('en-IN'))))
-      ))
-    })
-    return () => { active = false }
-  }, [])
-  if (!available.length) return null
+  const available = Object.entries(LOCATIONS)
   return <section className="section locality-links-section">
     <div className="section-heading"><div><span className="eyebrow">EXPLORE BY LOCATION</span><h2>Properties across our service areas</h2><p className="muted">Browse approved property listings in towns where we currently have opportunities.</p></div></div>
     <nav className="locality-location-list" aria-label="Explore properties by location">{available.map(([slug,name]) => <Link className="locality-location-link" key={slug} to={'/properties-in/'+slug}><MapPin size={16} aria-hidden="true"/><span>{name}</span></Link>)}</nav>
