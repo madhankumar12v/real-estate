@@ -1,4 +1,4 @@
-export const cityTowns = ['Ranipet','Vellore','Arcot','Anaicut','Walajah','Katpadi','Gudiyatham']
+export const cityTowns = ['Ranipet','Vellore','Arcot','Anaicut','Walajah','Katpadi','Gudiyatham','Ambur','Arani']
 export const money = n => n == null ? 'Price on request' : new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n)
 export const waLink = (phone, title) => {
   const p = String(phone || import.meta.env.VITE_WHATSAPP_DEFAULT || '').replace(/\D/g,'')
