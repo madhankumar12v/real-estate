@@ -32,7 +32,16 @@ alter table public.website_page_views enable row level security;
 drop policy if exists "public can record website page views" on public.website_page_views;
 create policy "public can record website page views"
   on public.website_page_views for insert to anon, authenticated
-  with check (visitor_id is not null and session_id is not null);
+  with check (
+    visitor_id is not null and session_id is not null
+    and (
+      auth.role() = 'anon'
+      or lower(coalesce(auth.jwt() ->> 'email', '')) not in (
+        'madhankumar18497@gmail.com',
+        'mrsasolutions2@gmail.com'
+      )
+    )
+  );
 drop policy if exists "admins can read website page views" on public.website_page_views;
 create policy "admins can read website page views"
   on public.website_page_views for select to authenticated
@@ -63,7 +72,16 @@ alter table public.website_events enable row level security;
 drop policy if exists "public can record website events" on public.website_events;
 create policy "public can record website events"
   on public.website_events for insert to anon, authenticated
-  with check (visitor_id is not null and session_id is not null);
+  with check (
+    visitor_id is not null and session_id is not null
+    and (
+      auth.role() = 'anon'
+      or lower(coalesce(auth.jwt() ->> 'email', '')) not in (
+        'madhankumar18497@gmail.com',
+        'mrsasolutions2@gmail.com'
+      )
+    )
+  );
 drop policy if exists "admins can read website events" on public.website_events;
 create policy "admins can read website events"
   on public.website_events for select to authenticated
@@ -84,7 +102,17 @@ create index if not exists website_engagements_engaged_at_idx on public.website_
 create index if not exists website_engagements_path_idx on public.website_engagements (path);
 alter table public.website_engagements enable row level security;
 drop policy if exists "public can record website engagement" on public.website_engagements;
-create policy "public can record website engagement" on public.website_engagements for insert to anon, authenticated with check (visitor_id is not null and session_id is not null and engaged_seconds between 1 and 86400);
+create policy "public can record website engagement" on public.website_engagements for insert to anon, authenticated with check (
+  visitor_id is not null and session_id is not null
+  and engaged_seconds between 1 and 86400
+  and (
+    auth.role() = 'anon'
+    or lower(coalesce(auth.jwt() ->> 'email', '')) not in (
+      'madhankumar18497@gmail.com',
+      'mrsasolutions2@gmail.com'
+    )
+  )
+);
 drop policy if exists "admins can read website engagement" on public.website_engagements;
 create policy "admins can read website engagement" on public.website_engagements for select to authenticated using (public.is_admin());
 grant insert on public.website_engagements to anon, authenticated;
