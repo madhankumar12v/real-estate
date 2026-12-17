@@ -333,7 +333,12 @@ export default function App(){
  const refresh=async(session)=>{setReady(false);const u=session?.user||null;setUser(u);if(u&&supabase){const {data}=await supabase.from('profiles').select('*').eq('id',u.id).single();setProfile(data||null)}else setProfile(null);setReady(true)}
  useEffect(()=>{if(!supabase){setReady(true);return}supabase.auth.getSession().then(({data})=>refresh(data.session));const {data:{subscription}}=supabase.auth.onAuthStateChange((_e,s)=>{setTimeout(()=>refresh(s),0)});return()=>subscription.unsubscribe()},[])
  useEffect(()=>{
-  if(!supabase||!location.pathname)return;
+  // Wait until Supabase has restored the auth session. Otherwise the first public-page
+  // render can be recorded before the signed-in owner identity is available.
+  if(!supabase||!location.pathname||!ready)return;
+  const signedInEmail=String(user?.email||'').trim().toLowerCase();
+  const excludedOwnerEmails=['madhankumar18497@gmail.com','mrsasolutions2@gmail.com'];
+  if(excludedOwnerEmails.includes(signedInEmail))return;
   // Exclude private account/admin areas so staff activity does not inflate public visitor figures.
   const privatePrefixes=['/admin','/crm','/dashboard','/partners','/post','/activity','/login','/register','/forgot-password','/reset-password','/saved'];
   if(privatePrefixes.some(prefix=>location.pathname===prefix||location.pathname.startsWith(prefix+'/')))return;
@@ -416,7 +421,7 @@ export default function App(){
    document.removeEventListener('click',onDocumentClick,true);
    if(window.mrsaTrackWhatsAppClick===recordWhatsAppClick)delete window.mrsaTrackWhatsAppClick;
   };
- },[location.pathname]);
+ },[location.pathname,ready,user?.email]);
 
  const logout=async()=>{await supabase.auth.signOut();navigate('/')}
  if(!configured)return <SetupNotice/>
