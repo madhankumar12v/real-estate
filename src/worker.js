@@ -664,7 +664,7 @@ async function generateDailyContentPost(env){
   const today=indiaDateKey();
   const existing=await serviceRequest(env,"daily_content_posts?select=id,publish_date,facebook_status,instagram_status&publish_date=eq."+today+"&limit=1");
   if(existing?.length)return {created:false,alreadyExists:true,id:existing[0].id,publishDate:today};
-  const listings=await serviceRequest(env,"listings?select=id,title,city,locality,images:listing_images(url)&status=eq.approved&order=created_at.desc&limit=100");
+  const listings=await serviceRequest(env,"listings?select=id,title,city,locality,availability_status,images:listing_images(url)&status=eq.approved&availability_status=eq.available&order=created_at.desc&limit=100");
   const candidates=(listings||[]).map(item=>({...item,publicImage:(item.images||[]).find(image=>String(image.url||"").startsWith("https://"))?.url})).filter(item=>item.id&&item.publicImage);
   if(!candidates.length)return {created:false,reason:"no_approved_listing_with_public_https_photo"};
   const dayNumber=Number(today.replaceAll("-",""));
@@ -685,9 +685,15 @@ async function publishDailyContentForPlatform(env,platform){
   const lastAttemptField=platform+"_last_attempt_at";
   const errorField=platform+"_last_error";
   const now=new Date().toISOString();
-  const due=await serviceRequest(env,"daily_content_posts?select=id,caption,image_url,"+attemptField+"&"+statusField+"=eq.queued&scheduled_at=lte."+encodeURIComponent(now)+"&order=scheduled_at.asc&limit=1");
-  const selected=due?.[0];
-  if(!selected)return {platform,processed:0,empty:true};
+  const due=await serviceRequest(env,"daily_content_posts?select=id,listing_id,caption,image_url,"+attemptField+"&"+statusField+"=eq.queued&scheduled_at=lte."+encodeURIComponent(now)+"&order=scheduled_at.asc&limit=100");
+  if(!due?.length)return {platform,processed:0,empty:true};
+  // A listing can become sold after a daily post was queued. Only select records whose
+  // current database status is approved AND whose availability is still available.
+  const listingIds=[...new Set(due.map(row=>row.listing_id).filter(Boolean))];
+  const eligibleRows=listingIds.length?await serviceRequest(env,"listings?select=id,status,availability_status&id=in.("+listingIds.map(id=>encodeURIComponent(id)).join(",")+")&status=eq.approved&availability_status=eq.available"):[];
+  const eligibleListingIds=new Set((eligibleRows||[]).map(row=>row.id));
+  const selected=due.find(row=>eligibleListingIds.has(row.listing_id));
+  if(!selected)return {platform,processed:0,skippedIneligible:due.length,reason:"queued_content_has_no_currently_available_approved_listing"};
   const attempt=(Number(selected[attemptField])||0)+1;
   const claimed=await serviceRequest(env,"daily_content_posts?id=eq."+encodeURIComponent(selected.id)+"&"+statusField+"=eq.queued",{method:"PATCH",prefer:"return=representation",body:{
     [statusField]:"publishing",[attemptField]:attempt,[lastAttemptField]:now,[errorField]:null
@@ -695,6 +701,14 @@ async function publishDailyContentForPlatform(env,platform){
   if(!claimed?.length)return {platform,processed:0,claimed:false};
   let externalAccepted=false;
   try{
+    // Final live check after claiming the queue row and immediately before Meta.
+    const latestListing=await serviceRequest(env,"listings?select=id,status,availability_status&id=eq."+encodeURIComponent(selected.listing_id)+"&status=eq.approved&availability_status=eq.available&limit=1");
+    if(!latestListing?.length){
+      await serviceRequest(env,"daily_content_posts?id=eq."+encodeURIComponent(selected.id),{method:"PATCH",body:{
+        [statusField]:"cancelled",[errorField]:"Promotion stopped because this property is no longer available (sold or not approved)."
+      }});
+      return {platform,processed:0,cancelled:true,reason:"property_sold_or_not_approved",id:selected.id};
+    }
     const result=platform==="facebook"?await publishFacebook(env,selected):await publishInstagram(env,selected);
     externalAccepted=true;
     const publishedAt=new Date().toISOString();
