@@ -2606,3 +2606,12 @@ footer .footer-social-links a svg {
 .admin-edit-form input,.admin-edit-form select,.admin-edit-form textarea{width:100%;min-width:0}
 .admin-edit-actions{display:flex;justify-content:flex-end;gap:10px;padding-top:8px}
 @media(max-width:600px){.admin-edit-dialog{padding:16px}.admin-edit-form .two-fields{grid-template-columns:1fr}.admin-photo-grid{grid-template-columns:repeat(auto-fill,minmax(58px,68px))}.admin-photo-item{width:68px;height:58px}}
+
+
+/* Property-card conversion action and safe wrapping for locality links. */
+.card-meta{flex-wrap:wrap;row-gap:9px}
+.card-enquiry-link{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:7px 10px;border:1px solid #cfe2d8;border-radius:7px;background:#eef7f1;color:#17664f;font-size:11px;font-weight:750;text-decoration:none;white-space:nowrap}
+.card-enquiry-link:hover,.card-enquiry-link:focus-visible{background:#dff0e6;border-color:#8ab89e;color:#104b39}
+.locality-location-list{display:flex;flex-wrap:wrap;gap:10px;min-width:0}
+.locality-location-link{max-width:100%;min-width:0}
+.locality-location-link span{overflow-wrap:anywhere}
