@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, MapPin, Search } from 'lucide-react'
 import { supabase } from '../lib/supabase'
-import { sanitizeBlogHtml } from '../lib/blogHtml'
+import { sanitizeBlogHtml, sentenceCaseHeading } from '../lib/blogHtml'
 import '../blog-guide-typography.css'
 
 const formatDate=value=>value?new Date(value).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}):'MrSa Properties'
-const toArticle=row=>({...row,date:formatDate(row.published_at||row.created_at),readTime:`${Math.max(1,Math.ceil(String(row.content||'').split(/\s+/).filter(Boolean).length/200))} min read`,sections:null})
+const toArticle=row=>({...row,title:sentenceCaseHeading(row.title),date:formatDate(row.published_at||row.created_at),readTime:`${Math.max(1,Math.ceil(String(row.content||'').split(/\s+/).filter(Boolean).length/200))} min read`,sections:null})
 export default function BlogPage(){
  const {slug}=useParams()
  const categories=[
