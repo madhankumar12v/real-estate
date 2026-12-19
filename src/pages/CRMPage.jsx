@@ -392,7 +392,7 @@ export default function CRMPage({ user, profile }) {
         <div className="crm4-conversion"><div><span>Closed conversion</span><b>{stats.conversion.toFixed(1)}%</b></div><div className="crm4-track"><i style={{ width: Math.min(100, stats.conversion) + '%' }}/></div></div>
       </div>
       <div className="crm4-grid">
-        <article className="crm4-panel"><div className="crm4-section-title"><div><h2>Property inventory source</h2><p>Which supply channel generated property enquiries.</p></div><Building2 size={18}/></div>{renderBars(inventorySourceBreakdown)}</article>
+        <article className="crm4-panel"><div className="crm4-section-title"><div><h2>Property inventory source</h2><p>Which supply channel generated property enquiries.</p></div><BarChart3 size={18}/></div>{renderBars(inventorySourceBreakdown)}</article>
         <article className="crm4-panel"><div className="crm4-section-title"><div><h2>Enquiry sources</h2><p>Where your leads come from.</p></div><BarChart3 size={18}/></div>{renderBars(sourceBreakdown)}</article>
         <article className="crm4-panel"><div className="crm4-section-title"><div><h2>How customers heard about us</h2><p>Marketing channels selected in the enquiry form.</p></div><BarChart3 size={18}/></div>{renderBars(referralBreakdown)}</article>
         <article className="crm4-panel"><div className="crm4-section-title"><div><h2>City / Town demand</h2><p>Customer-selected location, then property location where available.</p></div><BarChart3 size={18}/></div>{renderBars(cityTownBreakdown)}</article>
