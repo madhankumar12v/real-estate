@@ -386,3 +386,35 @@ footer{padding-top:30px;padding-bottom:30px}
   .live-property-stat small{font-size:8px}
   .live-property-stat strong{font-size:17px}
 }
+
+
+/* Improve live-statistics readability without undoing the compact strip. */
+.live-property-stats-section{padding-top:19px;padding-bottom:20px}
+.live-property-stats-inner{gap:25px}
+.live-property-stats-heading .eyebrow{font-size:11px;letter-spacing:.1em}
+.live-property-stats-heading h2{font-size:clamp(21px,2.2vw,26px);margin:6px 0 5px}
+.live-property-stats-heading p{font-size:12px;line-height:1.55}
+.live-property-stats-grid{gap:12px}
+.live-property-stat{min-height:64px;padding:11px 13px;gap:3px 9px}
+.live-property-stat-icon{width:30px;height:30px}
+.live-property-stat small{font-size:11px;line-height:1.3}
+.live-property-stat strong{font-size:clamp(23px,2.2vw,28px)}
+.live-property-stat em{font-size:10px;line-height:1.3}
+.live-property-stats-footnote{font-size:10px;margin-top:6px}
+@media(max-width:760px){
+ .live-property-stats-heading h2{font-size:24px}
+ .live-property-stats-heading p{font-size:12px}
+}
+@media(max-width:560px){
+ .live-property-stats-section{padding:19px 13px}
+ .live-property-stat{padding:10px 4px 9px;gap:4px}
+ .live-property-stat-icon{width:25px;height:25px;font-size:15px}
+ .live-property-stat small{font-size:9px}
+ .live-property-stat strong{font-size:21px}
+ .live-property-stat em{font-size:8.5px}
+ .live-property-stats-footnote{font-size:9px}
+}
+@media(max-width:360px){
+ .live-property-stat strong{font-size:19px}
+ .live-property-stat small{font-size:8px}
+}
