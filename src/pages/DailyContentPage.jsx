@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ArrowLeft, BookOpen, MapPin, ShieldCheck, Sparkles, MessageSquareText } from 'lucide-react'
-import DailyContentAutomationPanel from './DailyContentAutomationPanel'
+import DailyContentAutomationPanel from './DailyContentAutomationPanel'\nimport DailyBlogPublishingPanel from './DailyBlogPublishingPanel'
 
 export default function DailyContentPage() {
   return <section className="section page-section">
@@ -14,7 +14,7 @@ export default function DailyContentPage() {
       <article><span><Sparkles size={17}/></span><b>Property &amp; brand stories</b><p>New approved listings, project highlights and MrSa explainers.</p></article>
       <article><span><MessageSquareText size={17}/></span><b>Engagement posts</b><p>Polls, questions, quizzes and genuine community discussions.</p></article>
     </div>
-    <DailyContentAutomationPanel/>
+    <DailyContentAutomationPanel/>\n    <DailyBlogPublishingPanel/>
     <style>{`
       .daily-content-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
       .daily-content-grid article{padding:14px;border:1px solid #e5ece7;border-radius:11px;background:#fff}
