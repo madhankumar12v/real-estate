@@ -89,3 +89,17 @@
  .hero-actions>.btn{width:100%;justify-content:center}
  .hero-seller-link{justify-content:center;text-align:center;padding:4px}
 }
+
+
+/* Property-owner conversion: explain the listing journey without duplicating the hero CTA. */
+.seller-conversion-section{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:clamp(24px,5vw,64px);width:min(1160px,calc(100% - 40px));margin:12px auto 48px;padding:clamp(24px,4vw,42px);border:1px solid #e2ebe6;border-radius:18px;background:linear-gradient(135deg,#f5faf6 0%,#fff 70%)}
+.seller-conversion-copy h2{margin:8px 0 10px;color:#263d50;font-size:clamp(25px,3vw,34px);line-height:1.2}
+.seller-conversion-copy p{max-width:480px;margin:0 0 18px;color:#647586;font-size:14px;line-height:1.7}
+.seller-conversion-copy .btn{min-height:44px}
+.seller-conversion-steps{display:grid;gap:10px}
+.seller-conversion-steps article{display:flex;align-items:flex-start;gap:13px;padding:13px 15px;border:1px solid #e7eee9;border-radius:12px;background:#fff}
+.seller-conversion-steps article>span{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:9px;background:#eef6f1;color:#287b68;font-size:12px;font-weight:800}
+.seller-conversion-steps b{display:block;margin:1px 0 4px;color:#263d50;font-size:13px}
+.seller-conversion-steps p{margin:0;color:#647586;font-size:11px;line-height:1.55}
+.new-pill{padding:5px 8px;font-size:9px;letter-spacing:.04em}
+@media(max-width:760px){.seller-conversion-section{grid-template-columns:1fr;width:calc(100% - 28px);margin:4px auto 34px;padding:22px 17px;gap:20px}.seller-conversion-copy h2{font-size:26px}.seller-conversion-copy p{font-size:13px}}
