@@ -61,7 +61,7 @@ export default function PropertyEnquiryPage(){
     'Interested in: '+(form.interest||'This property'),
     'Heard about MrSa Properties: '+(form.heard_about||'Not specified')
    ].join('\n')
-   const text='I am '+form.name.trim()+'. I am interested in '+property.title+' in '+property.city+'. Mobile: '+form.phone.trim()+'.\n'+enquiryDetails+'.\\n'+(form.message.trim()||'Please share more details.')
+   const text='I am '+form.name.trim()+'. I am interested in '+property.title+' in '+property.city+'. Mobile: '+form.phone.trim()+'.\n'+enquiryDetails+'\n'+(form.message.trim()||'Please share more details.')
    const destination=waLink('918838037689',text)
    setNotice('Enquiry saved. Opening WhatsApp…')
    if(whatsappWindow){
