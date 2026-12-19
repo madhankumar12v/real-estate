@@ -2636,3 +2636,65 @@ footer .footer-social-links a svg {
 .listing-trust-check-grid label{display:flex;align-items:center;gap:8px;font-size:13px}.listing-trust-check-grid input{accent-color:#26734e}
 .listing-trust-card-actions{display:flex;justify-content:space-between;gap:12px;align-items:flex-end;margin-top:14px}.listing-trust-card-actions label{display:grid;gap:5px;font-size:12px;color:#65736c}.listing-trust-card-actions select{min-width:220px;padding:9px;border:1px solid #d9e1dc;border-radius:8px;background:white}
 @media(max-width:640px){.property-trust-checks{grid-template-columns:1fr}.property-trust-source,.property-trust-progress{align-items:flex-start;flex-direction:column}.listing-trust-check-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.listing-trust-card-actions{align-items:stretch;flex-direction:column}.listing-trust-card-actions select{width:100%}}
+
+
+/* Mobile footer and call-to-action layout: prevent clipped text and overlap. */
+footer {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  width: 100%;
+  min-width: 0;
+  padding: 36px max(calc((100% - 1160px)/2), 5%);
+}
+footer > * { min-width: 0; max-width: 100%; }
+footer > p { margin: 4px 0; line-height: 1.65; overflow-wrap: anywhere; }
+footer > .footer-policy-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px 22px;
+  width: 100%;
+  margin: 14px 0;
+}
+footer > .footer-policy-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  white-space: normal;
+}
+footer > .footer-social-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  width: 100%;
+  margin: 8px 0;
+}
+footer > span { margin: 10px 0 0; padding-top: 14px; width: 100%; }
+.cta {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+}
+.cta > div { min-width: 0; max-width: 100%; }
+.cta h2, .cta p, .cta .eyebrow {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+@media (max-width: 700px) {
+  html, body, #root { max-width: 100%; overflow-x: clip; }
+  .cta { padding: 34px 22px; align-items: flex-start; }
+  .cta h2 { font-size: clamp(28px, 8vw, 36px); line-height: 1.2; }
+  .cta p { line-height: 1.6; }
+  footer { padding: 32px 22px; gap: 9px !important; }
+  footer > .footer-policy-links { gap: 16px 18px; }
+  footer > .footer-policy-links a { font-size: 13px; }
+  footer > .footer-social-links a { min-width: calc(50% - 4px); }
+}
