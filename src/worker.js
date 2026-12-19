@@ -74,7 +74,8 @@ async function publishInstagram(env,post,onContainerCreated){
   const imageUrl=new URL(post.image_url);
   if(imageUrl.protocol!=="https:") throw new Error("Instagram requires a publicly accessible HTTPS image URL.");
   const supabaseHost=new URL(env.SUPABASE_URL).hostname;
-  if(imageUrl.hostname!==supabaseHost) throw new Error("Instagram image conversion is currently restricted to MrSa's Supabase image storage domain.");
+  const publicSiteHost=new URL(SITE_ORIGIN).hostname;
+  if(imageUrl.hostname!==supabaseHost&&imageUrl.hostname!==publicSiteHost) throw new Error("Instagram image must be hosted on MrSa's public site or Supabase storage.");
   const imageCheck=await fetch(imageUrl.toString(),{method:"HEAD"});
   if(!imageCheck.ok) throw new Error("Instagram could not access the property image. Check that the image URL is public.");
   const contentType=(imageCheck.headers.get("content-type")||"").toLowerCase();
@@ -189,6 +190,65 @@ async function getEligibleAutoPropertyIds(env,listingIds){
   const photos=await serviceRequest(env,"listing_images?select=listing_id,url&listing_id=in.("+approvedIds.map(id=>encodeURIComponent(id)).join(",")+")");
   const photoIds=new Set((photos||[]).filter(row=>/^https:\/\//i.test(String(row.url||""))).map(row=>row.listing_id));
   return new Set(approvedIds.filter(id=>photoIds.has(id)));
+}
+
+async function enqueuePublishedBlogArticles(env){
+  const articles=await serviceRequest(env,"blog_articles?select=id,title,slug,category,excerpt,status,published_at&status=eq.published&order=published_at.asc&limit=1000");
+  if(!articles?.length)return {scanned:0,queued:0};
+  const ids=articles.map(article=>article.id);
+  const existing=await serviceRequest(env,"blog_social_posts?select=article_id,platform&article_id=in.("+ids.map(id=>encodeURIComponent(id)).join(",")+")");
+  const known=new Set((existing||[]).map(row=>row.article_id+"|"+row.platform));
+  const imageUrl=SITE_ORIGIN+"/mrsa-logo.png";
+  const rows=[];
+  for(const article of articles){
+    const articleUrl=SITE_ORIGIN+"/blog/"+encodeURIComponent(article.slug);
+    const summary=String(article.excerpt||"").trim();
+    const caption=[String(article.title||"MrSa Property Guide").trim(),summary,"Read the complete guide: "+articleUrl,"MrSa Properties · BUY • SELL • DISCOVER","#MrSaProperties #PropertyGuides #VelloreRealEstate #TamilNadu"].filter(Boolean).join("\n\n").slice(0,2200);
+    for(const platform of ["facebook","instagram"]){
+      if(known.has(article.id+"|"+platform))continue;
+      rows.push({article_id:article.id,platform,caption,image_url:imageUrl,article_url:articleUrl,status:"queued",attempt_count:0,next_attempt_at:new Date().toISOString()});
+    }
+  }
+  if(rows.length)await serviceRequest(env,"blog_social_posts",{method:"POST",prefer:"resolution=ignore-duplicates,return=minimal",body:rows});
+  return {scanned:articles.length,queued:rows.length};
+}
+
+async function publishOneBlogSocialPost(env,platform){
+  const now=new Date().toISOString();
+  const due=await serviceRequest(env,"blog_social_posts?select=id,article_id,platform,caption,image_url,article_url,attempt_count&platform=eq."+platform+"&status=in.(queued,failed)&attempt_count=lt.5&or=(next_attempt_at.is.null,next_attempt_at.lte."+encodeURIComponent(now)+")&order=created_at.asc&limit=1");
+  const selected=due?.[0];
+  if(!selected)return {platform,processed:0,empty:true};
+  const attempt=(Number(selected.attempt_count)||0)+1;
+  const claimed=await serviceRequest(env,"blog_social_posts?id=eq."+encodeURIComponent(selected.id)+"&status=in.(queued,failed)",{method:"PATCH",prefer:"return=representation",body:{status:"publishing",attempt_count:attempt,last_attempt_at:now,processing_started_at:now,last_error:null}});
+  if(!claimed?.length)return {platform,processed:0,claimed:false};
+  let result;
+  try{
+    result=platform==="facebook"?await publishFacebook(env,selected):await publishInstagram(env,selected,async containerId=>{
+      const saved=await serviceRequest(env,"blog_social_posts?id=eq."+encodeURIComponent(selected.id)+"&status=eq.publishing",{method:"PATCH",prefer:"return=representation",body:{ig_container_id:containerId}});
+      if(!saved?.length)throw new Error("Instagram container ID could not be saved to the blog publishing record.");
+    });
+  }catch(error){
+    const message=String(error?.message||"Blog social publishing failed.").slice(0,1000);
+    const uncertain=Boolean(error?.uncertain||error?.reviewRequired);
+    const retryMinutes=[30,60,120,240];
+    await serviceRequest(env,"blog_social_posts?id=eq."+encodeURIComponent(selected.id)+"&status=eq.publishing",{method:"PATCH",body:{status:uncertain?"review_required":"failed",last_error:message,next_attempt_at:uncertain?now:new Date(Date.now()+(retryMinutes[Math.min(attempt-1,3)]||240)*60000).toISOString(),processing_started_at:null}}).catch(()=>{});
+    return {platform,processed:1,status:uncertain?"review_required":"failed",error:message,articleId:selected.article_id};
+  }
+  const patch=platform==="facebook"?{status:"published",fb_media_id:result.mediaId,fb_post_id:result.postId,permalink:result.permalink,published_at:new Date().toISOString(),last_error:null,processing_started_at:null}:{status:"published",ig_container_id:result.containerId,ig_media_id:result.mediaId,permalink:result.permalink,published_at:new Date().toISOString(),last_error:null,processing_started_at:null};
+  const saved=await serviceRequest(env,"blog_social_posts?id=eq."+encodeURIComponent(selected.id)+"&status=eq.publishing",{method:"PATCH",prefer:"return=representation",body:patch});
+  if(!saved?.length){
+    await serviceRequest(env,"blog_social_posts?id=eq."+encodeURIComponent(selected.id)+"&status=eq.publishing",{method:"PATCH",body:{status:"review_required",last_error:"Meta accepted the blog post, but MrSa could not confirm its saved post ID. Verify Meta before retrying.",processing_started_at:null}}).catch(()=>{});
+    return {platform,processed:1,published:true,reviewRequired:true,articleId:selected.article_id};
+  }
+  return {platform,processed:1,published:true,articleId:selected.article_id,permalink:result.permalink||null};
+}
+
+async function runBlogSocialPublishing(env){
+  if(!env.SUPABASE_SERVICE_ROLE_KEY)return {enabled:false,reason:"service_role_not_configured"};
+  const queued=await enqueuePublishedBlogArticles(env);
+  const facebook=await publishOneBlogSocialPost(env,"facebook");
+  const instagram=await publishOneBlogSocialPost(env,"instagram");
+  return {enabled:true,queued,published:[facebook,instagram],rule:"one-time per blog article and platform; no property cooldown"};
 }
 
 async function publishOneForPlatform(env,table,platform,{force=false}={}){
@@ -1424,7 +1484,7 @@ export default {
     // reconciliation cannot consume the publishing cycle's subrequest budget.
     // The cron trigger remains every minute; each selected slot repeats every 15 minutes.
     const slot=clock.minute%15;
-    if(![0,2,4,6,8,10].includes(slot))return;
+    if(![0,2,4,6,8,10,12].includes(slot))return;
     ctx.waitUntil((async()=>{
       if(slot===0){
         try{const cycle=await runSocialAutomation(env);console.log("MrSa automatic publishing cycle:",JSON.stringify(cycle));}
@@ -1454,6 +1514,11 @@ export default {
       if(slot===10){
         try{const leadSync=await syncInstagramCommentLeads(env);console.log("MrSa Instagram comment lead sync:",JSON.stringify(leadSync));}
         catch(error){console.error("MrSa Instagram comment lead sync:",error?.message||error);}
+        return;
+      }
+      if(slot===12){
+        try{const blogSocial=await runBlogSocialPublishing(env);console.log("MrSa one-time blog social publishing:",JSON.stringify(blogSocial));}
+        catch(error){console.error("MrSa blog social publishing:",error?.message||error);}
       }
     })().catch(error=>console.error("MrSa scheduled workload:",error?.message||error)));
   },
