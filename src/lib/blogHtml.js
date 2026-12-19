@@ -8,8 +8,7 @@ function sentenceCaseHeading(value=''){
  let result=text.toLocaleLowerCase('en-IN')
  result=result.charAt(0).toLocaleUpperCase('en-IN')+result.slice(1)
  for(const term of PRESERVED_TERMS){
-  const pattern=new RegExp('\\\\b'+term.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\$&')+'\\\\b','gi')
-  result=result.replace(pattern,term)
+  result=result.replace(new RegExp('\\b'+term+'\\b','gi'),term)
  }
  return result
 }
