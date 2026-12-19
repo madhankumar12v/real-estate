@@ -46,7 +46,7 @@ export default function AdminBlogPage() {
  const visible=articles.filter(article=>filter==='all'||article.status===filter)
  return <section className="section page-section admin-blog-page">
   <span className="eyebrow">CONTENT & SEO</span><h1>Daily Blog Manager</h1>
-  <p className="muted">Create one useful property guide at a time. Save drafts, review the content, then publish when it is ready. Publishing updates the public Property Guides page.</p>
+  <p className="muted">Create one useful property guide at a time. Save drafts, review the content, then publish when it is ready. Publishing updates the public Property Guides page and automatically shares each newly published article once to Facebook and Instagram. Editing an already-published article will not create another social post.</p>
   {message&&<p className="notice" role="status">{message}</p>}
   <form className="form-card admin-blog-form" onSubmit={event=>event.preventDefault()}>
    <div className="section-heading"><div><h2>{editingId?'Edit article':'Write a new article'}</h2><p className="muted">Complete the article and SEO details before publishing.</p></div></div>
