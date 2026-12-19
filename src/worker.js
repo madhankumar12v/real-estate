@@ -69,6 +69,18 @@ async function graphPost(url,params){
   }
   return data;
 }
+const MRSA_BRAND_SIGNATURE = "MrSa Properties\nYour Local Property Guide\nBuild assets • Grow wealth • Create your future";
+function withMrSaBrandSignature(value, maxLength = 5000) {
+  const body = String(value || "").trim();
+  if (body.includes(MRSA_BRAND_SIGNATURE)) return body.slice(0, maxLength);
+  const suffix = "\n\n" + MRSA_BRAND_SIGNATURE;
+  const available = Math.max(0, maxLength - suffix.length);
+  const trimmed = body.length > available
+    ? body.slice(0, Math.max(0, available - 1)).trimEnd() + "…"
+    : body;
+  return (trimmed + suffix).slice(0, maxLength);
+}
+
 async function publishInstagram(env,post,onContainerCreated){
   if(!env.INSTAGRAM_ACCESS_TOKEN||!env.INSTAGRAM_ACCOUNT_ID) throw new Error("Instagram publishing is not configured. Add INSTAGRAM_ACCESS_TOKEN and INSTAGRAM_ACCOUNT_ID as Cloudflare secrets/variables.");
   const imageUrl=new URL(post.image_url);
@@ -105,7 +117,7 @@ async function publishInstagram(env,post,onContainerCreated){
     }
   }
   const base="https://graph.facebook.com/"+(env.INSTAGRAM_GRAPH_API_VERSION||API_VERSION);
-  const createParams=new URLSearchParams({image_url:instagramImageUrl,caption:post.caption,access_token:env.INSTAGRAM_ACCESS_TOKEN});
+  const createParams=new URLSearchParams({image_url:instagramImageUrl,caption:withMrSaBrandSignature(post.caption,2200),access_token:env.INSTAGRAM_ACCESS_TOKEN});
   const container=await graphPost(base+"/"+env.INSTAGRAM_ACCOUNT_ID+"/media",createParams);
   if(!container.id) throw new Error("Meta did not return a media container ID.");
   if(onContainerCreated){
@@ -156,7 +168,7 @@ async function publishFacebook(env,post){
   const contentType=(imageCheck.headers.get("content-type")||"").toLowerCase();
   if(!contentType.startsWith("image/jpeg")&&!contentType.startsWith("image/png")) throw new Error("Facebook photo publishing requires a JPG/JPEG or PNG image. This listing image is "+(contentType||"an unknown format")+".");
   const base="https://graph.facebook.com/"+(env.FACEBOOK_GRAPH_API_VERSION||API_VERSION);
-  const params=new URLSearchParams({url:post.image_url,caption:post.caption,access_token:env.FACEBOOK_PAGE_ACCESS_TOKEN});
+  const params=new URLSearchParams({url:post.image_url,caption:withMrSaBrandSignature(post.caption,5000),access_token:env.FACEBOOK_PAGE_ACCESS_TOKEN});
   const published=await graphPost(base+"/"+env.FACEBOOK_PAGE_ID+"/photos",params);
   const mediaId=published.id||null;
   const postId=published.post_id||mediaId;
@@ -203,7 +215,7 @@ async function enqueuePublishedBlogArticles(env){
   for(const article of articles){
     const articleUrl=SITE_ORIGIN+"/blog/"+encodeURIComponent(article.slug);
     const summary=String(article.excerpt||"").trim();
-    const caption=[String(article.title||"MrSa Property Guide").trim(),summary,"Read the complete guide: "+articleUrl,"MrSa Properties · BUY • SELL • DISCOVER","#MrSaProperties #PropertyGuides #VelloreRealEstate #TamilNadu"].filter(Boolean).join("\n\n").slice(0,2200);
+    const caption=withMrSaBrandSignature([String(article.title||"MrSa Property Guide").trim(),summary,"Read the complete guide: "+articleUrl,"#MrSaProperties #PropertyGuides #VelloreRealEstate #TamilNadu"].filter(Boolean).join("\n\n"),2200);
     for(const platform of ["facebook","instagram"]){
       if(known.has(article.id+"|"+platform))continue;
       rows.push({article_id:article.id,platform,caption,image_url:imageUrl,article_url:articleUrl,status:"queued",attempt_count:0,next_attempt_at:new Date().toISOString()});
@@ -732,7 +744,7 @@ async function generateDailyContentPost(env){
   const topic=DAILY_CONTENT_TOPICS[dayNumber%DAILY_CONTENT_TOPICS.length];
   const propertyUrl="https://mrsa.mrsaproperties.workers.dev/property/"+encodeURIComponent(listing.id);
   const location=[listing.locality,listing.city].filter(Boolean).join(", ")||"Vellore region";
-  const caption=topic.title+"\n\n"+topic.body+"\n\nMrSa property spotlight: "+String(listing.title||"Approved property")+" · "+location+".\nExplore property details: "+propertyUrl+"\n\nVerify documents and visit the site before making a decision.\n\n#MrSaProperties #VelloreRealEstate #PropertyAwareness #TamilNadu";
+  const caption=withMrSaBrandSignature(topic.title+"\n\n"+topic.body+"\n\nMrSa property spotlight: "+String(listing.title||"Approved property")+" · "+location+".\nExplore property details: "+propertyUrl+"\n\nVerify documents and visit the site before making a decision.\n\n#MrSaProperties #VelloreRealEstate #PropertyAwareness #TamilNadu",5000);
   const rows=await serviceRequest(env,"daily_content_posts",{method:"POST",prefer:"return=representation",body:{
     publish_date:today,topic_key:topic.key,title:topic.title,caption,image_url:listing.publicImage,website_url:propertyUrl,listing_id:listing.id,scheduled_at:new Date().toISOString(),
     facebook_status:"queued",instagram_status:"queued"
