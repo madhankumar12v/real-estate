@@ -24,7 +24,7 @@ export default function BuyerTrustPanel({ listing }) {
   useEffect(() => {
     let active = true
     supabase.from('listing_trust_badges')
-      .select('contact_checked,location_checked,photos_checked,price_area_checked,documents_reviewed,site_visit_completed,public_reviewed_at')
+      .select('contact_checked,location_checked,photos_checked,price_area_checked,documents_reviewed,site_visit_completed,public_reviewed_at,availability_confirmed_at')
       .eq('listing_id', listing.id).maybeSingle()
       .then(({ data, error }) => {
         if (!active) return
@@ -36,6 +36,7 @@ export default function BuyerTrustPanel({ listing }) {
   }, [listing.id])
 
   const completed = checks.filter(([key]) => badge?.[key]).length
+  const availabilityConfirmedAt = badge?.availability_confirmed_at ? new Date(badge.availability_confirmed_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : null
   const reviewedAt = badge?.public_reviewed_at
     ? new Date(badge.public_reviewed_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
     : null
@@ -47,6 +48,7 @@ export default function BuyerTrustPanel({ listing }) {
         <p>Transparent information to help you make your own checks.</p></div>
     </div>
     <div className="property-trust-source"><span>Listing source</span><strong>{sourceLabels[listing.listing_source] || 'Source not classified'}</strong></div>
+    <div className="property-trust-source"><span>Availability last confirmed</span><strong>{availabilityConfirmedAt || 'Not confirmed yet'}</strong></div>
     {loaded && badge ? <>
       <div className="property-trust-progress"><strong>{completed} of {checks.length} checks recorded</strong><span>{reviewedAt ? 'Review updated ' + reviewedAt : 'Review date not recorded'}</span></div>
       <ul className="property-trust-checks">{checks.map(([key, label]) => <li key={key}><span className={badge[key] ? 'trust-check-done' : 'trust-check-pending'}>{badge[key] ? '✓' : '—'}</span>{label}<b>{badge[key] ? 'Checked' : 'Not checked'}</b></li>)}</ul>
