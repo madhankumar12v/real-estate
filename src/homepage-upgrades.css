@@ -103,3 +103,51 @@
 .seller-conversion-steps p{margin:0;color:#647586;font-size:11px;line-height:1.55}
 .new-pill{padding:5px 8px;font-size:9px;letter-spacing:.04em}
 @media(max-width:760px){.seller-conversion-section{grid-template-columns:1fr;width:calc(100% - 28px);margin:4px auto 34px;padding:22px 17px;gap:20px}.seller-conversion-copy h2{font-size:26px}.seller-conversion-copy p{font-size:13px}}
+
+
+/* Site-wide compact spacing: reduce oversized blank areas without changing layout structure. */
+.hero-light{min-height:0;padding-top:clamp(34px,4vw,50px);padding-bottom:clamp(30px,3.5vw,44px);gap:clamp(24px,3vw,38px)}
+.hero-light h1{margin:12px 0}
+.hero-light .search-panel-simple{margin-top:18px}
+.hero-actions{margin-top:14px}
+.hero-trust{margin-top:16px}
+.section{padding-top:clamp(38px,4vw,52px);padding-bottom:clamp(38px,4vw,52px)}
+.section-heading{margin-bottom:20px}
+.section h2{margin:7px 0;font-size:clamp(26px,2.5vw,32px)}
+.section-heading .muted,.section-heading p{margin-top:6px}
+.live-property-stats-inner{padding-top:28px;padding-bottom:28px}
+.live-property-stats-heading{margin-bottom:18px}
+.live-property-stats-grid{gap:14px}
+.featured-properties-section,.latest-properties-section{padding-top:42px;padding-bottom:42px}
+.property-grid{gap:16px}
+.property-card .card-body{padding:15px}
+.card-image{height:195px}
+.card-body h3{font-size:18px;margin:6px 0}
+.card-meta{padding-top:10px;margin-top:11px}
+.category-section,.locality-links-section,.how-it-works-section{padding-top:40px;padding-bottom:40px}
+.seller-conversion-section{margin-top:4px;margin-bottom:36px;padding:clamp(22px,3vw,32px)}
+.cta{padding-top:36px;padding-bottom:36px}
+footer{padding-top:30px;padding-bottom:30px}
+@media(max-width:900px){
+ .hero-light{gap:22px}
+ .section{padding-top:38px;padding-bottom:38px}
+ .property-grid{gap:14px}
+}
+@media(max-width:620px){
+ .hero-light{padding-top:28px;padding-bottom:26px;gap:18px}
+ .hero-light h1{margin:9px 0}
+ .hero-light .search-panel-simple{margin-top:14px}
+ .hero-trust{margin-top:13px}
+ .section{padding:30px 17px}
+ .section-heading{margin-bottom:16px}
+ .section h2{font-size:25px}
+ .live-property-stats-inner{padding-top:20px;padding-bottom:20px}
+ .featured-properties-section,.latest-properties-section{padding-top:30px;padding-bottom:30px}
+ .category-section,.locality-links-section,.how-it-works-section{padding-top:30px;padding-bottom:30px}
+ .property-grid{gap:12px}
+ .card-image{height:190px}
+ .card-body{padding:14px}
+ .seller-conversion-section{margin-bottom:28px}
+ .cta{padding-top:28px;padding-bottom:28px}
+ footer{padding-top:26px;padding-bottom:26px}
+}
