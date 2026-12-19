@@ -2698,3 +2698,37 @@ footer > span { margin: 10px 0 0; padding-top: 14px; width: 100%; }
   footer > .footer-policy-links a { font-size: 13px; }
   footer > .footer-social-links a { min-width: calc(50% - 4px); }
 }
+
+
+/* Final footer spacing and alignment correction */
+footer{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  grid-template-areas:
+    "brand disclaimer"
+    "tagline disclaimer"
+    "social social"
+    "policies policies"
+    "copyright copyright"!important;
+  column-gap:32px!important;
+  row-gap:5px!important;
+  align-items:start!important;
+  padding:24px max(calc((100% - 1160px)/2),5%) 18px!important;
+  text-align:left!important;
+}
+footer>.footer-brand{grid-area:brand!important;margin:0!important;align-self:end!important}
+footer>p:not(.tiny){grid-area:tagline!important;margin:2px 0 0!important;line-height:1.45!important}
+footer>p.tiny{grid-area:disclaimer!important;justify-self:end!important;align-self:center!important;max-width:440px!important;margin:0!important;text-align:right!important;line-height:1.5!important}
+footer>.footer-social-links{grid-area:social!important;justify-self:start!important;align-self:start!important;width:100%!important;max-width:1160px!important;flex-wrap:wrap!important;justify-content:flex-start!important;gap:8px!important;margin:12px auto 2px!important}
+footer .footer-social-links a{min-height:36px!important;padding:7px 12px!important}
+footer>.footer-policy-links{grid-area:policies!important;justify-content:flex-start!important;align-items:center!important;gap:8px 20px!important;margin:4px auto 0!important;padding:0!important}
+footer .footer-policy-links a{padding:3px 0!important;line-height:1.35!important}
+footer>span{grid-area:copyright!important;justify-self:stretch!important;margin:8px auto 0!important;padding-top:10px!important;line-height:1.4!important}
+@media(max-width:700px){
+ footer{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"brand" "tagline" "disclaimer" "social" "policies" "copyright"!important;row-gap:5px!important;padding:20px 18px 16px!important}
+ footer>p.tiny{justify-self:start!important;text-align:left!important;max-width:100%!important;margin-top:4px!important}
+ footer>.footer-social-links{margin:8px 0 0!important;gap:7px!important}
+ footer>.footer-policy-links{margin:5px 0 0!important;gap:8px 15px!important}
+ footer .footer-policy-links a{font-size:12px!important}
+ footer>span{margin-top:7px!important}
+}
