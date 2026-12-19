@@ -30,7 +30,7 @@ export default function PropertyEnquiryPage(){
  const submit=async e=>{
   e.preventDefault()
   if(busy||!property)return
-  const digits=form.phone.replace(/\\D/g,'')
+  const digits=form.phone.replace(/\D/g,'')
   if(digits.length<7||digits.length>15){setNotice('Please enter a valid mobile number.');return}
 
   // Open the tab during the click event so the browser does not block WhatsApp after the database request.
@@ -60,8 +60,8 @@ export default function PropertyEnquiryPage(){
     'Budget range: '+(form.budget_range||'Not specified'),
     'Interested in: '+(form.interest||'This property'),
     'Heard about MrSa Properties: '+(form.heard_about||'Not specified')
-   ].join('\\n')
-   const text='I am '+form.name.trim()+'. I am interested in '+property.title+' in '+property.city+'. Mobile: '+form.phone.trim()+'.\\n'+enquiryDetails+'.\\n'+(form.message.trim()||'Please share more details.')
+   ].join('\n')
+   const text='I am '+form.name.trim()+'. I am interested in '+property.title+' in '+property.city+'. Mobile: '+form.phone.trim()+'.\n'+enquiryDetails+'.\\n'+(form.message.trim()||'Please share more details.')
    const destination=waLink('918838037689',text)
    setNotice('Enquiry saved. Opening WhatsApp…')
    if(whatsappWindow){
