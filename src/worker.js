@@ -1180,7 +1180,7 @@ function seoUnavailableResponse(contentType){
 async function renderVideosSeo(assetsResponse){
   const canonical=SITE_ORIGIN+"/videos";
   const title="Property Videos | MrSa Properties";
-  const description="Watch public property walkthroughs, plot updates and real-estate videos from MrSa Wealth Properties across Vellore and nearby towns.";
+  const description="Watch property walkthroughs, plot updates and real-estate videos from MrSa Properties, Your Local Property Guide, across Vellore and nearby towns.";
   const data={"@context":"https://schema.org","@type":"CollectionPage","@id":canonical+"#webpage","url":canonical,"name":title,"description":description,"inLanguage":"en-IN","publisher":{"@id":SITE_ORIGIN+"/#organization"}};
   let html=await assetsResponse.text();
   html=html.replace(/<title>[^]*?<\/title>/i,"<title>"+escapeHtml(title)+"</title>");
