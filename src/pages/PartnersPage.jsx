@@ -16,7 +16,7 @@ export default function PartnersPage({ user, profile }) {
       supabase.from('partners').select('id,name,slug,is_active,created_at').order('name'),
       (() => {
         let q = supabase.from('listings')
-          .select('id,title,city,status,created_at,partner_id,partners(name)')
+          .select('id,title,city,status,created_at,partner_id,listing_source,partners(name)')
           .order('created_at', { ascending: false }).limit(300)
         if (!admin) q = q.eq('user_id', user.id)
         return q
@@ -70,7 +70,7 @@ export default function PartnersPage({ user, profile }) {
     </div>
     {!busy && <div className="dashboard-list">
       {listings.map(item => <article className="dashboard-row partner-listing-row" key={item.id}>
-        <div className="row-grow"><b>{item.title}</b><p className="muted">{item.city} · {item.partners?.name || 'No channel partner attribution'}</p></div>
+        <div className="row-grow"><b>{item.title}</b><p className="muted">{item.city} · {item.partners?.name || 'No channel partner attribution'} · {({ mrsa_direct: 'MrSa direct', owner_direct: 'Property owner', builder_direct: 'Builder / developer', channel_partner: 'Channel partner' })[item.listing_source] || 'Source not classified'}</p></div>
         <span className={`status status-${item.status}`}>{item.status}</span>
         {admin && item.status === 'pending' && <span className="tiny"><Clock3 size={13}/> Awaiting review</span>}
       </article>)}
