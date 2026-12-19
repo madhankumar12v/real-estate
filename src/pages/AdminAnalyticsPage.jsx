@@ -106,7 +106,7 @@ export default function AdminAnalyticsPage() {
     setError('')
     try {
       const [listings, enquiries, profiles, partners, views] = await Promise.all([
-        supabase.from('listings').select('id,title,status,property_type,created_at,partner_id,listing_tag,city'),
+        supabase.from('listings').select('id,title,status,property_type,created_at,partner_id,listing_source,listing_tag,city'),
         supabase.from('enquiries').select('id,listing_id,created_at,status,assigned_to,city_town,listings(id,title,city,property_type)'),
         supabase.from('profiles').select('id,role,created_at'),
         supabase.from('partners').select('id,name,is_active'),
@@ -178,6 +178,13 @@ export default function AdminAnalyticsPage() {
       }
     })
   }, [data])
+
+  const inventorySources = useMemo(() => {
+    const labels = { mrsa_direct: 'MrSa direct', owner_direct: 'Property owner', builder_direct: 'Builder / developer', channel_partner: 'Channel partner' }
+    const counts = {}
+    filtered.listings.forEach(row => { const key = labels[row.listing_source] || 'Legacy / unclassified'; counts[key] = (counts[key] || 0) + 1 })
+    return Object.entries(counts).map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value)
+  }, [filtered])
 
   const propertyTypes = useMemo(() => {
     const counts = {}
@@ -269,6 +276,9 @@ export default function AdminAnalyticsPage() {
       ['Monthly activity', 'Enquiries', 'New listings'],
       ...monthly.map(row => [row.label, row.enquiries, row.listings]),
       [],
+      ['Inventory source', 'Listings'],
+      ...inventorySources.map(row => [row.label, row.value]),
+      [],
       ['Property type', 'Listings'],
       ...propertyTypes.map(row => [row.label, row.value]),
       [],
@@ -352,6 +362,9 @@ export default function AdminAnalyticsPage() {
         </Panel>
         <Panel title="Channel partner leaderboard" subtitle="Ranked by enquiries, then active property listings" icon={Users} className="analytics-panel-wide analytics-panel-partners">
           {partnerPerformance.length ? <div className="analytics-partner-table"><div className="analytics-table-head"><span>CHANNEL PARTNER</span><span>STATUS</span><span>PROPERTIES</span><span>ENQUIRIES</span></div>{partnerPerformance.map((partner, index) => <div className="analytics-partner-row" key={partner.id}><span className="analytics-partner-name"><i>{String(index + 1).padStart(2, '0')}</i><b>{partner.name}</b></span><span><em className={partner.active ? 'partner-active' : 'partner-inactive'}>{partner.active ? 'Active' : 'Inactive'}</em></span><strong>{count(partner.properties)}</strong><strong>{count(partner.enquiries)}</strong></div>)}</div> : <div className="analytics-empty-state">No channel partners found.</div>}
+        </Panel>
+        <Panel title="Inventory source mix" subtitle={'Direct, owner, builder and partner supply · ' + label} icon={Building2} className="analytics-panel-half">
+          {inventorySources.length ? <HorizontalBars rows={inventorySources}/> : <div className="analytics-empty-state">No listing source data in this period.</div>}
         </Panel>
         <Panel title="Property listing distribution" subtitle={'Sale listings by property type · ' + label} icon={Building2} className="analytics-panel-half">
           {propertyTypes.length ? <Donut rows={propertyTypes} total={filtered.listings.length}/> : <div className="analytics-empty-state">No sale listings in this period.</div>}

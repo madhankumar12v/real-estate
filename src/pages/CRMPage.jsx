@@ -43,6 +43,9 @@ const downloadReport = (rows, agents, periodLabel) => {
     ['Enquiry source', 'Count'],
     ...Object.entries(rows.reduce((acc, row) => { const key = row.source || 'Unknown'; acc[key] = (acc[key] || 0) + 1; return acc }, {})),
     [],
+    ['Property inventory source', 'Enquiries'],
+    ...Object.entries(rows.reduce((acc, row) => { const key = ({ mrsa_direct: 'MrSa direct', owner_direct: 'Property owner', builder_direct: 'Builder / developer', channel_partner: 'Channel partner' })[row.listings?.listing_source] || (row.listing_id ? 'Legacy / unclassified' : 'General enquiry'); acc[key] = (acc[key] || 0) + 1; return acc }, {})),
+    [],
     ['City / Town', 'Count'],
     ...Object.entries(rows.reduce((acc, row) => { const key = row.city_town || row.listings?.city || 'Not specified'; acc[key] = (acc[key] || 0) + 1; return acc }, {})),
     [],
@@ -101,7 +104,7 @@ export default function CRMPage({ user, profile }) {
       const pageSize = 500
       while (true) {
         let request = supabase.from('enquiries')
-          .select('id,listing_id,buyer_name,buyer_phone,city_town,budget_range,interest,heard_about,message,source,status,assigned_to,created_at,updated_at,follow_up_at,listings(title,city,property_type)')
+          .select('id,listing_id,buyer_name,buyer_phone,city_town,budget_range,interest,heard_about,message,source,status,assigned_to,created_at,updated_at,follow_up_at,listings(title,city,property_type,listing_source)')
           .order('created_at', { ascending: false })
           .range(from, from + pageSize - 1)
         if (!admin) request = request.eq('assigned_to', user.id)
@@ -147,6 +150,7 @@ export default function CRMPage({ user, profile }) {
   const overdue = rows.filter(row => row.follow_up_at && new Date(row.follow_up_at) < now && !['closed', 'not_interested'].includes(normaliseStage(row.status)))
   const upcoming = rows.filter(row => row.follow_up_at && new Date(row.follow_up_at) >= now && new Date(row.follow_up_at) <= new Date(now.getTime() + 7 * 86400000) && !['Closed', 'Not_interested', 'closed', 'not_interested'].includes(normaliseStage(row.status))).sort((a, b) => new Date(a.follow_up_at) - new Date(b.follow_up_at))
   const sourceBreakdown = Object.entries(periodRows.reduce((acc, row) => { const key = row.source || 'Unknown'; acc[key] = (acc[key] || 0) + 1; return acc }, {})).sort((a, b) => b[1] - a[1])
+  const inventorySourceBreakdown = Object.entries(periodRows.reduce((acc, row) => { const key = ({ mrsa_direct: 'MrSa direct', owner_direct: 'Property owner', builder_direct: 'Builder / developer', channel_partner: 'Channel partner' })[row.listings?.listing_source] || (row.listing_id ? 'Legacy / unclassified' : 'General enquiry'); acc[key] = (acc[key] || 0) + 1; return acc }, {})).sort((a, b) => b[1] - a[1])
   const referralBreakdown = Object.entries(periodRows.reduce((acc, row) => { const key = row.heard_about || 'Not specified'; acc[key] = (acc[key] || 0) + 1; return acc }, {})).sort((a, b) => b[1] - a[1])
   const cityTownBreakdown = Object.entries(periodRows.reduce((acc, row) => { const key = row.city_town || row.listings?.city || 'Not specified'; acc[key] = (acc[key] || 0) + 1; return acc }, {})).sort((a, b) => b[1] - a[1]).slice(0, 6)
   const typeBreakdown = Object.entries(periodRows.reduce((acc, row) => { const key = row.listings?.property_type || 'General enquiry'; acc[key] = (acc[key] || 0) + 1; return acc }, {})).sort((a, b) => b[1] - a[1]).slice(0, 6)
@@ -341,7 +345,7 @@ export default function CRMPage({ user, profile }) {
   }
 
   const periodLabel = period === 'all' ? 'All available records' : 'Last ' + (period === '7d' ? '7' : period === '30d' ? '30' : '90') + ' days'
-  const maxBar = Math.max(1, ...[...cityTownBreakdown, ...typeBreakdown, ...sourceBreakdown].map(item => item[1]))
+  const maxBar = Math.max(1, ...[...cityTownBreakdown, ...typeBreakdown, ...sourceBreakdown, ...inventorySourceBreakdown].map(item => item[1]))
   const renderBars = items => items.length ? <div className="crm4-bars">{items.map(([label, value]) => <div className="crm4-bar-row" key={label}><span title={label}>{label}</span><div className="crm4-track"><i style={{ width: (value / maxBar * 100) + '%' }}/></div><b>{value}</b></div>)}</div> : <p className="crm4-empty-note">No records for this period.</p>
 
   return <section className="section page-section crm4">
@@ -388,6 +392,7 @@ export default function CRMPage({ user, profile }) {
         <div className="crm4-conversion"><div><span>Closed conversion</span><b>{stats.conversion.toFixed(1)}%</b></div><div className="crm4-track"><i style={{ width: Math.min(100, stats.conversion) + '%' }}/></div></div>
       </div>
       <div className="crm4-grid">
+        <article className="crm4-panel"><div className="crm4-section-title"><div><h2>Property inventory source</h2><p>Which supply channel generated property enquiries.</p></div><BarChart3 size={18}/></div>{renderBars(inventorySourceBreakdown)}</article>
         <article className="crm4-panel"><div className="crm4-section-title"><div><h2>Enquiry sources</h2><p>Where your leads come from.</p></div><BarChart3 size={18}/></div>{renderBars(sourceBreakdown)}</article>
         <article className="crm4-panel"><div className="crm4-section-title"><div><h2>How customers heard about us</h2><p>Marketing channels selected in the enquiry form.</p></div><BarChart3 size={18}/></div>{renderBars(referralBreakdown)}</article>
         <article className="crm4-panel"><div className="crm4-section-title"><div><h2>City / Town demand</h2><p>Customer-selected location, then property location where available.</p></div><BarChart3 size={18}/></div>{renderBars(cityTownBreakdown)}</article>
