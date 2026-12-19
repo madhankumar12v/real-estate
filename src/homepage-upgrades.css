@@ -191,3 +191,37 @@ footer{padding-top:30px;padding-bottom:30px}
  .homepage-faq-list{grid-template-columns:1fr;gap:8px}
  .homepage-faq-item summary{font-size:12px;padding-top:13px;padding-bottom:13px}
 }
+
+
+/* Keep the New listing badge compact so property photos remain fully visible. */
+.property-card .card-image{position:relative}
+.property-card .new-pill{
+  position:absolute!important;
+  top:46px!important;
+  left:12px!important;
+  right:auto!important;
+  bottom:auto!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:max-content!important;
+  min-width:0!important;
+  max-width:calc(100% - 24px)!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:6px 10px!important;
+  overflow:visible!important;
+  border:0!important;
+  border-radius:999px!important;
+  background:#176b4b!important;
+  color:#fff!important;
+  box-shadow:0 2px 8px rgba(0,0,0,.18)!important;
+  font-size:10px!important;
+  font-weight:800!important;
+  line-height:1.2!important;
+  letter-spacing:.02em!important;
+  white-space:nowrap!important;
+  text-transform:uppercase!important;
+  pointer-events:none!important;
+}
