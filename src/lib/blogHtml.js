@@ -2,7 +2,7 @@ const ALLOWED_TAGS = new Set(['P','DIV','BR','STRONG','B','EM','I','U','H2','H3'
 
 const PRESERVED_TERMS = ['Vellore','Tamil Nadu','Patta','Chitta','Chennai','Gudiyatham','Ranipet','Arcot','Walajah','Sholinghur','Arni','Anaicut','DTCP','CMDA','RERA','TNRERA','EC','PAN','GST','Aadhaar','NOC','FMB','OSR','RCC'];
 
-function sentenceCaseHeading(value = '') {
+export function sentenceCaseHeading(value = '') {
   const text = String(value || '').trim();
   if (!text || text !== text.toLocaleUpperCase('en-IN') || !/[A-Z]/.test(text)) return value;
   let result = text.toLocaleLowerCase('en-IN');
