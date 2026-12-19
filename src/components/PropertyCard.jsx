@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { MapPin, ArrowUpRight, Heart, Share2, CalendarDays, Images } from 'lucide-react'
+import { MapPin, ArrowUpRight, Heart, Share2, CalendarDays, Images, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { placeholder, money } from '../lib/helpers'
 import { getFavorites, toggleFavorite } from '../lib/favorites'
