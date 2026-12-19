@@ -1354,8 +1354,8 @@ async function renderLocalitySeo(request,env,assetsResponse,slug){
   }
   if(!rows?.length) return new Response("No current approved listings for this location",{status:404,headers:{"Content-Type":"text/plain; charset=utf-8","X-Robots-Tag":"noindex, nofollow"}});
   const canonical=SITE_ORIGIN+"/properties-in/"+slug;
-  const title="Properties for Sale in "+location+" | MrSa Properties";
-  const description="Explore admin-reviewed plots, land, homes and commercial properties for sale in "+location+", Tamil Nadu. View current listings and enquire with MrSa Properties.";
+  const title="Plots & Properties for Sale in "+location+" | MrSa Properties";
+  const description="Explore admin-reviewed residential plots, land, houses, villas, apartments and commercial property opportunities in "+location+", Tamil Nadu. Compare listing details and enquire with MrSa Properties, Your Local Property Guide.";
   const data={
     "@context":"https://schema.org","@type":"CollectionPage","@id":canonical+"#webpage",
     "url":canonical,"name":title,"description":description,"inLanguage":"en-IN",
