@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, MapPin, Search } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { sanitizeBlogHtml } from '../lib/blogHtml'
+import '../blog-guide-typography.css'
 
 const formatDate=value=>value?new Date(value).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}):'MrSa Properties'
 const toArticle=row=>({...row,date:formatDate(row.published_at||row.created_at),readTime:`${Math.max(1,Math.ceil(String(row.content||'').split(/\s+/).filter(Boolean).length/200))} min read`,sections:null})
@@ -81,7 +82,7 @@ export default function BlogPage(){
  return <section className="section page-section blog-page">
   <div className="blog-breadcrumb"><Link to="/">Home</Link><span>/</span><span>Property Guides</span></div>
   <div className="blog-hero blog-hero-new">
-   <div><span className="eyebrow"><BookOpen size={15}/> MRSA INSIGHTS</span><h1>Real Estate Guides</h1><p>Practical property knowledge for every step — from choosing a plot to checking documents and selling your property.</p><p className="blog-tamil-title">மனை வாங்குதல், ஆவணங்கள் சரிபார்த்தல், சொத்து விற்பனை மற்றும் வேலூர் பகுதி வழிகாட்டிகள்.</p></div>
+   <div><span className="eyebrow"><BookOpen size={15}/> MrSa insights</span><h1>Real Estate Guides</h1><p>Practical property knowledge for every step — from choosing a plot to checking documents and selling your property.</p><p className="blog-tamil-title">மனை வாங்குதல், ஆவணங்கள் சரிபார்த்தல், சொத்து விற்பனை மற்றும் வேலூர் பகுதி வழிகாட்டிகள்.</p></div>
    <div className="blog-hero-mark"><BookOpen size={44}/><span>Learn · Verify · Decide</span></div>
   </div>
   <div className="blog-content-layout">
