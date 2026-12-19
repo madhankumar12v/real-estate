@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { MapPin } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import PropertyCard from '../components/PropertyCard'
+import { fetchPlotAvailability, isListingAvailable } from '../lib/plotAvailability'
 
 const LOCATIONS = {
   vellore: 'Vellore',
@@ -44,11 +45,11 @@ export default function LocalityLandingPage() {
     const pattern = locationName.replace(/[,%()]/g,'')
     supabase.from('listings').select('*, images:listing_images(url)').eq('status','approved')
       .or('city.ilike.%'+pattern+'%,locality.ilike.%'+pattern+'%')
-      .order('created_at',{ascending:false}).limit(24)
-      .then(({data, error:queryError}) => {
+      .order('created_at',{ascending:false}).limit(60)
+      .then(async({data, error:queryError}) => {
         if (!active) return
         if (queryError) setError('We could not load property listings right now. Please try again shortly.')
-        else setProperties((data || []).map(item => ({...item,images:item.images?.map(image => image.url) || []})))
+        else {const rows=data||[];const inventory=await fetchPlotAvailability(rows);if(!active)return;setProperties(rows.map(item=>({...item,images:item.images?.map(image=>image.url)||[],plotAvailability:inventory[item.id]||null})).filter(item=>isListingAvailable(item,inventory)).slice(0,24))}
         setLoading(false)
       })
     return () => { active = false }
@@ -65,7 +66,7 @@ export default function LocalityLandingPage() {
     <h1>Properties for Sale in {locationName}</h1>
     <p className="muted">Explore admin-reviewed property opportunities in {locationName}, Tamil Nadu. Browse available listings, compare property details and contact us to discuss a suitable option.</p>
     <p className="muted">MrSa Properties focuses on property purchases, including plots, land, homes and commercial opportunities. Please independently verify ownership, approvals, documents and current availability before making a decision.</p>
-    {loading ? <div className="loading">Loading properties in {locationName}…</div> : error ? <div className="empty"><p>{error}</p><Link className="btn btn-primary" to="/properties">Browse all properties</Link></div> : properties.length ? <><div className="section-heading"><div><h2>Current approved listings in {locationName}</h2><p className="muted">{properties.length} {properties.length === 1 ? 'property' : 'properties'} shown</p></div></div><div className="property-grid">{properties.map(property => <PropertyCard key={property.id} p={property}/>)}</div></> : <div className="empty"><h2>No current listings in {locationName}</h2><p>Browse all available properties or contact us with your preferred area and budget.</p><Link className="btn btn-primary" to="/properties">Browse all properties</Link></div>}
+    {loading ? <div className="loading">Loading properties in {locationName}…</div> : error ? <div className="empty"><p>{error}</p><Link className="btn btn-primary" to="/properties">Browse all properties</Link></div> : properties.length ? <><div className="section-heading"><div><h2>Current approved listings in {locationName}</h2><p className="muted">{properties.length} {properties.length === 1 ? 'property' : 'properties'} shown</p></div></div><div className="property-grid">{properties.map(property => <PropertyCard key={property.id} p={property} plotAvailability={property.plotAvailability}/>)}</div></> : <div className="empty"><h2>No current listings in {locationName}</h2><p>Browse all available properties or contact us with your preferred area and budget.</p><Link className="btn btn-primary" to="/properties">Browse all properties</Link></div>}
     <div className="blog-cta"><div><h2>Looking for a property in {locationName}?</h2><p>Send us your preferred area and budget. We can help you check suitable available listings.</p></div><Link className="btn btn-primary" to="/contact">Contact MrSa Properties</Link></div>
   </section>
 }
