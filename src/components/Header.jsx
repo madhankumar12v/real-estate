@@ -11,7 +11,7 @@ export default function Header({user, profile, onSignOut}) {
  return <header className="topbar">
   <Link className="brand" to="/" onClick={closeMenu}>
    <img className="brand-logo" src="/mrsa-logo.png" alt="MrSa Properties" />
-   <span className="brand-copy"><b>MrSa Properties</b><small>YOUR LOCAL PROPERTY GUIDE</small></span>
+   <span className="brand-copy"><b>MrSa Properties</b><small>Your local property guide</small></span>
   </Link>
   <button className="mobile-float-toggle" type="button" aria-label="Toggle navigation" aria-expanded={open} aria-controls="site-navigation" onClick={()=>setOpen(!open)}>
    {open ? <X size={21}/> : <Menu size={21}/>}
