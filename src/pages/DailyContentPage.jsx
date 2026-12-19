@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowLeft, BookOpen, MapPin, ShieldCheck, Sparkles, MessageSquareText } from 'lucide-react'
-import DailyContentAutomationPanel from './DailyContentAutomationPanel'\nimport DailyBlogPublishingPanel from './DailyBlogPublishingPanel'
+import DailyContentAutomationPanel from './DailyContentAutomationPanel'
+import DailyBlogPublishingPanel from './DailyBlogPublishingPanel'
 
 export default function DailyContentPage() {
   return <section className="section page-section">
