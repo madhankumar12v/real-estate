@@ -13,3 +13,29 @@
 .blog-sidebar-recent b {
   text-transform: none;
 }
+
+
+/* Consistent brand signature shown at the end of every published guide. */
+.blog-brand-signature {
+  display: grid;
+  gap: 5px;
+  margin-top: 22px;
+  padding: 15px 17px;
+  border: 1px solid #e6ece8;
+  border-radius: 10px;
+  background: #f8fbf9;
+}
+.blog-brand-signature b {
+  color: #20364b;
+  font-size: 14px;
+}
+.blog-brand-signature span {
+  color: #47745c;
+  font-size: 12px;
+  font-weight: 700;
+}
+.blog-brand-signature p {
+  margin: 0;
+  color: #718078;
+  font-size: 11px;
+}

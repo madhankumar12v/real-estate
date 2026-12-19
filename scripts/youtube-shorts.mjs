@@ -129,10 +129,14 @@ async function renderShort(listing, imageRows, directory) {
   const locationFile = path.join(directory, 'location.txt');
   const rateFile = path.join(directory, 'rate.txt');
   const contactFile = path.join(directory, 'contact.txt');
+  const brandTaglineFile = path.join(directory, 'brand-tagline.txt');
+  const brandSloganFile = path.join(directory, 'brand-slogan.txt');
   await writeFile(titleFile, wrapText(title, 28));
   await writeFile(locationFile, wrapText(location, 36));
   await writeFile(rateFile, wrapText(rate, 30));
   await writeFile(contactFile, wrapText('Enquire: +91 88380 37689', 28));
+  await writeFile(brandTaglineFile, wrapText('Your Local Property Guide', 34));
+  await writeFile(brandSloganFile, wrapText('Build assets • Grow wealth • Create your future', 48));
 
   const count = photos.length;
   const duration = count * 4;
@@ -141,7 +145,9 @@ async function renderShort(listing, imageRows, directory) {
     'scale=1080:1920:force_original_aspect_ratio=increase',
     'crop=1080:1920',
     'fps=30',
-    'drawtext=fontfile=' + ffmpegPath(font) + ":text='MRSA PROPERTIES':fontcolor=white:fontsize=34:box=1:boxcolor=black@0.42:boxborderw=16:x=40:y=90",
+    'drawtext=fontfile=' + ffmpegPath(font) + ":text='MrSa Properties':fontcolor=white:fontsize=34:box=1:boxcolor=black@0.42:boxborderw=16:x=40:y=76",
+    'drawtext=fontfile=' + ffmpegPath(font) + ':textfile=' + ffmpegPath(brandTaglineFile) + ':fontcolor=white:fontsize=25:box=1:boxcolor=black@0.42:boxborderw=10:x=40:y=128',
+    'drawtext=fontfile=' + ffmpegPath(font) + ':textfile=' + ffmpegPath(brandSloganFile) + ':fontcolor=white:fontsize=17:box=1:boxcolor=black@0.42:boxborderw=8:x=40:y=172',
     'drawtext=fontfile=' + ffmpegPath(font) + ':textfile=' + ffmpegPath(titleFile) + ':fontcolor=white:fontsize=46:line_spacing=8:box=1:boxcolor=black@0.55:boxborderw=16:x=(w-text_w)/2:y=h-490',
     'drawtext=fontfile=' + ffmpegPath(font) + ':textfile=' + ffmpegPath(locationFile) + ':fontcolor=white:fontsize=34:line_spacing=6:box=1:boxcolor=black@0.55:boxborderw=14:x=(w-text_w)/2:y=h-335',
     'drawtext=fontfile=' + ffmpegPath(font) + ':textfile=' + ffmpegPath(rateFile) + ':fontcolor=white:fontsize=34:line_spacing=6:box=1:boxcolor=black@0.55:boxborderw=14:x=(w-text_w)/2:y=h-205',
@@ -183,7 +189,10 @@ async function uploadShort(accessToken, listing, rendered, privacyStatus) {
     '',
     'Property details are shared as provided in the listing. Please independently verify title, approvals and documents before purchase.',
     '',
-    'BUY • SELL • DISCOVER | MrSa Properties',
+    'MrSa Properties',
+    'Your Local Property Guide',
+    'Build assets • Grow wealth • Create your future',
+    'BUY • SELL • DISCOVER',
     'https://mrsa.mrsaproperties.workers.dev/',
     '',
     '#Shorts #MrSaProperties #VelloreRealEstate #PropertyForSale #TamilNaduRealEstate'

@@ -74,6 +74,7 @@ export default function BlogPage(){
    {article.sections?article.sections.map(([heading,body])=><section key={heading}><h2>{heading}</h2><p>{body}</p></section>):<div className="blog-rich-content" dangerouslySetInnerHTML={{__html:sanitizeBlogHtml(article.content||'')}}/>}
    <div className="blog-notice"><b>Important:</b> This guide is for general information only, not legal advice or a guarantee about any property. Verify documents, approvals and current availability independently with qualified professionals and relevant authorities.</div>
    <div className="blog-cta"><div><h2>Ready to explore properties?</h2><p>Search current listings and confirm details before arranging a visit.</p></div><Link className="btn btn-primary" to="/properties">Explore Properties <ArrowRight size={16}/></Link></div>
+   <div className="blog-brand-signature" aria-label="MrSa Properties brand signature"><b>MrSa Properties</b><span>Your Local Property Guide</span><p>Build assets • Grow wealth • Create your future</p></div>
   </div>
  </section>
  const matches=articles.filter(item=>(activeCategory==='All'||item.category===activeCategory)&&(!query.trim()||[item.title,item.tamil,item.tamil_title,item.excerpt,item.content,item.category].filter(Boolean).join(' ').toLowerCase().includes(query.trim().toLowerCase())))
