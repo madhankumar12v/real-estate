@@ -14,15 +14,15 @@ export default function PropertyCard({p}) {
   const isNew=posted && (Date.now()-posted.getTime())<14*24*60*60*1000
   const plotStatus=p.property_type==='Plot'
     ? !plotAvailability || Number(plotAvailability.total_count)===0
-      ? 'AVAILABILITY NOT UPDATED'
+      ? 'Availability not updated'
       : Number(plotAvailability.available_count)>0
-        ? 'AVAILABLE'
+        ? 'Available'
         : Number(plotAvailability.reserved_count)>0
-          ? 'RESERVATION IN PROGRESS'
-          : 'SOLD OUT'
+          ? 'Reservation in progress'
+          : 'Sold out'
     : null
   const plotStatusClass=plotStatus==='SOLD OUT'?'plot-card-status-sold':plotStatus==='AVAILABLE'?'plot-card-status-available':plotStatus==='RESERVATION IN PROGRESS'?'plot-card-status-reserved':'plot-card-status-pending'
-  return <article className="property-card"><div className="card-image-wrap"><Link to={`/property/${p.id}`} className="card-image"><img src={p.images?.[0] || placeholder} alt={p.title} loading="lazy" decoding="async"/><span className="status-pill">{p.property_type}</span>{isNew&&<span className="new-pill" aria-label="New listing">NEW LISTING</span>}{(p.images?.length||0)>1&&<span className="card-photo-count" aria-label={`${p.images.length} property photos`} style={{position:"absolute",top:14,right:14,display:"inline-flex",alignItems:"center",gap:5,padding:"6px 9px",borderRadius:6,background:"rgba(255,255,255,.94)",color:"#20364b",fontSize:11,fontWeight:700,boxShadow:"0 2px 8px rgba(0,0,0,.12)"}}><Images size={13}/>{p.images.length}</span>}</Link><button className={saved?'favorite-btn saved':'favorite-btn'} aria-label={saved?'Remove saved property':'Save property'} aria-pressed={saved} onClick={()=>setSaved(toggleFavorite(p.id))}><Heart size={18} fill={saved?'currentColor':'none'}/></button></div>
+  return <article className="property-card"><div className="card-image-wrap"><Link to={`/property/${p.id}`} className="card-image"><img src={p.images?.[0] || placeholder} alt={p.title} loading="lazy" decoding="async"/><span className="status-pill">{p.property_type}</span>{isNew&&<span className="new-pill" aria-label="New listing">New listing</span>}{(p.images?.length||0)>1&&<span className="card-photo-count" aria-label={`${p.images.length} property photos`} style={{position:"absolute",top:14,right:14,display:"inline-flex",alignItems:"center",gap:5,padding:"6px 9px",borderRadius:6,background:"rgba(255,255,255,.94)",color:"#20364b",fontSize:11,fontWeight:700,boxShadow:"0 2px 8px rgba(0,0,0,.12)"}}><Images size={13}/>{p.images.length}</span>}</Link><button className={saved?'favorite-btn saved':'favorite-btn'} aria-label={saved?'Remove saved property':'Save property'} aria-pressed={saved} onClick={()=>setSaved(toggleFavorite(p.id))}><Heart size={18} fill={saved?'currentColor':'none'}/></button></div>
     <div className="card-body"><Link to={`/property/${p.id}`}><h3>{p.title}</h3></Link><p className="muted"><MapPin size={15}/>{p.locality ? `${p.locality}, ` : ''}{p.city}</p>
     {p.price!==null&&p.price!==undefined&&p.price!==''&&<div className="card-total-price">{money(p.price)}</div>}
     {p.area_sqft!==null&&p.area_sqft!==undefined&&p.area_sqft!==''&&<div className="card-area">{Number(p.area_sqft).toLocaleString('en-IN',{maximumFractionDigits:2})} sq.ft.</div>}
