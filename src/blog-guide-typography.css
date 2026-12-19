@@ -1,0 +1,15 @@
+/* Property guide typography: readable sentence-case headings, never forced uppercase. */
+.blog-page .eyebrow,
+.blog-detail .eyebrow,
+.blog-rich-content h2,
+.blog-rich-content h3,
+.blog-article-body h2,
+.blog-article-body h3 {
+  text-transform: none !important;
+}
+.blog-page .blog-hero h1,
+.blog-detail .blog-detail-heading h1,
+.blog-list-card h3,
+.blog-sidebar-recent b {
+  text-transform: none;
+}
