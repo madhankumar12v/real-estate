@@ -151,3 +151,43 @@ footer{padding-top:30px;padding-bottom:30px}
  .cta{padding-top:28px;padding-bottom:28px}
  footer{padding-top:26px;padding-bottom:26px}
 }
+
+
+/* Homepage refinement: readable property cards, FAQ clarity and consistent alignment. */
+.property-grid{align-items:stretch;grid-auto-rows:1fr}
+.property-card{min-width:0;border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+.property-card .card-image-wrap{position:relative;isolation:isolate}
+.property-card .card-image{height:clamp(180px,18vw,220px);overflow:hidden}
+.property-card .card-image img{display:block;transition:transform .28s ease}
+.property-card:hover .card-image img{transform:scale(1.025)}
+.property-card .status-pill{top:12px;left:12px;z-index:1;padding:6px 9px;border:1px solid rgba(255,255,255,.75);border-radius:6px;font-size:10px;font-weight:700;letter-spacing:0}
+.property-card .new-pill{position:absolute;left:12px;top:46px;z-index:1;padding:5px 8px;border-radius:5px;background:#fff4d8;color:#805b12;font-size:9px;font-weight:800;letter-spacing:.02em}
+.property-card .card-photo-count{top:12px!important;right:12px!important}
+.property-card .card-body{gap:0;min-width:0;padding:15px 16px 14px}
+.property-card .card-body>a:first-child{display:block;min-width:0}
+.property-card .card-body h3{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-height:2.65em;margin:3px 0 8px;font-size:clamp(16px,1.45vw,18px);line-height:1.32;overflow-wrap:anywhere}
+.property-card .card-body>.muted{min-height:20px;margin:0 0 10px;font-size:12px}
+.property-card .card-total-price,.property-card .card-area,.property-card .card-price-per-sqft{margin-top:6px}
+.property-card .card-meta{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:auto;padding-top:12px}
+.property-card .plot-card-status{font-size:9px;letter-spacing:.01em}
+.property-card .card-enquiry-link{min-height:34px;padding:8px 10px;border-radius:7px;background:#f5f8f5;color:#276c52;font-size:11px;font-weight:700}
+.property-card .view-link{font-size:11px}
+.homepage-faq-section{padding-top:38px;padding-bottom:42px}
+.homepage-faq-section .section-heading{align-items:end}
+.homepage-faq-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.homepage-faq-item{min-width:0;border:1px solid #e5ece8;border-radius:11px;background:#fff;padding:0 15px}
+.homepage-faq-item summary{position:relative;cursor:pointer;list-style:none;padding:15px 28px 15px 0;color:#263d50;font-size:13px;font-weight:700;line-height:1.45}
+.homepage-faq-item summary::-webkit-details-marker{display:none}
+.homepage-faq-item summary:after{content:'+';position:absolute;right:1px;top:12px;color:#287b68;font-size:20px;font-weight:500}
+.homepage-faq-item[open] summary:after{content:'−'}
+.homepage-faq-item p{margin:0;padding:0 0 15px;color:#647586;font-size:12px;line-height:1.65}
+@media(max-width:760px){
+ .property-card .card-image{height:205px}
+ .property-card .card-body{padding:13px}
+ .property-card .card-body h3{font-size:16px}
+ .property-card .card-meta{gap:7px}
+ .homepage-faq-section{padding-top:30px;padding-bottom:32px}
+ .homepage-faq-section .section-heading{align-items:flex-start}
+ .homepage-faq-list{grid-template-columns:1fr;gap:8px}
+ .homepage-faq-item summary{font-size:12px;padding-top:13px;padding-bottom:13px}
+}
