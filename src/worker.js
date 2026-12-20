@@ -1130,38 +1130,66 @@ async function publicSupabase(env,path){
   return response.json();
 }
 async function buildDynamicSitemap(env,request){
-  // Sitemap protocol allows up to 50,000 URLs. Fetch approved listings in
-  // stable batches so Supabase's row limit cannot silently truncate the sitemap.
+  // Keep the sitemap within Google's 50,000-URL protocol limit, including
+  // static pages, locality pages, approved properties and published guides.
+  const MAX_URLS=50000;
+  const PROPERTY_LIMIT=48975; // reserves room for 13 static + 12 locality + 1,000 guides
   const rows=[];
-  for(let offset=0;offset<49989;offset+=1000){
-    const batch=await publicSupabase(env,"listings?select=id,updated_at,city,locality&status=eq.approved&order=updated_at.desc,id.asc&limit=1000&offset="+offset);
+  for(let offset=0;offset<PROPERTY_LIMIT;offset+=1000){
+    const limit=Math.min(1000,PROPERTY_LIMIT-offset);
+    const batch=await publicSupabase(env,"listings?select=id,updated_at,city,locality&status=eq.approved&order=updated_at.desc,id.asc&limit="+limit+"&offset="+offset);
     if(!batch?.length) break;
     rows.push(...batch);
-    if(batch.length<1000) break;
+    if(batch.length<limit) break;
   }
-  const urls=STATIC_SITEMAP_PATHS.map(path=>({loc:SITE_ORIGIN+path,priority:path==="/"?"1.0":path==="/properties"?"0.9":path==="/blog"?"0.7":"0.4"}));
-  for(const row of rows||[]){
+  const urls=STATIC_SITEMAP_PATHS.map(path=>({loc:SITE_ORIGIN+path,priority:path==="/"? "1.0":path==="/properties"?"0.9":path==="/blog"?"0.7":"0.4"}));
+  const normalizeLocation=value=>plainText(value).normalize("NFKC").toLocaleLowerCase("en-IN").replace(/[^a-z0-9]+/g," ").trim();
+  const isLocationMatch=(value,name)=>{
+    const text=normalizeLocation(value);
+    const target=normalizeLocation(name);
+    return !!text&&!!target&&(text===target||text.startsWith(target+" ")||text.endsWith(" "+target)||text.includes(" "+target+" "));
+  };
+  const validLastmod=value=>{
+    if(!value)return null;
+    const date=new Date(value);
+    return Number.isFinite(date.getTime())?date.toISOString().slice(0,10):null;
+  };
+  for(const row of rows){
     if(!row.id) continue;
-    urls.push({loc:SITE_ORIGIN+"/property/"+encodeURIComponent(row.id),lastmod:row.updated_at||null,priority:"0.8"});
+    urls.push({loc:SITE_ORIGIN+"/property/"+encodeURIComponent(row.id),lastmod:validLastmod(row.updated_at),priority:"0.8"});
   }
-  // Add only locality pages backed by at least one approved listing.
+  // Include only locality pages with approved inventory, and use the newest
+  // matching listing update as their lastmod instead of guessing a date.
   for(const [slug,name] of Object.entries(LOCALITY_LANDING_PAGES)){
-    const hasListings=(rows||[]).some(row=>[row.city,row.locality].some(value=>String(value||"").toLocaleLowerCase("en-IN").includes(name.toLocaleLowerCase("en-IN"))));
-    if(hasListings) urls.push({loc:SITE_ORIGIN+"/properties-in/"+slug,priority:"0.7"});
+    const matching=rows.filter(row=>isLocationMatch(row.city,name)||isLocationMatch(row.locality,name));
+    if(matching.length){
+      const dates=matching.map(row=>validLastmod(row.updated_at)).filter(Boolean).sort().reverse();
+      urls.push({loc:SITE_ORIGIN+"/properties-in/"+slug,lastmod:dates[0]||null,priority:"0.7"});
+    }
   }
-  // Include only published guides; the public Supabase policy prevents drafts
-  // from being exposed to the sitemap or search engines.
-  const articles=await publicSupabase(env,"blog_articles?select=slug,published_at,updated_at&status=eq.published&order=published_at.desc&limit=1000").catch(error=>{
-    console.warn("Published blog sitemap lookup unavailable:",error?.message||error);
-    return [];
-  });
-  for(const article of articles||[]){
+  // Include published guides only. Paginate to avoid silently omitting guides
+  // if the public article count grows beyond Supabase's default row limit.
+  const articles=[];
+  const remaining=Math.max(0,MAX_URLS-urls.length);
+  for(let offset=0;offset<remaining;offset+=1000){
+    const limit=Math.min(1000,remaining-offset);
+    const batch=await publicSupabase(env,"blog_articles?select=slug,published_at,updated_at&status=eq.published&order=published_at.desc,slug.asc&limit="+limit+"&offset="+offset).catch(error=>{
+      console.warn("Published blog sitemap lookup unavailable:",error?.message||error);
+      return [];
+    });
+    if(!batch?.length) break;
+    articles.push(...batch);
+    if(batch.length<limit) break;
+  }
+  for(const article of articles){
     if(!article.slug) continue;
-    urls.push({loc:SITE_ORIGIN+"/blog/"+encodeURIComponent(article.slug),lastmod:article.updated_at||article.published_at||null,priority:"0.7"});
+    urls.push({loc:SITE_ORIGIN+"/blog/"+encodeURIComponent(article.slug),lastmod:validLastmod(article.updated_at||article.published_at),priority:"0.7"});
   }
-  const body='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
-    urls.map(item=>"  <url><loc>"+escapeHtml(item.loc)+"</loc>"+(item.lastmod?"<lastmod>"+escapeHtml(new Date(item.lastmod).toISOString().slice(0,10))+"</lastmod>":"")+"<priority>"+item.priority+"</priority></url>").join("\n")+
-    "\n</urlset>";
+  // Deduplicate by canonical URL and enforce the protocol cap defensively.
+  const uniqueUrls=[...new Map(urls.map(item=>[item.loc,item])).values()].slice(0,MAX_URLS);
+  const body='<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n'+
+    uniqueUrls.map(item=>"  <url><loc>"+escapeHtml(item.loc)+"</loc>"+(item.lastmod?"<lastmod>"+escapeHtml(item.lastmod)+"</lastmod>":"")+"<priority>"+item.priority+"</priority></url>").join("\\n")+
+    "\\n</urlset>";
   return xmlResponse(body);
 }
 function safeJsonLd(value){
