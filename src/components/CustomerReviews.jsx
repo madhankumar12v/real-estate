@@ -31,7 +31,8 @@ export function CustomerReviewsSection() {
     <div className="customer-testimonial-wrap">
       <div className="customer-testimonial-heading">
         <span className="eyebrow">{hasReviews?'Customer experiences':'The MrSa experience'}</span>
-        <h2 id="customer-reviews-title">{hasReviews?'What People Say About MrSa Properties':'Why Choose MrSa Properties'}</h2>
+        <h2 id="customer-reviews-title">{hasReviews?'Customer Experiences':'Why Choose MrSa Properties'}</h2>
+        <p className="customer-reviews-intro">{hasReviews?'Genuine feedback shared by people who have connected with MrSa Properties.':'Clear property information, local guidance and support at every step.'}</p>
       </div>
       {!loading&&<div className="customer-trust-grid">
         {items.map(item=><article className="customer-trust-card" key={hasReviews?item.id:item.text}>
@@ -39,7 +40,7 @@ export function CustomerReviewsSection() {
         </article>)}
       </div>}
       {loading&&<p className="muted">Loading…</p>}
-      <div className="customer-reviews-actions"><a className="btn btn-outline" href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer">Read our Google Reviews <ExternalLink size={15}/></a></div>
+      <div className="customer-reviews-actions"><a className="btn btn-outline" href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer">View MrSa on Google <ExternalLink size={15}/></a></div>
     </div>
   </section>
 }
