@@ -1440,14 +1440,21 @@ async function renderBlogIndexSeo(env,assetsResponse){
   const canonical=SITE_ORIGIN+"/blog";
   const title="Property Guides in Vellore | Tamil Nadu Real Estate Articles | MrSa Properties";
   const description="Read practical Tamil and English property guides for Vellore and Tamil Nadu. Learn about plot buying, Patta, Chitta, EC, approvals, home loans and selling property.";
-  let articles=[];
+  const articles=[];
   try{
-    articles=await publicSupabase(env,"blog_articles?select=slug,title,category,excerpt,tamil_title,published_at&status=eq.published&order=published_at.desc&limit=100");
+    // Match the sitemap and article-page quality rules, and paginate so the
+    // guide index does not silently omit published articles after the first 100.
+    for(let offset=0;offset<50000;offset+=1000){
+      const batch=await publicSupabase(env,"blog_articles?select=slug,title,category,excerpt,content,seo_description,tamil_title,published_at&status=eq.published&order=published_at.desc,slug.asc&limit=1000&offset="+offset);
+      if(!batch?.length) break;
+      articles.push(...batch.filter(isIndexableBlogArticle));
+      if(batch.length<1000) break;
+    }
   }catch(error){
     console.error("Blog index SEO lookup failed:",error?.message||error);
     return seoUnavailableResponse("Property guides");
   }
-  const itemList=(articles||[]).filter(item=>item.slug&&item.title).map((item,index)=>({
+  const itemList=articles.map((item,index)=>({
     "@type":"ListItem","position":index+1,
     "url":canonical+"/"+encodeURIComponent(item.slug),
     "name":plainText(item.title)
@@ -1607,8 +1614,16 @@ export default {
     if(request.method==="GET"&&url.pathname==="/sitemap.xml"){
       try{return await buildDynamicSitemap(env,request);}
       catch(error){
-        console.error("Dynamic sitemap unavailable; serving static sitemap:",error?.message||error);
-        return env.ASSETS.fetch(request);
+        // Never return the bundled static sitemap as a successful fallback:
+        // it can silently omit live property, locality and guide URLs.
+        // A retryable failure is safer than publishing a misleading sitemap.
+        console.error("Dynamic sitemap unavailable:",error?.message||error);
+        return new Response(null,{status:503,headers:{
+          "Content-Type":"application/xml; charset=utf-8",
+          "Cache-Control":"no-store",
+          "Retry-After":"300",
+          "X-Robots-Tag":"noindex, nofollow"
+        }});
       }
     }
     const notFoundHeaders={"Content-Type":"text/plain; charset=utf-8","X-Robots-Tag":"noindex, nofollow"};
