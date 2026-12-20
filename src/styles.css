@@ -2857,3 +2857,19 @@ footer>span{grid-area:copyright!important;justify-self:stretch!important;margin:
 .admin-review-row p{line-height:1.6;overflow-wrap:anywhere}
 .admin-review-actions{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
 @media(max-width:760px){.customer-review-grid{grid-template-columns:1fr}.customer-review-form-grid{grid-template-columns:1fr}.customer-review-full{grid-column:auto}.admin-review-row{flex-direction:column}.admin-review-actions{width:100%}.customer-reviews-actions{align-items:flex-start;flex-direction:column}}
+
+
+/* Compact rotating customer testimonials at the end of the homepage */
+.customer-reviews-section{padding-top:36px;padding-bottom:44px}
+.customer-testimonial-wrap{max-width:820px;margin:0 auto;text-align:center}
+.customer-testimonial-heading{margin-bottom:20px}
+.customer-testimonial-heading h2{margin:7px 0}
+.customer-testimonial-card{position:relative;max-width:760px;min-height:220px;margin:0 auto;padding:28px 34px;border:1px solid var(--line,#e5e7eb);border-radius:18px;background:var(--surface,#fff);box-shadow:0 8px 28px rgba(16,24,40,.045);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.customer-testimonial-quote{font-family:Georgia,serif;font-size:58px;line-height:.7;color:var(--primary,#2563eb);opacity:.7}
+.customer-testimonial-card blockquote{margin:0;max-width:650px;font-size:clamp(16px,2vw,19px);line-height:1.7;color:var(--text,#263238)}
+.customer-testimonial-author{display:flex;flex-direction:column;gap:3px;margin-top:4px}
+.customer-testimonial-author span,.customer-testimonial-controls span{font-size:13px;color:var(--muted,#667085)}
+.customer-testimonial-controls{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:16px}
+.customer-testimonial-controls .btn{min-width:42px;min-height:38px;justify-content:center}
+.customer-reviews-actions{justify-content:center;margin-top:18px}
+@media(max-width:600px){.customer-reviews-section{padding-top:26px;padding-bottom:32px}.customer-testimonial-card{padding:24px 18px;min-height:230px}.customer-testimonial-card blockquote{font-size:16px}}
