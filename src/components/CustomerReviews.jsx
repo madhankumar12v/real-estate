@@ -13,6 +13,13 @@ function Stars({ value, interactive=false, onChange }) {
   </div>
 }
 
+const TRUST_HIGHLIGHTS = [
+  { title: 'Clear property information', text: 'Explore property opportunities with straightforward details and transparent updates.' },
+  { title: 'Local market guidance', text: 'Get helpful direction across Vellore and nearby property markets.' },
+  { title: 'A smoother search', text: 'Discover plots, homes and commercial properties in one convenient place.' },
+  { title: 'Support you can reach', text: 'Connect with the MrSa team whenever you need help with your property journey.' },
+]
+
 export function CustomerReviewsSection() {
   const [reviews,setReviews]=useState([])
   const [active,setActive]=useState(0)
@@ -22,23 +29,23 @@ export function CustomerReviewsSection() {
     supabase.from('customer_reviews').select('id,display_name,customer_type,rating,review_text,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(20).then(({data,error})=>{if(!alive)return;if(!error)setReviews(data||[]);setLoading(false)})
     return()=>{alive=false}
   },[])
+  const slides = reviews.length ? reviews : TRUST_HIGHLIGHTS
   useEffect(()=>{
-    if(reviews.length<2)return
-    const timer=window.setInterval(()=>setActive(current=>(current+1)%reviews.length),6000)
+    if(slides.length<2)return
+    const timer=window.setInterval(()=>setActive(current=>(current+1)%slides.length),5000)
     return()=>window.clearInterval(timer)
-  },[reviews.length])
-  const move=direction=>setActive(current=>(current+direction+reviews.length)%reviews.length)
-  const current=reviews[active]
+  },[slides.length])
+  useEffect(()=>{setActive(0)},[reviews.length])
+  const move=direction=>setActive(current=>(current+direction+slides.length)%slides.length)
+  const current=slides[active]
+  const hasReview=reviews.length>0
   return <section className="section customer-reviews-section" aria-labelledby="customer-reviews-title">
     <div className="customer-testimonial-wrap">
-      <div className="customer-testimonial-heading"><span className="eyebrow">Customer experiences</span><h2 id="customer-reviews-title">What People Say About MrSa Properties</h2><p className="muted">Genuine feedback shared by people who have interacted with our team.</p></div>
-      {loading?<p className="muted">Loading customer testimonials…</p>:current?<article className="customer-testimonial-card" aria-live="polite" aria-atomic="true" key={current.id}>
-        <div className="customer-testimonial-quote" aria-hidden="true">“</div>
-        <Stars value={current.rating}/>
-        <blockquote>{current.review_text}</blockquote>
-        <div className="customer-testimonial-author"><strong>{current.display_name}</strong><span>{current.customer_type}</span></div>
-      </article>:<div className="customer-reviews-empty"><ShieldCheck size={22}/><p>Customer testimonials will appear here once genuine feedback has been submitted and approved. We never display fabricated reviews.</p></div>}
-      {reviews.length>1&&<div className="customer-testimonial-controls"><button type="button" className="btn btn-outline" aria-label="Previous testimonial" onClick={()=>move(-1)}>←</button><span>{active+1} / {reviews.length}</span><button type="button" className="btn btn-outline" aria-label="Next testimonial" onClick={()=>move(1)}>→</button></div>}
+      <div className="customer-testimonial-heading"><span className="eyebrow">{hasReview?'Customer experiences':'The MrSa experience'}</span><h2 id="customer-reviews-title">{hasReview?'What People Say About MrSa Properties':'A Better Property Experience Starts Here'}</h2></div>
+      {loading?<p className="muted">Loading…</p>:current?<article className="customer-testimonial-card customer-testimonial-compact" aria-live="polite" aria-atomic="true" key={hasReview?current.id:current.title}>
+        {hasReview?<><Stars value={current.rating}/><blockquote>“{current.review_text}”</blockquote><div className="customer-testimonial-author"><strong>{current.display_name}</strong><span>{current.customer_type}</span></div></>:<><div className="customer-testimonial-quote" aria-hidden="true">“</div><strong className="customer-highlight-title">{current.title}</strong><p className="customer-highlight-text">{current.text}</p><span className="customer-highlight-label">MrSa Properties · Your Local Property Guide</span></>}
+      </article>:null}
+      {!loading&&slides.length>1&&<div className="customer-testimonial-controls"><button type="button" className="btn btn-outline" aria-label="Previous item" onClick={()=>move(-1)}>←</button><span>{active+1} / {slides.length}</span><button type="button" className="btn btn-outline" aria-label="Next item" onClick={()=>move(1)}>→</button></div>}
       <div className="customer-reviews-actions"><a className="btn btn-outline" href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer">Read our Google Reviews <ExternalLink size={16}/></a></div>
     </div>
   </section>
