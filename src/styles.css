@@ -2942,3 +2942,20 @@ footer>span{grid-area:copyright!important;justify-self:stretch!important;margin:
 .customer-google-quote{position:absolute;right:15px;bottom:12px;color:#747d8b;opacity:.55}
 @media(max-width:900px){.customer-trust-grid:has(.customer-google-review-card){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.customer-trust-grid:has(.customer-google-review-card){grid-template-columns:1fr}.customer-google-review-card{min-height:210px;padding:16px 15px 44px}}
+
+
+/* MrSa customer reviews: premium light Google-inspired cards */
+.customer-reviews-section{background:#f7faf9!important}
+.customer-trust-grid:has(.customer-google-review-card){grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.customer-google-review-card{background:#fff!important;color:#263746!important;border:1px solid #e4ece8!important;border-radius:16px!important;box-shadow:0 8px 24px rgba(32,54,75,.07)!important;min-height:250px;padding:18px 17px 48px!important}
+.customer-google-avatar{background:#eaf4f0!important;border:1px solid #d5e7df!important;color:#287b68!important}
+.customer-google-review-card .customer-trust-author{color:#20364b!important}
+.customer-google-review-card .customer-trust-meta{color:#788894!important}
+.customer-google-verified{color:#287b68!important}
+.customer-google-review-rating>span{color:#718096!important}
+.customer-google-review-card .customer-trust-review{color:#4b5c68!important}
+.customer-google-read-more{color:#287b68!important}
+.customer-google-quote{color:#9ab9ac!important;opacity:.75}
+.customer-google-mark{font-size:25px}
+@media(max-width:900px){.customer-trust-grid:has(.customer-google-review-card){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.customer-trust-grid:has(.customer-google-review-card){grid-template-columns:1fr}.customer-google-review-card{min-height:210px;padding:16px 15px 44px!important}}
