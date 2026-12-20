@@ -1118,8 +1118,8 @@ const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
   "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
 }[char]));
 const plainText = value => String(value ?? "").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
-const blogWordCount = value => plainText(value).split(/\\s+/).filter(Boolean).length;
-const isIndexableBlogArticle = article => Boolean(article?.slug && plainText(article.title).length >= 15 && blogWordCount(article.content) >= 180 && plainText(article.excerpt).length >= 50);
+const blogWordCount = value => plainText(value).split(/\s+/).filter(Boolean).length;
+const isIndexableBlogArticle = article => Boolean(article?.slug && plainText(article.title).length >= 15 && blogWordCount(article.content) >= 180 && plainText(article.excerpt).length >= 50 && plainText(article.seo_description||article.excerpt).length >= 100);
 function xmlResponse(body){
   return new Response(body,{headers:{"Content-Type":"application/xml; charset=utf-8","Cache-Control":"public, max-age=900"}});
 }
