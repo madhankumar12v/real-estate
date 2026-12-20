@@ -2964,3 +2964,11 @@ footer>span{grid-area:copyright!important;justify-self:stretch!important;margin:
 .customer-feedback-summary{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
 .customer-feedback-summary.is-expanded{display:block;-webkit-line-clamp:unset;line-clamp:unset;overflow:visible}
 .customer-feedback-summary+.customer-google-read-more{margin-top:-2px}
+
+/* Tighten customer feedback cards and remove unused vertical space. */
+.customer-trust-grid:has(.customer-feedback-summary){align-items:start}
+.customer-google-review-card:has(.customer-feedback-summary){min-height:0!important;height:auto!important;justify-content:flex-start!important;gap:9px!important;padding:14px 16px 16px!important}
+.customer-google-review-card:has(.customer-feedback-summary) .customer-google-review-top{margin:0}
+.customer-google-review-card:has(.customer-feedback-summary) .customer-feedback-summary{margin:0!important}
+.customer-google-review-card:has(.customer-feedback-summary) .customer-google-read-more{margin:0!important}
+@media(max-width:520px){.customer-google-review-card:has(.customer-feedback-summary){min-height:0!important;padding:13px 14px 14px!important}}
