@@ -27,7 +27,7 @@ export default function AgentNetworkPage({ user, profile }) {
   const submit = async event => {
     event.preventDefault()
     if (busy) return
-    const digits = form.phone.replace(/\\D/g, '')
+    const digits = form.phone.replace(/\D/g, '')
     if (digits.length < 10 || digits.length > 15) { setMessage('Please enter a valid mobile number.'); return }
     if (!form.consent) { setMessage('Please accept the application consent to continue.'); return }
     setBusy(true); setMessage('')
