@@ -35,6 +35,7 @@ export default function Header({user, profile, onSignOut}) {
       <NavLink to="/admin/blog" onClick={closeMenu}><BookOpen size={16}/> Blog Manager</NavLink>
       <NavLink to="/admin/social" onClick={closeMenu}><Share2 size={16}/> Social Media</NavLink>
       <NavLink to="/admin/traffic-sources" onClick={closeMenu}><Activity size={16}/> Traffic &amp; Enquiries</NavLink>
+      <NavLink to="/admin/agent-applications" onClick={closeMenu}><Handshake size={16}/> Agent Applications</NavLink>
      </>}
      {isPartner&&<NavLink to="/partners" onClick={closeMenu}><Handshake size={16}/> Partner Portal</NavLink>}
     </div>
