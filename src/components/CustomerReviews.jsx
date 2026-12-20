@@ -24,7 +24,7 @@ const EXISTING_CUSTOMER_FEEDBACK = [
   {
     id: 'yuvaraj',
     name: 'Yuvaraj',
-    summary: 'Known for being open and trustworthy, Yuvaraj encourages buyers to verify property documents carefully—even when purchasing from someone else—and offers guidance on what to check.',
+    summary: 'Known for being open and trustworthy, Madhan encourages buyers to verify property documents carefully—even when purchasing from someone else—and offers guidance on what to check.',
   },
 ]
 
