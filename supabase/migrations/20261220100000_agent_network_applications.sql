@@ -66,4 +66,11 @@ create policy "admins review agent applications"
 comment on table public.agent_applications is
   'Free MrSa Agent Network applications. Public visitors may submit; only admins can view and review.';
 
+-- Allow an authenticated administrator to activate an approved, linked agent profile.
+drop policy if exists "admins update linked agent profiles" on public.profiles;
+create policy "admins update linked agent profiles"
+  on public.profiles for update to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
 commit;
