@@ -77,11 +77,11 @@ export function CustomerReviewsSection() {
         <h2 id="customer-reviews-title">What Our Customers Say</h2>
         <p className="customer-reviews-intro">Real feedback from customers who have experienced our property guidance and services.</p>
       </div>
-      <div className="customer-trust-grid">
+      <div className="customer-trust-grid customer-feedback-grid">
         {EXISTING_CUSTOMER_FEEDBACK.map(item => {
           const isExpanded = Boolean(expandedFeedback[item.id])
           const canExpand = item.summary.length > 110
-          return <article className="customer-trust-card customer-google-review-card" key={item.id}>
+          return <article className="customer-trust-card customer-google-review-card customer-feedback-card" key={item.id}>
             <div className="customer-google-review-top">
               <div className="customer-google-review-person">
                 <span className="customer-google-avatar" aria-hidden="true">{getInitials(item.name)}</span>
