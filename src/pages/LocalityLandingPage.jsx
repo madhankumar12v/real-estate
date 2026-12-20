@@ -116,6 +116,57 @@ export default function LocalityLandingPage() {
     ['Can I request a site visit?', 'Yes. Open a property listing and use its enquiry option to contact the owner or listed representative and discuss a suitable visit.']
   ]
 
+  const propertyTypeSummary = PROPERTY_TYPES
+    .map(item => ({ ...item, count: properties.filter(property => property.property_type === item.type).length }))
+    .filter(item => item.count > 0)
+
+  useEffect(() => {
+    if (!locationName) return
+    const canonical = window.location.origin + '/properties-in/' + locationSlug
+    const schema = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'CollectionPage',
+          '@id': canonical + '#webpage',
+          url: canonical,
+          name: 'Plots & Properties for Sale in ' + locationName + ' | MrSa Properties',
+          description: 'Explore currently available, admin-reviewed property listings in ' + locationName + ', Tamil Nadu, with MrSa Properties, Your Local Property Guide.',
+          inLanguage: 'en-IN',
+          isPartOf: { '@id': window.location.origin + '/#website' },
+          mainEntity: {
+            '@type': 'ItemList',
+            name: 'Available properties in ' + locationName,
+            numberOfItems: properties.length,
+            itemListElement: properties.map((property, index) => ({
+              '@type': 'ListItem',
+              position: index + 1,
+              name: property.title || 'Property in ' + locationName,
+              url: window.location.origin + '/property/' + encodeURIComponent(property.id)
+            }))
+          }
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: window.location.origin + '/' },
+            { '@type': 'ListItem', position: 2, name: 'Properties', item: window.location.origin + '/properties' },
+            { '@type': 'ListItem', position: 3, name: locationName, item: canonical }
+          ]
+        }
+      ]
+    }
+    let node = document.getElementById('mrsa-locality-jsonld')
+    if (!node) {
+      node = document.createElement('script')
+      node.id = 'mrsa-locality-jsonld'
+      node.type = 'application/ld+json'
+      document.head.appendChild(node)
+    }
+    node.textContent = JSON.stringify(schema).replace(/</g, '\\u003c')
+    return () => node.remove()
+  }, [locationName, locationSlug, properties])
+
   return <section className="section page-section locality-landing-page">
     <nav className="locality-breadcrumb" aria-label="Breadcrumb">
       <Link to="/">Home</Link><span aria-hidden="true">/</span><Link to="/properties">Properties</Link><span aria-hidden="true">/</span><span aria-current="page">{locationName}</span>
@@ -141,6 +192,10 @@ export default function LocalityLandingPage() {
       <div className="locality-type-grid">
         {PROPERTY_TYPES.map(item => <Link key={item.type} to={propertySearch(item.type)}>{item.label}<ArrowUpRight size={14}/></Link>)}
       </div>
+      {!loading && !error && propertyTypeSummary.length > 0 && <div className="locality-inventory-summary" aria-label={'Available property categories in ' + locationName}>
+        <p><strong>{properties.length}</strong> currently available {properties.length === 1 ? 'listing' : 'listings'} shown in this locality snapshot:</p>
+        <ul>{propertyTypeSummary.map(item => <li key={item.type}><span>{item.label}</span><strong>{item.count}</strong></li>)}</ul>
+      </div>}
     </section>
 
     <section className="locality-listings-section" aria-labelledby="locality-listings-title">
