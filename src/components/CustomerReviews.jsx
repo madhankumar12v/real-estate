@@ -69,6 +69,7 @@ function GoogleReviewCard({ review }) {
 }
 
 export function CustomerReviewsSection() {
+  const [expandedFeedback, setExpandedFeedback] = useState({})
   return <section className="section customer-reviews-section" aria-labelledby="customer-reviews-title">
     <div className="customer-testimonial-wrap">
       <div className="customer-testimonial-heading">
@@ -77,18 +78,25 @@ export function CustomerReviewsSection() {
         <p className="customer-reviews-intro">Real feedback from customers who have experienced our property guidance and services.</p>
       </div>
       <div className="customer-trust-grid">
-        {EXISTING_CUSTOMER_FEEDBACK.map(item => <article className="customer-trust-card customer-google-review-card" key={item.id}>
-          <div className="customer-google-review-top">
-            <div className="customer-google-review-person">
-              <span className="customer-google-avatar" aria-hidden="true">{getInitials(item.name)}</span>
-              <div className="customer-google-review-identity">
-                <strong className="customer-trust-author">{item.name}</strong>
-                <span className="customer-trust-meta">Customer feedback summary</span>
+        {EXISTING_CUSTOMER_FEEDBACK.map(item => {
+          const isExpanded = Boolean(expandedFeedback[item.id])
+          const canExpand = item.summary.length > 110
+          return <article className="customer-trust-card customer-google-review-card" key={item.id}>
+            <div className="customer-google-review-top">
+              <div className="customer-google-review-person">
+                <span className="customer-google-avatar" aria-hidden="true">{getInitials(item.name)}</span>
+                <div className="customer-google-review-identity">
+                  <strong className="customer-trust-author">{item.name}</strong>
+                  <span className="customer-trust-meta">Customer feedback summary</span>
+                </div>
               </div>
             </div>
-          </div>
-          <p className="customer-trust-review">{item.summary}</p>
-        </article>)}
+            <p className={`customer-trust-review customer-feedback-summary${isExpanded ? ' is-expanded' : ''}`}>{item.summary}</p>
+            {canExpand && <button className="customer-google-read-more" type="button" onClick={() => setExpandedFeedback(current => ({ ...current, [item.id]: !isExpanded }))} aria-expanded={isExpanded}>
+              View {isExpanded ? 'less' : 'more'}
+            </button>}
+          </article>
+        })}
       </div>
       <p className="customer-reviews-note">These are paraphrased summaries of previously shared customer feedback, not verbatim quotations.</p>
       <div className="customer-reviews-actions"><a className="btn btn-outline" href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer">View MrSa on Google <ExternalLink size={15}/></a></div>
