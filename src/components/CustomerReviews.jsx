@@ -36,8 +36,8 @@ function GoogleReviewCard({ review }) {
         <div className="customer-google-review-identity">
           <strong className="customer-trust-author">{review.display_name || 'MrSa customer'}</strong>
           <span className="customer-trust-meta">{review.customer_type || 'Customer'}</span>
-          <span className="customer-google-verified" title="This review was approved by MrSa Properties">
-            <ShieldCheck size={13}/> Verified feedback
+          <span className="customer-google-verified" title="Approved for display by MrSa Properties">
+            <ShieldCheck size={13}/> Approved customer feedback
           </span>
         </div>
       </div>
