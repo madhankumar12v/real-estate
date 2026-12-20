@@ -4,11 +4,11 @@ import { supabase } from '../lib/supabase'
 
 const GOOGLE_REVIEW_URL = 'https://share.google/LQs62bpbHYI2zouj7'
 
-const TRUST_HIGHLIGHTS = [
-  { text: 'Property details are clear, with straightforward information and helpful updates.' },
-  { text: 'Explore opportunities around Vellore with guidance from a team that knows the local market.' },
-  { text: 'Find plots, homes and commercial properties together in one convenient place.' },
-  { text: 'From your first enquiry to the next step, the MrSa team is here to help.' },
+const SERVICE_HIGHLIGHTS = [
+  { title: 'A Smooth Property Journey', text: 'Clear communication and a straightforward process can make property decisions easier.' },
+  { title: 'Guidance That Fits Your Needs', text: 'Useful guidance starts with understanding your requirements and suggesting suitable options.' },
+  { title: 'Support for Property Sellers', text: 'Thoughtful property presentation and marketing support help sellers reach interested buyers.' },
+  { title: 'Helpful On-Site Coordination', text: 'Responsive coordination and clear updates make property visits and next steps more convenient.' },
 ]
 
 function Stars({ value }) {
@@ -25,18 +25,18 @@ export function CustomerReviewsSection() {
     supabase.from('customer_reviews').select('id,display_name,customer_type,rating,review_text,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(4).then(({data,error})=>{if(!alive)return;if(!error)setReviews(data||[]);setLoading(false)})
     return()=>{alive=false}
   },[])
-  const items = reviews.length ? reviews : TRUST_HIGHLIGHTS
+  const items = reviews.length ? reviews : SERVICE_HIGHLIGHTS
   const hasReviews = reviews.length > 0
   return <section className="section customer-reviews-section" aria-labelledby="customer-reviews-title">
     <div className="customer-testimonial-wrap">
       <div className="customer-testimonial-heading">
-        <span className="eyebrow">{hasReviews?'Customer experiences':'The MrSa experience'}</span>
-        <h2 id="customer-reviews-title">{hasReviews?'Customer Experiences':'Why Choose MrSa Properties'}</h2>
-        <p className="customer-reviews-intro">{hasReviews?'Genuine feedback shared by people who have connected with MrSa Properties.':'Clear property information, local guidance and support at every step.'}</p>
+        <span className="eyebrow">{hasReviews?'Customer experiences':'What Matters in Property Service'}</span>
+        <h2 id="customer-reviews-title">{hasReviews?'Customer Experiences':'A Better Property Experience'}</h2>
+        <p className="customer-reviews-intro">{hasReviews?'Genuine feedback shared by people who have connected with MrSa Properties.':'The service qualities buyers and sellers value when choosing a real estate partner.'}</p>
       </div>
       {!loading&&<div className="customer-trust-grid">
-        {items.map(item=><article className="customer-trust-card" key={hasReviews?item.id:item.text}>
-          {hasReviews?<><Stars value={item.rating}/><p className="customer-trust-review">“{item.review_text}”</p><strong className="customer-trust-author">{item.display_name}</strong><span className="customer-trust-meta">{item.customer_type}</span></>:<p>{item.text}</p>}
+        {items.map(item=><article className="customer-trust-card" key={hasReviews?item.id:item.title}>
+          {hasReviews?<><Stars value={item.rating}/><p className="customer-trust-review">“{item.review_text}”</p><strong className="customer-trust-author">{item.display_name}</strong><span className="customer-trust-meta">{item.customer_type}</span></>:<><h3>{item.title}</h3><p>{item.text}</p></>}
         </article>)}
       </div>}
       {loading&&<p className="muted">Loading…</p>}
