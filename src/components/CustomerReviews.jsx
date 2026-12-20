@@ -5,13 +5,6 @@ import { supabase } from '../lib/supabase'
 const GOOGLE_REVIEW_URL = 'https://share.google/LQs62bpbHYI2zouj7'
 const REVIEW_PREVIEW_LENGTH = 180
 
-const SERVICE_HIGHLIGHTS = [
-  { title: 'A Smooth Property Journey', text: 'Clear communication and a straightforward process can make property decisions easier.' },
-  { title: 'Guidance That Fits Your Needs', text: 'Useful guidance starts with understanding your requirements and suggesting suitable options.' },
-  { title: 'Support for Property Sellers', text: 'Thoughtful property presentation and marketing support help sellers reach interested buyers.' },
-  { title: 'Helpful On-Site Coordination', text: 'Responsive coordination and clear updates make property visits and next steps more convenient.' },
-]
-
 function Stars({ value }) {
   const rating = Math.max(0, Math.min(5, Number(value) || 0))
   return <div className="customer-review-stars" aria-label={`${rating} out of 5 stars`}>
@@ -55,26 +48,47 @@ function GoogleReviewCard({ review }) {
 export function CustomerReviewsSection() {
   const [reviews,setReviews]=useState([])
   const [loading,setLoading]=useState(true)
+  const [loadError,setLoadError]=useState(false)
+
   useEffect(()=>{
     let alive=true
-    supabase.from('customer_reviews').select('id,display_name,customer_type,rating,review_text,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(4).then(({data,error})=>{if(!alive)return;if(!error)setReviews(data||[]);setLoading(false)})
+    supabase
+      .from('customer_reviews')
+      .select('id,display_name,customer_type,rating,review_text,created_at')
+      .eq('status','approved')
+      .order('created_at',{ascending:false})
+      .limit(4)
+      .then(({data,error})=>{
+        if(!alive)return
+        if(error){
+          setLoadError(true)
+          setReviews([])
+        } else {
+          setReviews(data||[])
+        }
+        setLoading(false)
+      })
     return()=>{alive=false}
   },[])
-  const items = reviews.length ? reviews : SERVICE_HIGHLIGHTS
+
   const hasReviews = reviews.length > 0
   return <section className="section customer-reviews-section" aria-labelledby="customer-reviews-title">
     <div className="customer-testimonial-wrap">
       <div className="customer-testimonial-heading">
-        <span className="eyebrow">{hasReviews?'Customer experiences':'What Matters in Property Service'}</span>
-        <h2 id="customer-reviews-title">{hasReviews?'Customer Experiences':'A Better Property Experience'}</h2>
-        <p className="customer-reviews-intro">{hasReviews?'Genuine feedback shared by people who have connected with MrSa Properties.':'The service qualities buyers and sellers value when choosing a real estate partner.'}</p>
+        <span className="eyebrow">Customer Reviews</span>
+        <h2 id="customer-reviews-title">What Our Customers Say</h2>
+        <p className="customer-reviews-intro">Feedback from customers who have connected with MrSa Properties.</p>
       </div>
-      {!loading&&<div className="customer-trust-grid">
-        {hasReviews
-          ? items.map(item=><GoogleReviewCard key={item.id} review={item}/>)
-          : items.map(item=><article className="customer-trust-card" key={item.title}><h3>{item.title}</h3><p>{item.text}</p></article>)}
+      {loading&&<p className="muted" role="status">Loading customer reviews…</p>}
+      {!loading&&hasReviews&&<div className="customer-trust-grid">
+        {reviews.map(item=><GoogleReviewCard key={item.id} review={item}/>)}
       </div>}
-      {loading&&<p className="muted">Loading…</p>}
+      {!loading&&!hasReviews&&<div className="customer-reviews-empty" role="status">
+        <ShieldCheck size={22}/>
+        <p>{loadError
+          ? 'Customer reviews are temporarily unavailable. Please try again later.'
+          : 'No approved customer reviews are available yet. Genuine customer feedback will appear here after it is approved.'}</p>
+      </div>}
       <div className="customer-reviews-actions"><a className="btn btn-outline" href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer">View MrSa on Google <ExternalLink size={15}/></a></div>
     </div>
   </section>
