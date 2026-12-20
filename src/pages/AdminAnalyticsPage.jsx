@@ -92,6 +92,59 @@ function Donut({ rows, total }) {
   </div>
 }
 
+
+function SeoHealthMonitor() {
+  const [report, setReport] = useState({ loading: true, robots: null, sitemap: null, urls: 0, error: '' })
+  const [checkedAt, setCheckedAt] = useState(null)
+
+  const check = async () => {
+    setReport(current => ({ ...current, loading: true, error: '' }))
+    const origin = window.location.origin
+    try {
+      const [robotsResponse, sitemapResponse] = await Promise.all([
+        fetch(origin + '/robots.txt', { cache: 'no-store' }),
+        fetch(origin + '/sitemap.xml', { cache: 'no-store' })
+      ])
+      const robotsText = robotsResponse.ok ? await robotsResponse.text() : ''
+      const sitemapText = sitemapResponse.ok ? await sitemapResponse.text() : ''
+      const parser = new DOMParser()
+      const xml = sitemapResponse.ok ? parser.parseFromString(sitemapText, 'application/xml') : null
+      const parseError = xml?.querySelector('parsererror')
+      const urls = xml && !parseError ? xml.querySelectorAll('url loc').length : 0
+      const hasSitemapDirective = /sitemap\s*:/i.test(robotsText)
+      setReport({
+        loading: false,
+        robots: { ok: robotsResponse.ok, status: robotsResponse.status, hasSitemapDirective },
+        sitemap: { ok: sitemapResponse.ok && !parseError, status: sitemapResponse.status, validXml: Boolean(sitemapResponse.ok && !parseError) },
+        urls,
+        error: ''
+      })
+      setCheckedAt(new Date())
+    } catch (error) {
+      setReport(current => ({ ...current, loading: false, error: error?.message || 'Could not check public SEO files.' }))
+    }
+  }
+
+  useEffect(() => { check() }, [])
+
+  const itemStyle = { display: 'flex', justifyContent: 'space-between', gap: 12, padding: '10px 0', borderBottom: '1px solid var(--border, #e5e7eb)' }
+  const stateText = value => value ? 'Available' : 'Needs attention'
+  return <Panel title="SEO technical health" subtitle="Live checks of public crawl files on this website. This does not represent Google indexing status." icon={Activity} className="analytics-panel-wide">
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+      <span className="muted">{checkedAt ? 'Checked ' + checkedAt.toLocaleTimeString('en-IN') : 'Not checked yet'}</span>
+      <button className="btn btn-outline" onClick={check} disabled={report.loading}><RefreshCw size={15}/> {report.loading ? 'Checking…' : 'Check again'}</button>
+    </div>
+    {report.error && <p role="alert" className="analytics-error">{report.error}</p>}
+    {!report.error && <div style={{ marginTop: 12 }}>
+      <div style={itemStyle}><span>robots.txt</span><strong>{report.loading ? 'Checking…' : report.robots ? stateText(report.robots.ok) + ' · HTTP ' + report.robots.status : '—'}</strong></div>
+      <div style={itemStyle}><span>Sitemap XML</span><strong>{report.loading ? 'Checking…' : report.sitemap ? stateText(report.sitemap.validXml) + ' · HTTP ' + report.sitemap.status : '—'}</strong></div>
+      <div style={itemStyle}><span>URLs listed in sitemap</span><strong>{report.loading ? 'Checking…' : report.sitemap?.validXml ? count(report.urls) : 'Not available'}</strong></div>
+      <div style={itemStyle}><span>Sitemap declared in robots.txt</span><strong>{report.loading ? 'Checking…' : report.robots ? (report.robots.hasSitemapDirective ? 'Yes' : 'Not detected') : '—'}</strong></div>
+    </div>}
+    <p className="muted" style={{ marginTop: 12, fontSize: 13 }}>A successful file check confirms the website can serve crawl instructions and a readable sitemap. Google decides separately whether to crawl, index or rank each URL.</p>
+  </Panel>
+}
+
 export default function AdminAnalyticsPage() {
   const [data, setData] = useState({ listings: [], enquiries: [], profiles: [], partners: [], views: [] })
   const [busy, setBusy] = useState(true)
@@ -316,7 +369,7 @@ export default function AdminAnalyticsPage() {
       <article><span>Most listed type</span><strong title={allTimeTopType?.[0] || 'No data'}>{allTimeTopType?.[0] || '—'}</strong><small>{allTimeTopType ? count(allTimeTopType[1]) + ' properties' : 'No listing data yet'}</small></article>
     </div>}
 
-    <div className="analytics-toolbar">
+    <div className="analytics-section-caption analytics-section-spaced"><div><h2>Search visibility checks</h2><p>Technical crawl-file checks for MrSa Properties.</p></div></div>\n    <div className="analytics-grid"><SeoHealthMonitor/></div>\n\n    <div className="analytics-toolbar">
       <label><CalendarDays size={16}/><span>Report period</span>
         <select value={range} onChange={event => setRange(event.target.value)}>
           <option value="today">Today</option><option value="week">This week</option><option value="month">This month</option><option value="year">This year</option><option value="custom">Custom dates</option><option value="all">All time</option>
