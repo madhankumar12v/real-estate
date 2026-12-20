@@ -2873,3 +2873,20 @@ footer>span{grid-area:copyright!important;justify-self:stretch!important;margin:
 .customer-testimonial-controls .btn{min-width:42px;min-height:38px;justify-content:center}
 .customer-reviews-actions{justify-content:center;margin-top:18px}
 @media(max-width:600px){.customer-reviews-section{padding-top:26px;padding-bottom:32px}.customer-testimonial-card{padding:24px 18px;min-height:230px}.customer-testimonial-card blockquote{font-size:16px}}
+
+
+/* Compact homepage trust/testimonial carousel */
+.customer-reviews-section{padding:28px 20px 32px}
+.customer-testimonial-wrap{max-width:680px}
+.customer-testimonial-heading{margin-bottom:14px}
+.customer-testimonial-heading h2{font-size:clamp(20px,2.5vw,27px);line-height:1.25}
+.customer-testimonial-card.customer-testimonial-compact{min-height:150px;padding:20px 24px;gap:9px;border-radius:14px;box-shadow:none}
+.customer-testimonial-compact .customer-testimonial-quote{font-size:42px}
+.customer-highlight-title{font-size:17px;color:var(--text,#263238)}
+.customer-highlight-text{margin:0;max-width:560px;font-size:14px;line-height:1.55;color:var(--muted,#667085)}
+.customer-highlight-label{font-size:11px;color:var(--muted,#667085);letter-spacing:.02em}
+.customer-testimonial-controls{margin-top:10px}
+.customer-testimonial-controls .btn{min-width:34px;min-height:32px;padding:5px 10px}
+.customer-reviews-actions{margin-top:12px}
+.customer-reviews-actions .btn{min-height:36px;padding:8px 13px;font-size:13px}
+@media(max-width:600px){.customer-reviews-section{padding:22px 16px 26px}.customer-testimonial-card.customer-testimonial-compact{min-height:145px;padding:18px 16px}.customer-highlight-title{font-size:16px}.customer-highlight-text{font-size:13px}}
