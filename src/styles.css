@@ -2890,3 +2890,23 @@ footer>span{grid-area:copyright!important;justify-self:stretch!important;margin:
 .customer-reviews-actions{margin-top:12px}
 .customer-reviews-actions .btn{min-height:36px;padding:8px 13px;font-size:13px}
 @media(max-width:600px){.customer-reviews-section{padding:22px 16px 26px}.customer-testimonial-card.customer-testimonial-compact{min-height:145px;padding:18px 16px}.customer-highlight-title{font-size:16px}.customer-highlight-text{font-size:13px}}
+
+
+/* Premium four-column trust highlights: compact single-line homepage section */
+.customer-reviews-section{max-width:none;padding:22px 24px 24px!important;background:#fbfaf7}
+.customer-testimonial-wrap{max-width:1160px!important}
+.customer-testimonial-heading{margin:0 0 14px!important}
+.customer-testimonial-heading h2{font-size:clamp(20px,2.2vw,26px)!important;margin:5px 0!important}
+.customer-trust-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;text-align:left}
+.customer-trust-card{min-width:0;min-height:112px;padding:15px 16px;border:1px solid #e9e1d1;border-radius:12px;background:linear-gradient(145deg,#fff,#fbf8f0);box-shadow:0 4px 14px rgba(35,28,15,.045);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px}
+.customer-trust-number{font-size:10px;font-weight:700;letter-spacing:1.5px;color:#a77a22}
+.customer-trust-card h3{margin:0;color:#171717;font-size:14px;line-height:1.3}
+.customer-trust-card>p{margin:0;color:#68645c;font-size:12px;line-height:1.45}
+.customer-trust-review{font-size:12px!important;line-height:1.5!important;color:#37332c!important}
+.customer-trust-author{font-size:12px;color:#171717}
+.customer-trust-meta{font-size:10px;color:#777}
+.customer-trust-card .customer-review-stars{gap:2px}
+.customer-reviews-actions{margin-top:12px!important}
+.customer-reviews-actions .btn{min-height:32px;padding:7px 12px;font-size:11px}
+@media(max-width:760px){.customer-trust-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.customer-trust-card{min-height:105px;padding:12px}}
+@media(max-width:420px){.customer-reviews-section{padding:18px 14px 20px!important}.customer-trust-grid{gap:8px}.customer-trust-card{padding:10px;min-height:108px}.customer-trust-card h3{font-size:12px}.customer-trust-card>p{font-size:11px}}
