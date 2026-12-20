@@ -1118,6 +1118,8 @@ const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
   "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
 }[char]));
 const plainText = value => String(value ?? "").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
+const blogWordCount = value => plainText(value).split(/\s+/).filter(Boolean).length;
+const isIndexableBlogArticle = article => Boolean(article?.slug && plainText(article.title).length >= 15 && blogWordCount(article.content) >= 180 && plainText(article.excerpt).length >= 50 && plainText(article.seo_description||article.excerpt).length >= 100);
 function xmlResponse(body){
   return new Response(body,{headers:{"Content-Type":"application/xml; charset=utf-8","Cache-Control":"public, max-age=900"}});
 }
@@ -1173,7 +1175,7 @@ async function buildDynamicSitemap(env,request){
   const remaining=Math.max(0,MAX_URLS-urls.length);
   for(let offset=0;offset<remaining;offset+=1000){
     const limit=Math.min(1000,remaining-offset);
-    const batch=await publicSupabase(env,"blog_articles?select=slug,published_at,updated_at&status=eq.published&order=published_at.desc,slug.asc&limit="+limit+"&offset="+offset).catch(error=>{
+    const batch=await publicSupabase(env,"blog_articles?select=slug,title,excerpt,content,seo_description,published_at,updated_at&status=eq.published&order=published_at.desc,slug.asc&limit="+limit+"&offset="+offset).catch(error=>{
       console.warn("Published blog sitemap lookup unavailable:",error?.message||error);
       return [];
     });
@@ -1182,7 +1184,9 @@ async function buildDynamicSitemap(env,request){
     if(batch.length<limit) break;
   }
   for(const article of articles){
-    if(!article.slug) continue;
+    // Keep incomplete or very thin guides discoverable to visitors, but out of the
+    // indexable sitemap until they meet the same quality threshold as publication.
+    if(!isIndexableBlogArticle(article)) continue;
     urls.push({loc:SITE_ORIGIN+"/blog/"+encodeURIComponent(article.slug),lastmod:validLastmod(article.updated_at||article.published_at),priority:"0.7"});
   }
   // Deduplicate by canonical URL and enforce the protocol cap defensively.
@@ -1489,8 +1493,9 @@ async function renderBlogSeo(request,env,assetsResponse,slug){
   }
   const article=rows?.[0];
   if(!article) return new Response("Guide not found",{status:404,headers:{"Content-Type":"text/plain; charset=utf-8","X-Robots-Tag":"noindex, nofollow"}});
+  const indexable=isIndexableBlogArticle(article);
   const title=plainText(article.seo_title||article.title)||"Property Guide";
-  const description=Array.from(plainText(article.seo_description||article.excerpt||article.content||"Property buying and selling guidance from MrSa Properties.")).slice(0,300).join("");
+  const description=Array.from(plainText(article.seo_description||article.excerpt||"Practical property guidance from MrSa Properties.")).slice(0,160).join("");
   const canonical=SITE_ORIGIN+"/blog/"+encodeURIComponent(article.slug);
   const data={
     "@context":"https://schema.org",
@@ -1501,13 +1506,15 @@ async function renderBlogSeo(request,env,assetsResponse,slug){
     "inLanguage":(/[\u0B80-\u0BFF]/.test(plainText(article.tamil_title||article.title)+" "+plainText(article.content))?"ta-IN":"en-IN"),
     "datePublished":article.published_at||undefined,
     "dateModified":article.updated_at||article.published_at||undefined,
+    "wordCount":blogWordCount(article.content),
+    "author":{"@type":"Organization","name":"MrSa Properties","url":SITE_ORIGIN},
     "mainEntityOfPage":{"@type":"WebPage","@id":canonical},
     "publisher":{"@id":SITE_ORIGIN+"/#organization"}
   };
   let html=await assetsResponse.text();
   html=html.replace(/<title>[^]*?<\/title>/i,"<title>"+escapeHtml(title+" | MrSa Properties")+"</title>");
   html=replaceMeta(html,"description",description);
-  html=replaceMeta(html,"robots","index,follow");
+  html=replaceMeta(html,"robots",indexable?"index,follow":"noindex,follow");
   html=replaceMeta(html,"og:site_name","MrSa Properties");
   html=replaceMeta(html,"og:url",canonical);
   html=replaceMeta(html,"og:title",title+" | MrSa Properties");
@@ -1523,8 +1530,8 @@ async function renderBlogSeo(request,env,assetsResponse,slug){
   return new Response(html,{status:200,headers:{
     "Content-Type":"text/html; charset=utf-8",
     "Cache-Control":"public, max-age=60, s-maxage=300",
-    "X-Robots-Tag":"index, follow",
-    "X-MrSa-SEO":"blog-article-metadata"
+    "X-Robots-Tag":indexable?"index, follow":"noindex, follow",
+    "X-MrSa-SEO":indexable?"blog-article-metadata":"blog-article-needs-content"
   }});
 }
 

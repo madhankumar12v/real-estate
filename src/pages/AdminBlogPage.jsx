@@ -5,6 +5,19 @@ import { sanitizeBlogHtml } from '../lib/blogHtml'
 
 const blank = { title:'', slug:'', category:'Buying Guides', tamil_title:'', excerpt:'', content:'', seo_title:'', seo_description:'' }
 const makeSlug = value => value.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,100)
+const articleWordCount = value => String(value||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/gi,'&').replace(/\s+/g,' ').trim().split(' ').filter(Boolean).length
+const articlePublishIssues = article => {
+ const words=articleWordCount(article.content)
+ const excerpt=String(article.excerpt||'').trim()
+ const description=String(article.seo_description||excerpt).trim()
+ const title=String(article.title||'').trim()
+ const issues=[]
+ if(title.length<15)issues.push('Use a clear, descriptive title of at least 15 characters.')
+ if(words<180)issues.push(`Add more useful detail: ${words}/180 words so far.`)
+ if(excerpt.length<50)issues.push('Write a useful summary of at least 50 characters.')
+ if(description.length<100)issues.push('Add an SEO description of at least 100 characters (or expand the summary).')
+ return issues
+}
 
 export default function AdminBlogPage() {
  const [articles,setArticles]=useState([])
@@ -33,13 +46,16 @@ export default function AdminBlogPage() {
   setBusy(true);setMessage('')
   const slug=makeSlug(form.slug||form.title)
   if(!slug){setMessage('Please enter a valid English URL slug.');setBusy(false);return}
-  const payload={title:form.title.trim(),slug,category:form.category,tamil_title:form.tamil_title.trim()||null,excerpt:form.excerpt.trim()||null,content:sanitizeBlogHtml(form.content).trim(),seo_title:form.seo_title.trim()||form.title.trim(),seo_description:form.seo_description.trim()||form.excerpt.trim()||null,status:publish?'published':'draft',published_at:publish?(existingPublishedAt||new Date().toISOString()):null}
+  const cleanContent=sanitizeBlogHtml(form.content).trim()
+  const payload={title:form.title.trim(),slug,category:form.category,tamil_title:form.tamil_title.trim()||null,excerpt:form.excerpt.trim()||null,content:cleanContent,seo_title:form.seo_title.trim()||form.title.trim(),seo_description:form.seo_description.trim()||form.excerpt.trim()||null,status:publish?'published':'draft',published_at:publish?(existingPublishedAt||new Date().toISOString()):null}
+  if(publish&&!existingPublishedAt){const issues=articlePublishIssues(payload);if(issues.length){setMessage('Please improve this guide before publishing: '+issues.join(' '));setBusy(false);return}}
   const result=editingId?await supabase.from('blog_articles').update(payload).eq('id',editingId):await supabase.from('blog_articles').insert(payload)
   if(result.error)setMessage('Could not save article: '+result.error.message)
   else{reset();setMessage(publish?'Article published.':'Draft saved.');await load()}
   setBusy(false)
  }
  const changeStatus=async(article,status)=>{
+  if(status==='published'&&!article.published_at){const issues=articlePublishIssues(article);if(issues.length){setMessage('Please improve this guide before publishing: '+issues.join(' '));return}}
   const {error}=await supabase.from('blog_articles').update({status,published_at:status==='published'?(article.published_at||new Date().toISOString()):null}).eq('id',article.id)
   setMessage(error?.message||(status==='published'?'Article published.':'Article moved to drafts.'));if(!error)load()
  }
@@ -76,12 +92,14 @@ export default function AdminBlogPage() {
     </div>
     {showPreview?<div className="blog-editor-preview" dangerouslySetInnerHTML={{__html:sanitizeBlogHtml(form.content)||'<p>Your article preview will appear here.</p>'}}/>:<div ref={editorRef} className="blog-rich-editor" contentEditable suppressContentEditableWarning role="textbox" aria-multiline="true" aria-label="Full article content" data-placeholder="Write your article in Tamil or English. Select text and use the toolbar to format it." onInput={e=>change('content',e.currentTarget.innerHTML)} onPaste={e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))}}/>}
     <small>Formatting is saved with the article. Select text before applying bold, italic, underline or a link.</small>
+    <small className={articleWordCount(form.content)>=180?'success-text':'muted'}>Content quality: {articleWordCount(form.content)} words · New guides need at least 180 words before publishing.</small>
    </div>
    <div className="two-fields">
     <label>SEO title<input maxLength={70} value={form.seo_title} onChange={e=>change('seo_title',e.target.value)} placeholder="Search result title (recommended under 60 characters)"/></label>
     <label>SEO description<textarea rows="2" maxLength={170} value={form.seo_description} onChange={e=>change('seo_description',e.target.value)} placeholder="Search result summary (recommended around 150 characters)."/></label>
    </div>
    <div className="admin-blog-actions"><button type="button" className="btn btn-outline" disabled={busy} onClick={()=>save(false)}><Save size={16}/> Save draft</button><button type="button" className="btn btn-primary" disabled={busy} onClick={()=>save(true)}><Send size={16}/> {busy?'Saving…':'Publish article'}</button>{editingId&&<button type="button" className="btn btn-ghost" onClick={reset}>Cancel edit</button>}</div>
+   <small>New guides also need a descriptive title, a 50+ character summary and a 100+ character SEO description. Existing published guides are not automatically changed.</small>
    <small>Only published articles are visible to website visitors. Drafts remain in the admin area.</small>
   </form>
   <div className="blog-toolbar admin-blog-toolbar"><div><h2>Saved articles ({articles.length})</h2><p className="muted">Review drafts and previously published guides.</p></div><button className="btn btn-outline" onClick={load}><RefreshCw size={15}/> Refresh</button></div>
