@@ -1262,14 +1262,26 @@ async function renderPropertySeo(request,env,assetsResponse,id){
   const seoFacts=[];
   if(Number(property.area_sqft)>0) seoFacts.push("Area: "+Number(property.area_sqft).toLocaleString("en-IN")+" sq ft");
   if(Number(property.price_per_sqft)>0) seoFacts.push("Rate: ₹"+Number(property.price_per_sqft).toLocaleString("en-IN")+" per sq ft");
-  const description=(title+" – "+typeLabel+" for sale"+(place?" in "+place:"")+". "+seoFacts.join(". ")+(seoFacts.length?". ":" ")+details+" View photos and property details, then enquire with MrSa Properties.").replace(/\s+/g," ").trim();
-  // Truncate by Unicode code point so a 300-character SEO snippet never ends
-  // with half of an emoji or another supplementary Unicode character.
-  const safeDescription=Array.from(description).slice(0,300).join("");
+  const descriptionParts=[
+    title+" – "+typeLabel+" for sale"+(place?" in "+place:""),
+    ...seoFacts,
+    details,
+    "Explore photos and verified listing details with MrSa Properties, Your Local Property Guide."
+  ].filter(Boolean);
+  const description=descriptionParts.join(". ").replace(/\s+/g," ").trim();
+  // Keep the search snippet concise and truncate by Unicode code point so
+  // Tamil text, emoji and other supplementary characters are never split.
+  const safeDescription=Array.from(description).slice(0,180).join("").replace(/[\s.,;:–-]+$/,"").trim();
   let image=null;
   try{
     const images=await publicSupabase(env,"listing_images?select=url&listing_id=eq."+encodeURIComponent(id)+"&order=position.asc&limit=1");
-    image=images?.[0]?.url||null;
+    const candidate=images?.[0]?.url;
+    if(candidate){
+      try{
+        const parsedImage=new URL(candidate);
+        if(parsedImage.protocol==="https:") image=parsedImage.toString();
+      }catch{}
+    }
   }catch(error){
     console.warn("Property SEO image lookup unavailable:",error?.message||error);
   }
@@ -1338,7 +1350,7 @@ async function renderPropertySeo(request,env,assetsResponse,id){
   html=replaceMeta(html,"og:url",canonical);
   html=replaceMeta(html,"og:title",pageTitle);
   html=replaceMeta(html,"og:description",safeDescription);
-  html=replaceMeta(html,"og:type","article");
+  html=replaceMeta(html,"og:type","website");
   html=replaceMeta(html,"twitter:card","summary_large_image");
   html=replaceMeta(html,"twitter:title",pageTitle);
   html=replaceMeta(html,"twitter:description",safeDescription);
