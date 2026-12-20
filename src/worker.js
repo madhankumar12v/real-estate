@@ -1623,7 +1623,7 @@ async function handlePublicPropertyAssistant(request,env){
       reply="Vanakkam! I can help you explore approved MrSa properties. Please tell me your preferred town, property type (plot, land, house or commercial) and approximate budget. For a quick human response, you can contact our team on WhatsApp.";
     }
   }
-  return json({reply,aiAvailable,listingsCount:listings.length},{headers:{"Cache-Control":"no-store"}});
+  return json({reply,aiAvailable,listingsCount:listings.length});
 }
 
 export default {
