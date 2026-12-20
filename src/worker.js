@@ -1187,8 +1187,8 @@ async function buildDynamicSitemap(env,request){
   }
   // Deduplicate by canonical URL and enforce the protocol cap defensively.
   const uniqueUrls=[...new Map(urls.map(item=>[item.loc,item])).values()].slice(0,MAX_URLS);
-  const body='<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n'+
-    uniqueUrls.map(item=>"  <url><loc>"+escapeHtml(item.loc)+"</loc>"+(item.lastmod?"<lastmod>"+escapeHtml(item.lastmod)+"</lastmod>":"")+"<priority>"+item.priority+"</priority></url>").join("\\n")+
+  const body='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n'+
+    uniqueUrls.map(item=>"  <url><loc>"+escapeHtml(item.loc)+"</loc>"+(item.lastmod?"<lastmod>"+escapeHtml(item.lastmod)+"</lastmod>":"")+"<priority>"+item.priority+"</priority></url>").join("\n")+
     "\\n</urlset>";
   return xmlResponse(body);
 }
