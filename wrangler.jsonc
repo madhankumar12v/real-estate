@@ -5,6 +5,7 @@
   "compatibility_date": "2026-12-02",
   "keep_vars": true,
   "triggers": { "crons": ["* * * * *"] },
+  "ai": { "binding": "AI" },
   "observability": {
     "logs": {
       "enabled": true,
