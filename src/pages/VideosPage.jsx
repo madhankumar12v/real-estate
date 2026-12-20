@@ -36,7 +36,7 @@ export function LatestVideosPreview() {
   const [error, setError] = useState('')
   useEffect(() => {
     const controller = new AbortController()
-    fetchVideos('', controller.signal).then(data => setVideos((data.videos || []).slice(0, 3))).catch(err => {
+    fetchVideos('', controller.signal).then(data => setVideos((data.videos || []).slice(0, 4))).catch(err => {
       if (err.name !== 'AbortError') setError(err.message)
     })
     return () => controller.abort()
