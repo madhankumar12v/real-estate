@@ -5,6 +5,24 @@ import { supabase } from '../lib/supabase'
 const GOOGLE_REVIEW_URL = 'https://share.google/LQs62bpbHYI2zouj7'
 const REVIEW_PREVIEW_LENGTH = 180
 
+const EXISTING_CUSTOMER_FEEDBACK = [
+  {
+    id: 'vijaya-sadiq',
+    name: 'Vijaya Sadiq',
+    summary: 'Appreciated the smooth service and positive property experience.',
+  },
+  {
+    id: 'velu-lakshmi',
+    name: 'Velu Lakshmi',
+    summary: 'Received excellent guidance and helpful project suggestions.',
+  },
+  {
+    id: 'faheem-basha',
+    name: 'Faheem Basha',
+    summary: 'Appreciated the marketing support in selling an apartment in Katpadi.',
+  },
+]
+
 function Stars({ value }) {
   const rating = Math.max(0, Math.min(5, Number(value) || 0))
   return <div className="customer-review-stars" aria-label={`${rating} out of 5 stars`}>
@@ -13,7 +31,7 @@ function Stars({ value }) {
 }
 
 function getInitials(name = '') {
-  return String(name).trim().split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0].toUpperCase()).join('') || 'M'
+  return String(name).trim().split(/\\s+/).filter(Boolean).slice(0, 2).map(part => part[0].toUpperCase()).join('') || 'M'
 }
 
 function GoogleReviewCard({ review }) {
@@ -46,49 +64,28 @@ function GoogleReviewCard({ review }) {
 }
 
 export function CustomerReviewsSection() {
-  const [reviews,setReviews]=useState([])
-  const [loading,setLoading]=useState(true)
-  const [loadError,setLoadError]=useState(false)
-
-  useEffect(()=>{
-    let alive=true
-    supabase
-      .from('customer_reviews')
-      .select('id,display_name,customer_type,rating,review_text,created_at')
-      .eq('status','approved')
-      .order('created_at',{ascending:false})
-      .limit(4)
-      .then(({data,error})=>{
-        if(!alive)return
-        if(error){
-          setLoadError(true)
-          setReviews([])
-        } else {
-          setReviews(data||[])
-        }
-        setLoading(false)
-      })
-    return()=>{alive=false}
-  },[])
-
-  const hasReviews = reviews.length > 0
   return <section className="section customer-reviews-section" aria-labelledby="customer-reviews-title">
     <div className="customer-testimonial-wrap">
       <div className="customer-testimonial-heading">
         <span className="eyebrow">Customer Reviews</span>
         <h2 id="customer-reviews-title">What Our Customers Say</h2>
-        <p className="customer-reviews-intro">Feedback from customers who have connected with MrSa Properties.</p>
+        <p className="customer-reviews-intro">Real feedback from customers who have experienced our property guidance and services.</p>
       </div>
-      {loading&&<p className="muted" role="status">Loading customer reviews…</p>}
-      {!loading&&hasReviews&&<div className="customer-trust-grid">
-        {reviews.map(item=><GoogleReviewCard key={item.id} review={item}/>)}
-      </div>}
-      {!loading&&!hasReviews&&<div className="customer-reviews-empty" role="status">
-        <ShieldCheck size={22}/>
-        <p>{loadError
-          ? 'Customer reviews are temporarily unavailable. Please try again later.'
-          : 'No approved customer reviews are available yet. Genuine customer feedback will appear here after it is approved.'}</p>
-      </div>}
+      <div className="customer-trust-grid">
+        {EXISTING_CUSTOMER_FEEDBACK.map(item => <article className="customer-trust-card customer-google-review-card" key={item.id}>
+          <div className="customer-google-review-top">
+            <div className="customer-google-review-person">
+              <span className="customer-google-avatar" aria-hidden="true">{getInitials(item.name)}</span>
+              <div className="customer-google-review-identity">
+                <strong className="customer-trust-author">{item.name}</strong>
+                <span className="customer-trust-meta">Customer feedback summary</span>
+              </div>
+            </div>
+          </div>
+          <p className="customer-trust-review">{item.summary}</p>
+        </article>)}
+      </div>
+      <p className="customer-reviews-note">These are paraphrased summaries of previously shared customer feedback, not verbatim quotations.</p>
       <div className="customer-reviews-actions"><a className="btn btn-outline" href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer">View MrSa on Google <ExternalLink size={15}/></a></div>
     </div>
   </section>
