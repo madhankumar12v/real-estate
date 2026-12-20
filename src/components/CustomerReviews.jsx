@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Star, ExternalLink, ShieldCheck, CheckCircle, Trash2 } from 'lucide-react'
+import { Star, ExternalLink, ShieldCheck, CheckCircle, Trash2, Quote } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
 const GOOGLE_REVIEW_URL = 'https://share.google/LQs62bpbHYI2zouj7'
+const REVIEW_PREVIEW_LENGTH = 180
 
 const SERVICE_HIGHLIGHTS = [
   { title: 'A Smooth Property Journey', text: 'Clear communication and a straightforward process can make property decisions easier.' },
@@ -12,9 +13,43 @@ const SERVICE_HIGHLIGHTS = [
 ]
 
 function Stars({ value }) {
-  return <div className="customer-review-stars" aria-label={`${value} out of 5 stars`}>
-    {[1,2,3,4,5].map(n => <Star key={n} size={14} fill={n<=value?'currentColor':'none'}/>)}
+  const rating = Math.max(0, Math.min(5, Number(value) || 0))
+  return <div className="customer-review-stars" aria-label={`${rating} out of 5 stars`}>
+    {[1,2,3,4,5].map(n => <Star key={n} size={15} fill={n<=rating?'currentColor':'none'}/>)}
   </div>
+}
+
+function getInitials(name = '') {
+  return String(name).trim().split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0].toUpperCase()).join('') || 'M'
+}
+
+function GoogleReviewCard({ review }) {
+  const [expanded, setExpanded] = useState(false)
+  const reviewText = String(review.review_text || '').trim()
+  const canExpand = reviewText.length > REVIEW_PREVIEW_LENGTH
+  const visibleText = expanded || !canExpand ? reviewText : `${reviewText.slice(0, REVIEW_PREVIEW_LENGTH).trimEnd()}…`
+
+  return <article className="customer-trust-card customer-google-review-card">
+    <div className="customer-google-review-top">
+      <div className="customer-google-review-person">
+        <span className="customer-google-avatar" aria-hidden="true">{getInitials(review.display_name)}</span>
+        <div className="customer-google-review-identity">
+          <strong className="customer-trust-author">{review.display_name || 'MrSa customer'}</strong>
+          <span className="customer-trust-meta">{review.customer_type || 'Customer'}</span>
+          <span className="customer-google-verified" title="This review was approved by MrSa Properties">
+            <ShieldCheck size={13}/> Verified feedback
+          </span>
+        </div>
+      </div>
+      <span className="customer-google-mark" aria-label="Google">G</span>
+    </div>
+    <div className="customer-google-review-rating"><Stars value={review.rating}/><span>{Number(review.rating) || 0}.0</span></div>
+    <p className="customer-trust-review">{visibleText}</p>
+    {canExpand && <button className="customer-google-read-more" type="button" onClick={() => setExpanded(value => !value)} aria-expanded={expanded}>
+      Read {expanded ? 'less' : 'more'}
+    </button>}
+    <Quote className="customer-google-quote" size={31} aria-hidden="true"/>
+  </article>
 }
 
 export function CustomerReviewsSection() {
@@ -35,9 +70,9 @@ export function CustomerReviewsSection() {
         <p className="customer-reviews-intro">{hasReviews?'Genuine feedback shared by people who have connected with MrSa Properties.':'The service qualities buyers and sellers value when choosing a real estate partner.'}</p>
       </div>
       {!loading&&<div className="customer-trust-grid">
-        {items.map(item=><article className="customer-trust-card" key={hasReviews?item.id:item.title}>
-          {hasReviews?<><Stars value={item.rating}/><p className="customer-trust-review">“{item.review_text}”</p><strong className="customer-trust-author">{item.display_name}</strong><span className="customer-trust-meta">{item.customer_type}</span></>:<><h3>{item.title}</h3><p>{item.text}</p></>}
-        </article>)}
+        {hasReviews
+          ? items.map(item=><GoogleReviewCard key={item.id} review={item}/>)
+          : items.map(item=><article className="customer-trust-card" key={item.title}><h3>{item.title}</h3><p>{item.text}</p></article>)}
       </div>}
       {loading&&<p className="muted">Loading…</p>}
       <div className="customer-reviews-actions"><a className="btn btn-outline" href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer">View MrSa on Google <ExternalLink size={15}/></a></div>
