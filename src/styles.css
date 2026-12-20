@@ -2913,3 +2913,9 @@ footer>span{grid-area:copyright!important;justify-self:stretch!important;margin:
 /* Customer review section supporting copy */
 .customer-reviews-intro{margin:6px auto 0;max-width:620px;color:var(--muted,#667085);font-size:13px;line-height:1.5}
 .customer-reviews-note{margin:10px auto 0;max-width:620px;color:#777064;font-size:11px;line-height:1.45}
+
+
+/* Five compact homepage statistics: responsive for tablets and phones. */
+.live-property-stats-grid{grid-template-columns:repeat(5,minmax(0,1fr));}
+@media(max-width:760px){.live-property-stats-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(max-width:560px){.live-property-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}

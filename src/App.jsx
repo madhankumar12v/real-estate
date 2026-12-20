@@ -60,6 +60,8 @@ function HomePage(){
    <div className="live-property-stats-grid">
     <article className="live-property-stat"><span className="live-property-stat-icon">⌂</span><small>Total properties</small><strong>{liveStats?Number(liveStats.total_properties||0).toLocaleString('en-IN'):'—'}</strong><em>Approved listings</em></article>
     <article className="live-property-stat"><span className="live-property-stat-icon">⌖</span><small>Cities / Towns</small><strong>{liveStats?Number(liveStats.city_towns||0).toLocaleString('en-IN'):'—'}</strong><em>With published properties</em></article>
+    <article className="live-property-stat"><span className="live-property-stat-icon">✓</span><small>Available properties</small><strong>{liveStats?Number(liveStats.available_properties||0).toLocaleString('en-IN'):'—'}</strong><em>Currently available</em></article>
+    <article className="live-property-stat"><span className="live-property-stat-icon">▣</span><small>Sold-out properties</small><strong>{liveStats?Number(liveStats.sold_out_properties||0).toLocaleString('en-IN'):'—'}</strong><em>Fully sold listings</em></article>
     <article className="live-property-stat"><span className="live-property-stat-icon">✦</span><small>Added in last 30 days</small><strong>{liveStats?Number(liveStats.recently_added||0).toLocaleString('en-IN'):'—'}</strong><em>New approved listings</em></article>
    </div>
    <p className="live-property-stats-footnote">Live database totals · Automatically refreshed every 60 seconds</p>
