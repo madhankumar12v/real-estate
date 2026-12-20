@@ -52,6 +52,7 @@ export default function LocalityLandingPage() {
   const { locationSlug } = useParams()
   const locationName = LOCATIONS[locationSlug]
   const [properties,setProperties] = useState([])
+  const [availabilityCounts,setAvailabilityCounts] = useState({ available: 0, soldOut: 0 })
   const [loading,setLoading] = useState(true)
   const [error,setError] = useState('')
 
@@ -68,7 +69,7 @@ export default function LocalityLandingPage() {
     const pattern = locationName.replace(/[,%()]/g,'')
     supabase.from('listings').select('*, images:listing_images(url)').eq('status','approved')
       .or('city.ilike.'+pattern+',locality.ilike.%'+pattern+'%')
-      .order('created_at',{ascending:false}).limit(60)
+      .order('created_at',{ascending:false}).limit(1000)
       .then(async({data, error:queryError}) => {
         if (!active) return
         if (queryError) setError('We could not load property listings right now. Please try again shortly.')
@@ -76,7 +77,16 @@ export default function LocalityLandingPage() {
           const rows=data||[]
           const inventory=await fetchPlotAvailability(rows)
           if(!active)return
-          setProperties(rows.map(item=>({...item,images:item.images?.map(image=>image.url)||[],plotAvailability:inventory[item.id]||null})).filter(item=>isListingAvailable(item,inventory)).slice(0,24))
+          const availableRows=rows.filter(item=>isListingAvailable(item,inventory))
+          const soldOutRows=rows.filter(item=>{
+            if(item.property_type==='Plot'){
+              const stock=inventory[item.id]
+              return Boolean(stock && Number(stock.total_count)>0 && Number(stock.available_count)===0 && Number(stock.reserved_count||0)===0 && Number(stock.sold_count||0)>0)
+            }
+            return String(item.availability_status||'available').toLowerCase()==='sold'
+          })
+          setAvailabilityCounts({available:availableRows.length,soldOut:soldOutRows.length})
+          setProperties(availableRows.map(item=>({...item,images:item.images?.map(image=>image.url)||[],plotAvailability:inventory[item.id]||null})).slice(0,24))
         }
         setLoading(false)
       })
@@ -192,6 +202,9 @@ export default function LocalityLandingPage() {
       <div className="locality-type-grid">
         {PROPERTY_TYPES.map(item => <Link key={item.type} to={propertySearch(item.type)}>{item.label}<ArrowUpRight size={14}/></Link>)}
       </div>
+      {!loading && !error && <div className="locality-inventory-summary" aria-label={'Listing availability counts in ' + locationName}>
+        <p><strong>{availabilityCounts.available}</strong> available listings <span aria-hidden="true">·</span> <strong>{availabilityCounts.soldOut}</strong> sold-out listings</p>
+      </div>}
       {!loading && !error && propertyTypeSummary.length > 0 && <div className="locality-inventory-summary" aria-label={'Available property categories in ' + locationName}>
         <p><strong>{properties.length}</strong> currently available {properties.length === 1 ? 'listing' : 'listings'} shown in this locality snapshot:</p>
         <ul>{propertyTypeSummary.map(item => <li key={item.type}><span>{item.label}</span><strong>{item.count}</strong></li>)}</ul>
