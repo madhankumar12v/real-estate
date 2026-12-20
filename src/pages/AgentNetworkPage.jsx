@@ -62,7 +62,7 @@ export default function AgentNetworkPage({ user, profile }) {
   }
 
   if (admin) return <section className="section page-section agent-network-page">
-    <div className="section-heading"><div><span className="eyebrow">MRSA PROPERTIES · PROPERTY ADVISOR</span><h1>Agent Applications</h1><p className="muted">Review free registrations from people interested in becoming MrSa Property Advisors.</p></div><button className="btn btn-outline" onClick={load} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
+    <div className="section-heading"><div><span className="eyebrow">MRSA PROPERTIES · PROPERTY ADVISOR</span><h1>Property Advisor Applications</h1><p className="muted">Review free registrations from people interested in becoming MrSa Property Advisors.</p></div><button className="btn btn-outline" onClick={load} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
     {message && <p className="notice" role="status">{message}</p>}
     <div className="admin-tools"><select value={filter} onChange={event => setFilter(event.target.value)} aria-label="Filter agent applications"><option value="pending">Pending applications</option><option value="approved">Approved</option><option value="rejected">Not approved</option><option value="all">All applications</option></select></div>
     {loading ? <p className="muted">Loading applications…</p> : <div className="agent-application-list">{applications.map(item => <article className="agent-application-card" key={item.id}>
