@@ -21,6 +21,11 @@ const EXISTING_CUSTOMER_FEEDBACK = [
     name: 'Faheem Basha',
     summary: 'Appreciated the marketing support in selling an apartment in Katpadi.',
   },
+  {
+    id: 'yuvaraj',
+    name: 'Yuvaraj',
+    summary: 'Known for being open and trustworthy, Yuvaraj encourages buyers to verify property documents carefully—even when purchasing from someone else—and offers guidance on what to check.',
+  },
 ]
 
 function Stars({ value }) {
