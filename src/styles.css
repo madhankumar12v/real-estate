@@ -2786,3 +2786,34 @@ footer>span{grid-area:copyright!important;justify-self:stretch!important;margin:
 .agent-application-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0;font-size:.9rem}
 .agent-application-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 @media(max-width:700px){.agent-network-hero{padding:22px}.agent-network-layout{grid-template-columns:1fr}.agent-network-form .two-fields,.agent-application-details{grid-template-columns:1fr}}
+
+
+/* Homepage Latest Property Videos: keep all four cards on one horizontal row. */
+.public-videos-preview .public-videos-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .public-videos-preview .public-videos-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 14px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0 0 10px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+  .public-videos-preview .public-videos-grid > .public-video-card {
+    flex: 0 0 270px;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+}
+@media (max-width: 620px) {
+  .public-videos-preview .public-videos-grid > .public-video-card {
+    flex-basis: min(82vw, 300px);
+  }
+}
