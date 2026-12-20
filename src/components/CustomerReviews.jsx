@@ -15,44 +15,32 @@ function Stars({ value, interactive=false, onChange }) {
 
 export function CustomerReviewsSection() {
   const [reviews,setReviews]=useState([])
+  const [active,setActive]=useState(0)
   const [loading,setLoading]=useState(true)
-  const [rating,setRating]=useState(5)
-  const [message,setMessage]=useState('')
-  const [busy,setBusy]=useState(false)
-  const [notice,setNotice]=useState('')
-  const load=async()=>{const {data,error}=await supabase.from('customer_reviews').select('id,display_name,customer_type,rating,review_text,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(6);if(!error)setReviews(data||[]);setLoading(false)}
-  useEffect(()=>{load()},[])
-  const submit=async e=>{
-    e.preventDefault();if(busy)return
-    const form=e.currentTarget;const d=new FormData(form)
-    if(String(d.get('website')||'').trim())return
-    const display_name=String(d.get('display_name')||'').trim()
-    const customer_type=String(d.get('customer_type')||'Other')
-    const review_text=String(d.get('review_text')||'').trim()
-    if(display_name.length<2||review_text.length<15){setNotice('Please enter your name and a review of at least 15 characters.');return}
-    setBusy(true);setNotice('')
-    const {error}=await supabase.from('customer_reviews').insert({display_name,customer_type,rating,review_text,status:'pending'})
-    setBusy(false)
-    if(error){setNotice('We could not submit your review. Please try again later.');return}
-    form.reset();setRating(5);setNotice('Thank you. Your feedback has been submitted for review and will appear after approval.')
-  }
+  useEffect(()=>{
+    let alive=true
+    supabase.from('customer_reviews').select('id,display_name,customer_type,rating,review_text,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(20).then(({data,error})=>{if(!alive)return;if(!error)setReviews(data||[]);setLoading(false)})
+    return()=>{alive=false}
+  },[])
+  useEffect(()=>{
+    if(reviews.length<2)return
+    const timer=window.setInterval(()=>setActive(current=>(current+1)%reviews.length),6000)
+    return()=>window.clearInterval(timer)
+  },[reviews.length])
+  const move=direction=>setActive(current=>(current+direction+reviews.length)%reviews.length)
+  const current=reviews[active]
   return <section className="section customer-reviews-section" aria-labelledby="customer-reviews-title">
-    <div className="section-heading"><div><span className="eyebrow">Customer experiences</span><h2 id="customer-reviews-title">What People Say About MrSa Properties</h2><p className="muted">Read genuine feedback from people who have interacted with our team.</p></div></div>
-    {loading?<p className="muted">Loading customer feedback…</p>:reviews.length?<div className="customer-review-grid">{reviews.map(review=><article className="customer-review-card" key={review.id}><Stars value={review.rating}/><p>“{review.review_text}”</p><div className="customer-review-author"><strong>{review.display_name}</strong><span>{review.customer_type}</span></div></article>)}</div>:<div className="customer-reviews-empty"><ShieldCheck size={22}/><p>Customer feedback will appear here after it has been submitted and approved. We do not publish sample or unverified testimonials.</p></div>}
-    <div className="customer-reviews-actions"><a className="btn btn-outline" href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer">Read our Google Reviews <ExternalLink size={16}/></a><span className="muted">Your Google feedback is shared directly with Google.</span></div>
-    <form className="customer-review-form" onSubmit={submit}>
-      <div><span className="eyebrow">Share your experience</span><h3>Tell us about your experience</h3><p className="muted">Website feedback is free. Reviews are moderated before publication.</p></div>
-      <div className="customer-review-form-grid">
-        <label>Your name<input name="display_name" required minLength="2" maxLength="60" placeholder="First name or display name"/></label>
-        <label>Your connection<select name="customer_type" defaultValue="Buyer">{TYPES.map(type=><option key={type}>{type}</option>)}</select></label>
-        <label className="customer-review-full">Your rating<Stars value={rating} interactive onChange={setRating}/></label>
-        <label className="customer-review-full">Your review<textarea name="review_text" required minLength="15" maxLength="1200" rows="4" placeholder="Share an honest description of your experience…"/></label>
-        <label className="customer-review-honeypot" aria-hidden="true">Website<input name="website" tabIndex="-1" autoComplete="off"/></label>
-      </div>
-      <button className="btn btn-primary" disabled={busy}><Send size={16}/>{busy?'Submitting…':'Submit a Review'}</button>
-      {notice&&<p className="notice" role="status">{notice}</p>}
-      <small>Only publish feedback you personally consent to share. Do not include phone numbers, financial details or private documents.</small>
-    </form>
+    <div className="customer-testimonial-wrap">
+      <div className="customer-testimonial-heading"><span className="eyebrow">Customer experiences</span><h2 id="customer-reviews-title">What People Say About MrSa Properties</h2><p className="muted">Genuine feedback shared by people who have interacted with our team.</p></div>
+      {loading?<p className="muted">Loading customer testimonials…</p>:current?<article className="customer-testimonial-card" aria-live="polite" aria-atomic="true" key={current.id}>
+        <div className="customer-testimonial-quote" aria-hidden="true">“</div>
+        <Stars value={current.rating}/>
+        <blockquote>{current.review_text}</blockquote>
+        <div className="customer-testimonial-author"><strong>{current.display_name}</strong><span>{current.customer_type}</span></div>
+      </article>:<div className="customer-reviews-empty"><ShieldCheck size={22}/><p>Customer testimonials will appear here once genuine feedback has been submitted and approved. We never display fabricated reviews.</p></div>}
+      {reviews.length>1&&<div className="customer-testimonial-controls"><button type="button" className="btn btn-outline" aria-label="Previous testimonial" onClick={()=>move(-1)}>←</button><span>{active+1} / {reviews.length}</span><button type="button" className="btn btn-outline" aria-label="Next testimonial" onClick={()=>move(1)}>→</button></div>}
+      <div className="customer-reviews-actions"><a className="btn btn-outline" href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer">Read our Google Reviews <ExternalLink size={16}/></a></div>
+    </div>
   </section>
 }
 
