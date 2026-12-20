@@ -149,17 +149,24 @@ as $
     'recently_added', count(*) filter (where l.created_at >= now() - interval '30 days')::bigint,
     'available_properties', count(*) filter (
       where case
-        when l.property_type = 'Plot' then coalesce(pa.available_count, 0) > 0
+        when l.property_type = 'Plot' then
+          case when pa.listing_id is not null
+            then coalesce(pa.available_count, 0) > 0
+            else lower(coalesce(l.availability_status, 'available')) <> 'sold'
+          end
         else lower(coalesce(l.availability_status, 'available')) <> 'sold'
       end
     )::bigint,
     'sold_out_properties', count(*) filter (
       where case
         when l.property_type = 'Plot' then
-          coalesce(pa.total_count, 0) > 0
-          and coalesce(pa.available_count, 0) = 0
-          and coalesce(pa.reserved_count, 0) = 0
-          and coalesce(pa.sold_count, 0) > 0
+          case when pa.listing_id is not null then
+            coalesce(pa.total_count, 0) > 0
+            and coalesce(pa.available_count, 0) = 0
+            and coalesce(pa.reserved_count, 0) = 0
+            and coalesce(pa.sold_count, 0) > 0
+          else lower(coalesce(l.availability_status, 'available')) = 'sold'
+          end
         else lower(coalesce(l.availability_status, 'available')) = 'sold'
       end
     )::bigint
