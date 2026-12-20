@@ -128,7 +128,7 @@ function ChannelPartnersPage(){
     <h2>Build Your Network. Grow With MrSa.</h2>
     <p className="muted">Join our local property network, share genuine property sale opportunities and help buyers connect with property owners across Vellore and surrounding areas.</p>
     <div className="careers-partner-free"><b>Free to Join</b><span>No registration fee</span></div>
-    <Link className="btn btn-primary" to="/agent-network"><ShieldCheck size={17}/> Become a MrSa Agent — Register Free</Link>
+    <a className="btn btn-primary" href={waLink('918838037689','Hello MrSa Properties, I am interested in joining the MrSa Channel Partner Network. My name is: ____. My phone number: ____. My location: ____. My real estate experience: ____. Please contact me with the joining process.')} target="_blank" rel="noreferrer"><MessageCircle size={17}/> Join as Channel Partner</a>
     <p className="careers-partner-note">Property submissions are subject to verification and admin approval before they are published.</p>
    </div>
    <div className="careers-partner-details">
