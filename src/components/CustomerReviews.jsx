@@ -5,10 +5,10 @@ import { supabase } from '../lib/supabase'
 const GOOGLE_REVIEW_URL = 'https://share.google/LQs62bpbHYI2zouj7'
 
 const TRUST_HIGHLIGHTS = [
-  { title: 'Clear Information', text: 'Straightforward property details and transparent updates.' },
-  { title: 'Local Guidance', text: 'Helpful direction across Vellore and nearby markets.' },
-  { title: 'Easy Property Search', text: 'Explore plots, homes and commercial spaces in one place.' },
-  { title: 'Reliable Support', text: 'Friendly assistance throughout your property journey.' },
+  { text: 'Property details are clear, with straightforward information and helpful updates.' },
+  { text: 'Explore opportunities around Vellore with guidance from a team that knows the local market.' },
+  { text: 'Find plots, homes and commercial properties together in one convenient place.' },
+  { text: 'From your first enquiry to the next step, the MrSa team is here to help.' },
 ]
 
 function Stars({ value }) {
@@ -34,8 +34,8 @@ export function CustomerReviewsSection() {
         <h2 id="customer-reviews-title">{hasReviews?'What People Say About MrSa Properties':'Why Choose MrSa Properties'}</h2>
       </div>
       {!loading&&<div className="customer-trust-grid">
-        {items.map((item,index)=><article className="customer-trust-card" key={hasReviews?item.id:item.title}>
-          {hasReviews?<><Stars value={item.rating}/><p className="customer-trust-review">“{item.review_text}”</p><strong className="customer-trust-author">{item.display_name}</strong><span className="customer-trust-meta">{item.customer_type}</span></>:<><span className="customer-trust-number">0{index+1}</span><h3>{item.title}</h3><p>{item.text}</p></>}
+        {items.map(item=><article className="customer-trust-card" key={hasReviews?item.id:item.text}>
+          {hasReviews?<><Stars value={item.rating}/><p className="customer-trust-review">“{item.review_text}”</p><strong className="customer-trust-author">{item.display_name}</strong><span className="customer-trust-meta">{item.customer_type}</span></>:<p>{item.text}</p>}
         </article>)}
       </div>}
       {loading&&<p className="muted">Loading…</p>}
