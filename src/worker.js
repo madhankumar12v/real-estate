@@ -1175,7 +1175,7 @@ async function buildDynamicSitemap(env,request){
   const remaining=Math.max(0,MAX_URLS-urls.length);
   for(let offset=0;offset<remaining;offset+=1000){
     const limit=Math.min(1000,remaining-offset);
-    const batch=await publicSupabase(env,"blog_articles?select=slug,published_at,updated_at&status=eq.published&order=published_at.desc,slug.asc&limit="+limit+"&offset="+offset).catch(error=>{
+    const batch=await publicSupabase(env,"blog_articles?select=slug,title,excerpt,content,seo_description,published_at,updated_at&status=eq.published&order=published_at.desc,slug.asc&limit="+limit+"&offset="+offset).catch(error=>{
       console.warn("Published blog sitemap lookup unavailable:",error?.message||error);
       return [];
     });
