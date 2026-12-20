@@ -2972,3 +2972,52 @@ footer>span{grid-area:copyright!important;justify-self:stretch!important;margin:
 .customer-google-review-card:has(.customer-feedback-summary) .customer-feedback-summary{margin:0!important}
 .customer-google-review-card:has(.customer-feedback-summary) .customer-google-read-more{margin:0!important}
 @media(max-width:520px){.customer-google-review-card:has(.customer-feedback-summary){min-height:0!important;padding:13px 14px 14px!important}}
+
+
+/* Stable layout for the four homepage customer-feedback cards.
+   Use explicit classes instead of :has() so sizing and alignment are predictable. */
+.customer-feedback-grid{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:14px!important;
+}
+.customer-feedback-card{
+  width:100%;
+  min-width:0;
+  min-height:154px!important;
+  height:100%;
+  padding:16px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:flex-start!important;
+  gap:10px!important;
+  text-align:left;
+  overflow-wrap:anywhere;
+}
+.customer-feedback-card .customer-google-review-top{
+  width:100%;
+  min-height:42px;
+  margin:0!important;
+  align-items:center;
+}
+.customer-feedback-card .customer-google-review-person{width:100%}
+.customer-feedback-card .customer-feedback-summary{
+  width:100%;
+  margin:0!important;
+  min-height:0;
+  line-height:1.55!important;
+}
+.customer-feedback-card .customer-google-read-more{
+  margin:0!important;
+  padding:0;
+  line-height:1.4;
+}
+@media(max-width:900px){
+  .customer-feedback-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:560px){
+  .customer-feedback-grid{grid-template-columns:1fr!important;gap:10px!important}
+  .customer-feedback-card{min-height:0!important;height:auto;padding:14px!important}
+}
