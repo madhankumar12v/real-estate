@@ -1542,6 +1542,90 @@ async function renderBlogSeo(request,env,assetsResponse,slug){
   }});
 }
 
+
+async function handlePublicPropertyAssistant(request,env){
+  if(request.method!=="POST") return json({error:"Method not allowed."},405);
+  const origin=request.headers.get("Origin");
+  if(origin){
+    try{if(new URL(origin).origin!==new URL(request.url).origin) return json({error:"Cross-origin requests are not allowed."},403);}
+    catch{return json({error:"Invalid request origin."},403);}
+  }
+  let body;
+  try{body=await request.json();}catch{return json({error:"Please enter a question."},400);}
+  const question=String(body?.question||"").trim().slice(0,700);
+  if(question.length<2) return json({error:"Please enter a little more detail."},400);
+  const history=Array.isArray(body?.history)?body.history.slice(-6).filter(item=>
+    item&&["user","assistant"].includes(item.role)&&typeof item.content==="string"
+  ).map(item=>({role:item.role,content:item.content.trim().slice(0,700)})).filter(item=>item.content):[];
+  if(!env.SUPABASE_URL||!env.SUPABASE_ANON_KEY) return json({error:"Property search is temporarily unavailable. Please contact MrSa on WhatsApp."},503);
+  let listings=[];
+  try{
+    const endpoint=new URL(env.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/listings");
+    endpoint.searchParams.set("select","id,title,city,locality,property_type,price_per_sqft,description");
+    endpoint.searchParams.set("status","eq.approved");
+    endpoint.searchParams.set("order","created_at.desc");
+    endpoint.searchParams.set("limit","35");
+    const response=await fetch(endpoint.toString(),{headers:{
+      "apikey":env.SUPABASE_ANON_KEY,
+      "Authorization":"Bearer "+env.SUPABASE_ANON_KEY,
+      "Accept":"application/json"
+    }});
+    if(!response.ok) throw new Error("Approved property search failed.");
+    const rows=await response.json();
+    listings=Array.isArray(rows)?rows:[];
+  }catch(error){
+    console.error("MrSa assistant property lookup:",error?.message||error);
+    return json({error:"I cannot reach the approved property list right now. Please try again or contact MrSa on WhatsApp."},503);
+  }
+  const inventory=listings.map((item,index)=>{
+    const location=[item.locality,item.city].filter(Boolean).join(", ");
+    const price=item.price_per_sqft!==null&&item.price_per_sqft!==undefined&&item.price_per_sqft!==""?"₹"+item.price_per_sqft+" per sq.ft":"Price not listed";
+    const description=String(item.description||"").replace(/\s+/g," ").slice(0,180);
+    return [
+      (index+1)+". "+String(item.title||"Property").slice(0,140),
+      location,
+      item.property_type||"",
+      price,
+      description
+    ].filter(Boolean).join(" | ");
+  }).join("\n");
+  let reply="";
+  let aiAvailable=false;
+  if(env.AI&&typeof env.AI.run==="function"){
+    try{
+      const messages=[
+        {role:"system",content:
+          "You are the helpful bilingual property assistant for MrSa Properties, Your Local Property Guide, serving Vellore and nearby towns in Tamil Nadu. Answer naturally in the language used by the buyer (Tamil or English; Tanglish is acceptable). Keep replies concise, friendly and practical. You may use ONLY the approved listing facts in the inventory below. Never invent property names, locations, prices, availability, approvals, ownership, dimensions or legal status. A listing being approved for publication does NOT mean its current availability or legal title is verified; ask the buyer to confirm current availability with MrSa. price_per_sqft is a per-square-foot rate, not a total property price. If no matching listing is present, ask for town, property type and budget and offer WhatsApp contact. MrSa does not list rentals. Do not give legal guarantees or claim that a title/document is clear; advise independent document verification. Never request OTPs, passwords, bank details or sensitive identity documents. Do not claim an enquiry has been saved. End with one useful next question when appropriate.\n\nAPPROVED LISTINGS (limited latest public inventory):\n"+(inventory||"No approved listing details were returned.")
+        },
+        ...history,
+        {role:"user",content:question}
+      ];
+      const result=await env.AI.run("@cf/meta/llama-3.1-8b-instruct",{messages,max_tokens:360,temperature:0.2});
+      reply=String(result?.response||"").trim();
+      aiAvailable=Boolean(reply);
+    }catch(error){
+      console.error("MrSa Workers AI assistant:",error?.message||error);
+    }
+  }
+  if(!reply){
+    const terms=question.toLowerCase().split(/[^a-z0-9\u0B80-\u0BFF]+/i).filter(term=>term.length>2);
+    const matches=listings.filter(item=>{
+      const haystack=[item.title,item.city,item.locality,item.property_type].join(" ").toLowerCase();
+      return terms.some(term=>haystack.includes(term));
+    }).slice(0,4);
+    if(matches.length){
+      reply="Here are some approved MrSa listings that may match your question:\n"+matches.map(item=>{
+        const location=[item.locality,item.city].filter(Boolean).join(", ");
+        const price=item.price_per_sqft!==null&&item.price_per_sqft!==undefined?"₹"+item.price_per_sqft+"/sq.ft":"Price not listed";
+        return "• "+(item.title||"Property")+" — "+[location,item.property_type,price].filter(Boolean).join(" · ");
+      }).join("\n")+"\n\nPlease confirm current availability and full details with our team.";
+    }else{
+      reply="Vanakkam! I can help you explore approved MrSa properties. Please tell me your preferred town, property type (plot, land, house or commercial) and approximate budget. For a quick human response, you can contact our team on WhatsApp.";
+    }
+  }
+  return json({reply,aiAvailable,listingsCount:listings.length},{headers:{"Cache-Control":"no-store"}});
+}
+
 export default {
   async scheduled(controller,env,ctx){
     const clock=getIndiaClock(new Date(controller.scheduledTime||Date.now()));
@@ -1590,6 +1674,10 @@ export default {
   },
   async fetch(request,env){
     const url=new URL(request.url);
+    if(url.pathname==="/api/public/assistant"){
+      try{return await handlePublicPropertyAssistant(request,env);}
+      catch(error){console.error("MrSa public assistant:",error?.message||error);return json({error:"The assistant is temporarily unavailable. Please contact MrSa on WhatsApp."},500);}
+    }
     if(request.method==="GET"&&url.pathname==="/api/public/youtube-videos"){
       try{
         const pageToken=String(url.searchParams.get("pageToken")||"").slice(0,512);
