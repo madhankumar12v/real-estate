@@ -24,7 +24,7 @@ export default function Header({user, profile, onSignOut}) {
    <NavLink to="/blog" onClick={closeMenu}><BookOpen size={16}/> Property Guides</NavLink>
    <NavLink to="/careers" onClick={closeMenu}><Briefcase size={16}/> Careers</NavLink>
    <NavLink to="/channel-partners" onClick={closeMenu}><Handshake size={16}/> Channel Partners</NavLink>
-   <NavLink to="/agent-network" onClick={closeMenu}><Users size={16}/> MrSa Agent Network</NavLink>
+   <NavLink to="/agent-network" onClick={closeMenu}><Users size={16}/> Property Advisor</NavLink>
    {user&&<NavLink className="nav-post-link" to="/post" onClick={closeMenu}><PlusCircle size={16}/> Post property</NavLink>}
    {user&&(isAdmin||profile?.role==='agent'||profile?.role==='partner')&&<details className="nav-dropdown nav-admin-dropdown">
     <summary><LayoutDashboard size={16}/> {isAdmin?'Admin':profile?.role==='partner'?'Partner':'Dashboard'} <ChevronDown size={14}/></summary>
@@ -36,7 +36,7 @@ export default function Header({user, profile, onSignOut}) {
       <NavLink to="/admin/blog" onClick={closeMenu}><BookOpen size={16}/> Blog Manager</NavLink>
       <NavLink to="/admin/social" onClick={closeMenu}><Share2 size={16}/> Social Media</NavLink>
       <NavLink to="/admin/traffic-sources" onClick={closeMenu}><Activity size={16}/> Traffic &amp; Enquiries</NavLink>
-      <NavLink to="/admin/agent-applications" onClick={closeMenu}><Handshake size={16}/> Agent Applications</NavLink>
+      <NavLink to="/admin/agent-applications" onClick={closeMenu}><Handshake size={16}/> Property Advisor Applications</NavLink>
      </>}
      {isPartner&&<NavLink to="/partners" onClick={closeMenu}><Handshake size={16}/> Partner Portal</NavLink>}
     </div>
