@@ -1,52 +1,45 @@
 import { useEffect, useState } from 'react'
-import { Star, ExternalLink, Send, ShieldCheck, CheckCircle, Trash2 } from 'lucide-react'
+import { Star, ExternalLink, ShieldCheck, CheckCircle, Trash2 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
 const GOOGLE_REVIEW_URL = 'https://share.google/LQs62bpbHYI2zouj7'
-const TYPES = ['Buyer', 'Seller', 'Property Owner', 'Agent', 'Other']
 
-function Stars({ value, interactive=false, onChange }) {
-  return <div className={interactive ? 'customer-review-stars customer-review-stars-input' : 'customer-review-stars'} aria-label={`${value} out of 5 stars`}>
-    {[1,2,3,4,5].map(n => interactive
-      ? <button key={n} type="button" aria-label={`${n} star`} aria-pressed={value===n} onClick={()=>onChange(n)}><Star size={22} fill={n<=value?'currentColor':'none'}/></button>
-      : <Star key={n} size={16} fill={n<=value?'currentColor':'none'}/>)}
+const TRUST_HIGHLIGHTS = [
+  { title: 'Clear Information', text: 'Straightforward property details and transparent updates.' },
+  { title: 'Local Guidance', text: 'Helpful direction across Vellore and nearby markets.' },
+  { title: 'Easy Property Search', text: 'Explore plots, homes and commercial spaces in one place.' },
+  { title: 'Reliable Support', text: 'Friendly assistance throughout your property journey.' },
+]
+
+function Stars({ value }) {
+  return <div className="customer-review-stars" aria-label={`${value} out of 5 stars`}>
+    {[1,2,3,4,5].map(n => <Star key={n} size={14} fill={n<=value?'currentColor':'none'}/>)}
   </div>
 }
 
-const TRUST_HIGHLIGHTS = [
-  { title: 'Clear property information', text: 'Explore property opportunities with straightforward details and transparent updates.' },
-  { title: 'Local market guidance', text: 'Get helpful direction across Vellore and nearby property markets.' },
-  { title: 'A smoother search', text: 'Discover plots, homes and commercial properties in one convenient place.' },
-  { title: 'Support you can reach', text: 'Connect with the MrSa team whenever you need help with your property journey.' },
-]
-
 export function CustomerReviewsSection() {
   const [reviews,setReviews]=useState([])
-  const [active,setActive]=useState(0)
   const [loading,setLoading]=useState(true)
   useEffect(()=>{
     let alive=true
-    supabase.from('customer_reviews').select('id,display_name,customer_type,rating,review_text,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(20).then(({data,error})=>{if(!alive)return;if(!error)setReviews(data||[]);setLoading(false)})
+    supabase.from('customer_reviews').select('id,display_name,customer_type,rating,review_text,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(4).then(({data,error})=>{if(!alive)return;if(!error)setReviews(data||[]);setLoading(false)})
     return()=>{alive=false}
   },[])
-  const slides = reviews.length ? reviews : TRUST_HIGHLIGHTS
-  useEffect(()=>{
-    if(slides.length<2)return
-    const timer=window.setInterval(()=>setActive(current=>(current+1)%slides.length),5000)
-    return()=>window.clearInterval(timer)
-  },[slides.length])
-  useEffect(()=>{setActive(0)},[reviews.length])
-  const move=direction=>setActive(current=>(current+direction+slides.length)%slides.length)
-  const current=slides[active]
-  const hasReview=reviews.length>0
+  const items = reviews.length ? reviews : TRUST_HIGHLIGHTS
+  const hasReviews = reviews.length > 0
   return <section className="section customer-reviews-section" aria-labelledby="customer-reviews-title">
     <div className="customer-testimonial-wrap">
-      <div className="customer-testimonial-heading"><span className="eyebrow">{hasReview?'Customer experiences':'The MrSa experience'}</span><h2 id="customer-reviews-title">{hasReview?'What People Say About MrSa Properties':'A Better Property Experience Starts Here'}</h2></div>
-      {loading?<p className="muted">Loading…</p>:current?<article className="customer-testimonial-card customer-testimonial-compact" aria-live="polite" aria-atomic="true" key={hasReview?current.id:current.title}>
-        {hasReview?<><Stars value={current.rating}/><blockquote>“{current.review_text}”</blockquote><div className="customer-testimonial-author"><strong>{current.display_name}</strong><span>{current.customer_type}</span></div></>:<><div className="customer-testimonial-quote" aria-hidden="true">“</div><strong className="customer-highlight-title">{current.title}</strong><p className="customer-highlight-text">{current.text}</p><span className="customer-highlight-label">MrSa Properties · Your Local Property Guide</span></>}
-      </article>:null}
-      {!loading&&slides.length>1&&<div className="customer-testimonial-controls"><button type="button" className="btn btn-outline" aria-label="Previous item" onClick={()=>move(-1)}>←</button><span>{active+1} / {slides.length}</span><button type="button" className="btn btn-outline" aria-label="Next item" onClick={()=>move(1)}>→</button></div>}
-      <div className="customer-reviews-actions"><a className="btn btn-outline" href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer">Read our Google Reviews <ExternalLink size={16}/></a></div>
+      <div className="customer-testimonial-heading">
+        <span className="eyebrow">{hasReviews?'Customer experiences':'The MrSa experience'}</span>
+        <h2 id="customer-reviews-title">{hasReviews?'What People Say About MrSa Properties':'Why Choose MrSa Properties'}</h2>
+      </div>
+      {!loading&&<div className="customer-trust-grid">
+        {items.map((item,index)=><article className="customer-trust-card" key={hasReviews?item.id:item.title}>
+          {hasReviews?<><Stars value={item.rating}/><p className="customer-trust-review">“{item.review_text}”</p><strong className="customer-trust-author">{item.display_name}</strong><span className="customer-trust-meta">{item.customer_type}</span></>:<><span className="customer-trust-number">0{index+1}</span><h3>{item.title}</h3><p>{item.text}</p></>}
+        </article>)}
+      </div>}
+      {loading&&<p className="muted">Loading…</p>}
+      <div className="customer-reviews-actions"><a className="btn btn-outline" href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer">Read our Google Reviews <ExternalLink size={15}/></a></div>
     </div>
   </section>
 }
