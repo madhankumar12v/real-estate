@@ -40,7 +40,7 @@ function updateMeta(attribute, key, content) {
 }
 
 export function LocalityLinks() {
-  const serviceAreaSlugs = ['vellore','katpadi','gudiyatham','ranipet','arcot','anaicut','walajah','ambur','arni','chennai']
+  const serviceAreaSlugs = ['vellore','katpadi','gudiyatham','ranipet','arcot','anaicut','walajah','sholinghur','ambur','arni','chennai','vaniyambadi']
   const available = serviceAreaSlugs.map(slug => [slug, LOCATIONS[slug]])
   return <section className="section locality-links-section">
     <div className="section-heading"><div><span className="eyebrow">EXPLORE BY LOCATION</span><h2>Properties across our service areas</h2><p className="muted">Browse approved property listings in towns where we currently have opportunities.</p></div></div>
