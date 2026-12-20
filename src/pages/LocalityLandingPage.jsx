@@ -214,6 +214,13 @@ export default function LocalityLandingPage() {
       </div>
     </section>
 
+    <section className="locality-related-areas" aria-labelledby="locality-related-areas-title">
+      <div className="section-heading"><div><span className="eyebrow">EXPLORE MORE LOCATIONS</span><h2 id="locality-related-areas-title">More property areas served by MrSa</h2><p className="muted">Explore our other service areas across Vellore region and Tamil Nadu.</p></div></div>
+      <nav className="locality-location-list" aria-label="Other MrSa property service areas">
+        {Object.entries(LOCATIONS).filter(([slug]) => slug !== locationSlug).map(([slug, name]) => <Link className="locality-location-link" key={slug} to={'/properties-in/' + slug}><MapPin size={16} aria-hidden="true"/><span>{name}</span></Link>)}
+      </nav>
+    </section>
+
     <section className="locality-faq-section" aria-labelledby="locality-faq-title">
       <div className="section-heading"><div><span className="eyebrow">HELPFUL ANSWERS</span><h2 id="locality-faq-title">Buying property in {locationName} – FAQs</h2></div></div>
       <div className="locality-faq-list">{faqs.map(([question,answer]) => <details className="locality-faq-item" key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
