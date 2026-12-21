@@ -168,7 +168,36 @@ function PropertiesPage(){ const [params]=useSearchParams(); const [items,setIte
   if(filters.tag==='New Launch')q=q.or('listing_tag.eq."New Launch",property_type.eq."New Launch"');
   const {data,error}=await q;
   if(error){console.error('Unable to load properties:',error.message);setLoadError('Unable to apply filters. Please refresh and try again.')}
-  else{const rows=data||[];const inventory=await fetchPlotAvailability(rows);const matchesAvailability=p=>{if(!filters.availability)return true;if(p.property_type==='Plot'){const a=inventory[p.id];const total=Number(a?.total_count||0),available=Number(a?.available_count||0),reserved=Number(a?.reserved_count||0);if(filters.availability==='available')return available>0;if(filters.availability==='sold')return total>0&&available===0&&reserved===0;if(filters.availability==='reserved')return available===0&&reserved>0;return !a||total===0}const status=String(p.availability_status||'available').toLowerCase();if(filters.availability==='available')return status!=='sold';if(filters.availability==='sold')return status==='sold';return false};setItems(rows.filter(matchesAvailability).map(p=>({...p,images:p.listing_images?.map(i=>i.url)||[],plotAvailability:inventory[p.id]||null})))}
+  else{const rows=data||[];const inventory=await fetchPlotAvailability(rows);const matchesAvailability=p=>{if(!filters.availability)return true;if(p.property_type==='Plot'){const a=inventory[p.id];const total=Number(a?.total_count||0),available=Number(a?.available_count||0),reserved=Number(a?.reserved_count||0);if(filters.availability==='available')return available>0;if(filters.availability==='sold')return total>0&&available===0&&reserved===0;if(filters.availability==='reserved')return available===0&&reserved>0;return !a||total===0}const status=String(p.availability_status||'available').toLowerCase();if(filters.availability==='available')return status!=='sold';if(filters.availability==='sold')return status==='sold';return false};const prepared=rows.filter(matchesAvailability).map(p=>({...p,images:p.listing_images?.map(i=>i.url)||[],plotAvailability:inventory[p.id]||null}));
+   const availabilityRank=p=>{
+    if(p.property_type==='Plot'){
+     const a=p.plotAvailability;
+     if(!a||Number(a.total_count||0)===0)return 2;
+     if(Number(a.available_count||0)>0)return 0;
+     if(Number(a.reserved_count||0)>0)return 1;
+     return 3;
+    }
+    const status=String(p.availability_status||'available').toLowerCase();
+    if(status==='available')return 0;
+    if(status==='reserved'||status==='reservation_in_progress')return 1;
+    if(status==='sold'||status==='sold_out')return 3;
+    return 2;
+   };
+   const priceValue=p=>p.price_per_sqft===null||p.price_per_sqft===undefined||p.price_per_sqft===''?null:Number(p.price_per_sqft);
+   prepared.sort((a,b)=>{
+    const groupDiff=availabilityRank(a)-availabilityRank(b);
+    if(groupDiff!==0)return groupDiff;
+    if(sort==='date_newest'||sort==='date_oldest'){
+     const diff=new Date(a.created_at||0).getTime()-new Date(b.created_at||0).getTime();
+     return sort==='date_newest'?-diff:diff;
+    }
+    const ap=priceValue(a),bp=priceValue(b);
+    if(ap===null&&bp===null)return 0;
+    if(ap===null)return 1;
+    if(bp===null)return -1;
+    return sort==='price_high'?bp-ap:ap-bp;
+   });
+   setItems(prepared)}
   setBusy(false);
  }
  useEffect(()=>{load({city:f.city,locality:f.locality,type:f.type,availability:f.availability,tag:f.tag})},[sort,f.city,f.locality,f.type,f.availability,f.tag])
