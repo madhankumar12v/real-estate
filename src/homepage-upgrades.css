@@ -427,3 +427,27 @@ footer{padding-top:30px;padding-bottom:30px}
 .property-card-source.is-unclassified strong{color:#68737c;font-weight:650}
 @media(max-width:620px){.property-card-source{margin-bottom:7px;padding:7px 8px;font-size:9px}.property-card-source strong{font-size:9px}}
 
+
+
+/* Property-owner section: widen the content, balance both columns and restore top breathing room. */
+.seller-conversion-section{
+  width:min(1240px,calc(100% - 32px));
+  margin:28px auto 36px;
+  padding:clamp(26px,3vw,38px);
+  grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);
+  gap:clamp(24px,3.5vw,46px);
+  box-sizing:border-box;
+}
+.seller-conversion-copy,
+.seller-conversion-steps{min-width:0}
+@media(max-width:900px){
+  .seller-conversion-section{gap:24px;padding:26px}
+}
+@media(max-width:760px){
+  .seller-conversion-section{
+    width:calc(100% - 28px);
+    margin:20px auto 28px;
+    padding:22px 17px;
+    gap:20px;
+  }
+}
