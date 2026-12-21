@@ -1265,11 +1265,11 @@ footer>span{margin-left:auto;white-space:nowrap}
   .topbar > nav#site-navigation.nav-open{
     display:flex!important;
     position:fixed!important;
-    top:50%!important;
-    right:72px!important;
+    top:82px!important;
+    right:14px!important;
     left:auto!important;
     bottom:auto!important;
-    transform:translateY(-50%)!important;
+    transform:none!important;
     z-index:10000!important;
     width:220px!important;
     max-width:calc(100vw - 100px)!important;
@@ -1297,11 +1297,11 @@ footer>span{margin-left:auto;white-space:nowrap}
   .topbar > button.mobile-float-toggle{
     display:flex!important;
     position:fixed!important;
-    top:50%!important;
-    right:14px!important;
+    top:18px!important;
+    right:16px!important;
     left:auto!important;
     bottom:auto!important;
-    transform:translateY(-50%)!important;
+    transform:none!important;
     z-index:10001!important;
     width:48px!important;
     height:48px!important;
