@@ -1258,7 +1258,7 @@ footer>span{margin-left:auto;white-space:nowrap}
 .topbar > button.mobile-float-toggle{display:none}
 @media (max-width:620px){
   body{overflow-x:hidden;padding-bottom:0!important}
-  .topbar{position:relative}
+  .topbar{position:sticky;top:0;z-index:1000;background:#fff}
   .topbar > nav#site-navigation{
     display:none!important;
   }
