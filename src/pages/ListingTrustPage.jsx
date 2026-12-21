@@ -61,23 +61,30 @@ export default function ListingTrustPage() {
   const save = async listing => {
     if (saving) return
     setSaving(listing.id); setMessage('')
-    const current = { ...emptyBadge, ...(badges[listing.id] || {}), availability_confirmed_at: !!badges[listing.id]?.availability_confirmed_at }
-    const { data: authData } = await supabase.auth.getUser()
-    const now = new Date().toISOString()
-    const { error: badgeError } = await supabase.from('listing_trust_badges').upsert({
-      listing_id: listing.id, ...Object.fromEntries(checkFields.filter(([key]) => key !== 'availability_confirmed_at').map(([key]) => [key, !!current[key]])),
-      availability_confirmed_at: current.availability_confirmed_at ? now : null,
-      public_reviewed_at: now, updated_at: now
-    }, { onConflict:'listing_id' })
-    if (badgeError) { setMessage('Could not save review checks: ' + badgeError.message); setSaving(''); return }
-    const reviewStatus = statuses[listing.id] || 'not_started'
-    const { error: statusError } = await supabase.from('listing_verifications').upsert({
-      listing_id: listing.id, review_status: reviewStatus,
-      reviewed_by: authData?.user?.id || null, reviewed_at: now, updated_at: now
-    }, { onConflict:'listing_id' })
-    if (statusError) setMessage('Checks saved, but verification status could not be saved: ' + statusError.message)
-    else setMessage('Trust review saved for ' + listing.title + '.')
-    setSaving(''); await load()
+    try {
+      const current = { ...emptyBadge, ...(badges[listing.id] || {}), availability_confirmed_at: !!badges[listing.id]?.availability_confirmed_at }
+      const { data: authData, error: authError } = await supabase.auth.getUser()
+      if (authError) throw authError
+      const now = new Date().toISOString()
+      const { error: badgeError } = await supabase.from('listing_trust_badges').upsert({
+        listing_id: listing.id, ...Object.fromEntries(checkFields.filter(([key]) => key !== 'availability_confirmed_at').map(([key]) => [key, !!current[key]])),
+        availability_confirmed_at: current.availability_confirmed_at ? now : null,
+        public_reviewed_at: now, updated_at: now
+      }, { onConflict:'listing_id' })
+      if (badgeError) throw new Error('Could not save review checks: ' + badgeError.message)
+      const reviewStatus = statuses[listing.id] || 'not_started'
+      const { error: statusError } = await supabase.from('listing_verifications').upsert({
+        listing_id: listing.id, review_status: reviewStatus,
+        reviewed_by: authData?.user?.id || null, reviewed_at: now, updated_at: now
+      }, { onConflict:'listing_id' })
+      if (statusError) throw new Error('Checks saved, but verification status could not be saved: ' + statusError.message)
+      setMessage('Trust review saved for ' + listing.title + '.')
+      await load()
+    } catch (error) {
+      setMessage(error.message || 'Could not save review. Please try again.')
+    } finally {
+      setSaving('')
+    }
   }
 
   return <section className="section page-section listing-trust-page">
@@ -97,7 +104,7 @@ export default function ListingTrustPage() {
           <div className="listing-trust-card-head"><div><h2>{listing.title}</h2><p>{listing.locality ? listing.locality + ', ' : ''}{listing.city} · {sourceLabels[listing.listing_source] || 'Source not classified'}</p></div><span className={'status status-' + listing.status}>{listing.status}</span></div>
           <div className="listing-trust-meta"><span>{completed}/{checkFields.length} checks recorded</span><span>Availability: {listing.availability_status || 'Not updated'}</span><span>Last seller confirmation: {badges[listing.id]?.availability_confirmed_at ? new Date(badges[listing.id].availability_confirmed_at).toLocaleDateString('en-IN') : 'Not recorded'}</span><span>Completeness: {[listing.title,listing.city,listing.locality].filter(Boolean).length}/3 core fields</span></div>
           <div className="listing-trust-check-grid">{checkFields.map(([key,label]) => <label key={key}><input type="checkbox" checked={key === 'availability_confirmed_at' ? !!current[key] : !!current[key]} onChange={event => updateCheck(listing.id,key,event.target.checked)}/>{label}</label>)}</div>
-          <div className="listing-trust-card-actions"><label>Review stage<select value={statuses[listing.id] || 'not_started'} onChange={event => setStatuses(current => ({...current,[listing.id]:event.target.value}))}><option value="not_started">Not started</option><option value="in_review">In review</option><option value="details_reviewed">Details reviewed</option><option value="documents_reviewed">Documents reviewed</option><option value="site_visit_completed">Site visit completed</option><option value="needs_correction">Needs correction</option><option value="rejected">Rejected</option></select></label><button className="btn btn-primary" disabled={saving===listing.id}><Save size={15}/>{saving===listing.id?'Saving…':'Save review'}</button></div>
+          <div className="listing-trust-card-actions"><label>Review stage<select value={statuses[listing.id] || 'not_started'} onChange={event => setStatuses(current => ({...current,[listing.id]:event.target.value}))}><option value="not_started">Not started</option><option value="in_review">In review</option><option value="details_reviewed">Details reviewed</option><option value="documents_reviewed">Documents reviewed</option><option value="site_visit_completed">Site visit completed</option><option value="needs_correction">Needs correction</option><option value="rejected">Rejected</option></select></label><button type="button" className="btn btn-primary" onClick={() => save(listing)} disabled={!!saving}><Save size={15}/>{saving===listing.id?'Saving…':'Save review'}</button></div>
         </article>
       })}
       {!visible.length && <div className="empty"><h3>No matching listings</h3><p>Try another search.</p></div>}
