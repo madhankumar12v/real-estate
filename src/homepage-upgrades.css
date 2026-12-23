@@ -451,3 +451,18 @@ footer{padding-top:30px;padding-bottom:30px}
     gap:20px;
   }
 }
+
+
+/* Phase 2 — property discovery controls (additive; existing site layout retained). */
+.property-quick-search{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 16px;padding:12px 14px;border:1px solid #e6ebef;border-radius:11px;background:#fbfdfc}
+.property-quick-search>span{margin-right:3px;color:#647482;font-size:11px;font-weight:700}
+.property-quick-search button,.active-property-filters button{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:7px 11px;border:1px solid #dce8e1;border-radius:999px;background:#fff;color:#315748;font-size:11px;font-weight:700;cursor:pointer}
+.property-quick-search button:hover,.property-quick-search button.is-active{border-color:#287b68;background:#edf6f1;color:#17634f}
+.filters-simple .property-keyword-field{grid-column:1/-1}
+.filters-simple .property-keyword-field input{width:100%;min-height:43px;border:1px solid #dfe6e8;border-radius:7px;padding:10px 11px;background:#fff;color:#243746;font:13px 'DM Sans'}
+.active-property-filters{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 14px}
+.active-property-filters>span{color:#718096;font-size:11px;font-weight:700}
+.active-property-filters button{min-height:30px;padding:5px 9px;background:#f8fbf9;font-size:10px}
+.active-property-filters button b{font-size:14px;line-height:1}
+.active-property-filters .clear-active-filters{border-color:transparent;background:transparent;color:#287b68;text-decoration:underline}
+.property-discovery-page .results-toolbar-simple{margin-bottom:15px}
