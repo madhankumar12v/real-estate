@@ -9,12 +9,12 @@ function getRoadClassification(property) {
   const explicitRoad = [property.road_name, property.highway_name, property.access_road, property.main_road]
     .find(value => typeof value === 'string' && value.trim())
   const sourceText = [explicitRoad, property.title, property.description].filter(Boolean).join(' ')
-  const nh = sourceText.match(/(?:national\\s+highway|\\bNH)\\s*[-–]?\\s*(\\d+[A-Z]?)/i)
+  const nh = sourceText.match(/(?:national\s+highway|\bNH)\s*[-–]?\s*(\d+[A-Z]?)/i)
   if (nh) return { group: 'National Highways', label: `NH ${nh[1].toUpperCase()}`, kind: 'nh' }
-  const sh = sourceText.match(/(?:state\\s+highway|\\bSH)\\s*[-–]?\\s*(\\d+[A-Z]?)/i)
+  const sh = sourceText.match(/(?:state\s+highway|\bSH)\s*[-–]?\s*(\d+[A-Z]?)/i)
   if (sh) return { group: 'State Highways', label: `SH ${sh[1].toUpperCase()}`, kind: 'sh' }
 
-  const namedRoad = sourceText.match(/([A-Z][A-Za-z0-9.' ]{1,35}(?:–|-| to )[A-Z][A-Za-z0-9.' ]{1,35}\\s+(?:Main\\s+)?(?:Road|Highway))/i)
+  const namedRoad = sourceText.match(/([A-Z][A-Za-z0-9.' ]{1,35}(?:–|-| to )[A-Z][A-Za-z0-9.' ]{1,35}\s+(?:Main\s+)?(?:Road|Highway))/i)
   const highwayPhrase = sourceText.match(/([A-Z][A-Za-z0-9.' –-]{2,55}Highway)/i)
   const roadLabel = explicitRoad || namedRoad?.[1] || highwayPhrase?.[1]
   if (roadLabel) return { group: 'Major & Connecting Roads', label: roadLabel.trim(), kind: 'road' }
@@ -38,7 +38,7 @@ export default function RoadDiscoverySection() {
     const load = async () => {
       const { data, error } = await supabase
         .from('listings')
-        .select('id,title,city,locality,price,price_per_sqft,description,road_name,highway_name,access_road,main_road,status')
+        .select('id,title,city,locality,price,price_per_sqft,description,status')
         .eq('status', 'approved')
         .order('created_at', { ascending: false })
         .limit(200)
