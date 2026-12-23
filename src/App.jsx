@@ -309,10 +309,10 @@ function extractCoordinatesFromMapsUrl(rawUrl){
  let candidates=[raw];
  try{candidates.push(decodeURIComponent(raw.replace(/&amp;/g,'&')))}catch{}
  const patterns=[
-  /@(-?\\d{1,2}\\.\\d+),\\s*(-?\\d{1,3}\\.\\d+)/i,
-  /!3d(-?\\d{1,2}\\.\\d+)!4d(-?\\d{1,3}\\.\\d+)/i,
-  /[?&](?:q|query|ll|center)=(-?\\d{1,2}\\.\\d+)[,%2C]+(-?\\d{1,3}\\.\\d+)/i,
-  /\\b(-?\\d{1,2}\\.\\d{4,})[, ]+(-?\\d{1,3}\\.\\d{4,})\\b/
+  /@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/i,
+  /!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/i,
+  /[?&](?:q|query|ll|center)=(-?\d{1,2}\.\d+)[,%2C]+(-?\d{1,3}\.\d+)/i,
+  /\b(-?\d{1,2}\.\d{4,})[, ]+(-?\d{1,3}\.\d{4,})\b/
  ];
  for(const candidate of candidates){
   for(const pattern of patterns){
