@@ -152,7 +152,7 @@ function RoadPropertyMap({ properties }) {
         <div><strong>Property location map</strong><span>Map pins appear only when exact coordinates are available in the listing.</span></div>
         <span className="road-map-pin-count">{mappedProperties.length} / {properties.length} mapped</span>
       </div>
-      <div className="road-property-map" ref={mapElement} role="application" aria-label="Map of approved MrSa Properties listings" />
+      <div className="road-property-map" ref={mapElement} role="application" aria-label="Map of available approved MrSa plot listings" />
       {mapError && <p className="road-map-note" role="status">{mapError}</p>}
       {!mapError && mappedProperties.length === 0 && <p className="road-map-note">No exact property pins have been added yet. Add the Google Maps pin or latitude and longitude in the admin property editor to show each property here. The map is centered on the Vellore region only; it does not represent property locations.</p>}
       <div className="road-map-legend"><span><i className="road-map-dot verified" /> Verified road details</span><span><i className="road-map-dot pending" /> Road details pending</span></div>
@@ -176,6 +176,8 @@ export default function RoadDiscoverySection() {
         .from('listings')
         .select('*')
         .eq('status', 'approved')
+        .ilike('property_type', 'plot%')
+        .eq('availability_status', 'available')
         .order('created_at', { ascending: false })
         .limit(200)
       if (!active) return
@@ -214,14 +216,14 @@ export default function RoadDiscoverySection() {
       <div className="section-heading road-discovery-heading">
         <div>
           <span className="eyebrow">Explore by connectivity</span>
-          <h2 id="road-discovery-title">Discover Properties by Road</h2>
-          <p className="muted">Explore approved properties by National Highway, State Highway and major connecting roads.</p>
+          <h2 id="road-discovery-title">Discover Available Plots by Road</h2>
+          <p className="muted">Explore currently available approved plots by National Highway, State Highway and major connecting roads.</p>
         </div>
         <Link className="text-link" to="/properties">View all properties <ArrowRight size={15}/></Link>
       </div>
 
       <div className="road-discovery-summary" aria-live="polite">
-        <span><strong>{loading ? '—' : properties.length}</strong> approved properties checked</span>
+        <span><strong>{loading ? '—' : properties.length}</strong> available approved plots checked</span>
         <span>Road classification uses information explicitly present in listing records.</span>
       </div>
 
@@ -230,7 +232,7 @@ export default function RoadDiscoverySection() {
       ) : loadError ? (
         <div className="road-discovery-empty" role="alert">Property listings could not be loaded: {loadError}. Please refresh or contact the site administrator.</div>
       ) : properties.length === 0 ? (
-        <div className="road-discovery-empty">No approved property listings are available to classify right now.</div>
+        <div className="road-discovery-empty">No currently available approved plot listings are available to classify right now.</div>
       ) : (
         <div className="road-discovery-groups">
           {GROUPS.map(group => {
