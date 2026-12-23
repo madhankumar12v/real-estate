@@ -26,6 +26,7 @@ export default function Header({user, profile, onSignOut}) {
    <NavLink to="/channel-partners" onClick={closeMenu}><Handshake size={16}/> Channel Partners</NavLink>
    <NavLink to="/agent-network" onClick={closeMenu}><Users size={16}/> Property Advisor</NavLink>
    {user&&<NavLink className="nav-post-link" to="/post" onClick={closeMenu}><PlusCircle size={16}/> Post property</NavLink>}
+   {user&&isAdmin&&<NavLink className="nav-mobile-dashboard-link" to="/admin" onClick={closeMenu}><LayoutDashboard size={16}/> Admin Dashboard</NavLink>}
    {user&&(isAdmin||profile?.role==='agent'||profile?.role==='partner')&&<details className="nav-dropdown nav-admin-dropdown">
     <summary><LayoutDashboard size={16}/> {isAdmin?'Admin':profile?.role==='partner'?'Partner':'Dashboard'} <ChevronDown size={14}/></summary>
     <div className="nav-dropdown-menu">
