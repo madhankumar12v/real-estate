@@ -162,7 +162,7 @@ function PropertiesPage(){
  const [items,setItems]=useState([]);
  const [busy,setBusy]=useState(true);
  const [sort,setSort]=useState('price_low');
- const [f,setF]=useState({city:params.get('city')||'',locality:params.get('locality')||'',type:params.get('type')||'',availability:'',tag:params.get('tag')||'',keyword:params.get('q')||'',roadCategory:'',roadKeyword:''});
+ const [f,setF]=useState({city:params.get('city')||'',locality:params.get('locality')||'',type:params.get('type')||'',availability:params.get('availability')||'',tag:params.get('tag')||'',keyword:params.get('q')||'',roadCategory:'',roadKeyword:''});
  const [loadError,setLoadError]=useState('');
  const [viewMode,setViewMode]=useState('list');
  const load=async(filters=f)=>{
