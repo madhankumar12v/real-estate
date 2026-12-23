@@ -247,3 +247,37 @@
     padding:8px 10px;
   }
 }
+
+
+/* Count summaries: keep five entries visible and scroll within each table. */
+.locality-count-table-scroll{
+  max-height:218px;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+  border:1px solid #edf1ee;
+  border-radius:7px;
+}
+.locality-count-table-scroll .locality-count-table thead{
+  position:sticky;
+  top:0;
+  z-index:2;
+}
+.locality-count-table-scroll .locality-count-table thead th{
+  background:#f4f8f5;
+}
+.locality-count-table-scroll .locality-count-total{
+  position:sticky;
+  bottom:0;
+  z-index:1;
+  background:#f5faf6;
+  box-shadow:0 -1px 0 #d8e4db;
+}
+.locality-count-table-scroll .locality-count-total th,
+.locality-count-table-scroll .locality-count-total td{
+  background:#f5faf6;
+}
+@media(max-width:680px){
+  .locality-count-table-scroll{max-height:218px}
+}
