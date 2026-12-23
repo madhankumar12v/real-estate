@@ -593,3 +593,29 @@
     touch-action: pan-y !important;
   }
 }
+
+/* Ensure the manual navigation control stays above chat widgets and browser-safe-area UI. */
+@media (max-width: 620px) {
+  .mobile-menu-scroll-control {
+    position: fixed !important;
+    z-index: 99999 !important;
+    left: 16px !important;
+    bottom: max(86px, calc(env(safe-area-inset-bottom, 0px) + 76px)) !important;
+    min-height: 48px !important;
+    padding: 0 18px !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+  }
+  .topbar > nav#site-navigation.nav-open {
+    position: fixed !important;
+    top: 76px !important;
+    right: 12px !important;
+    bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
+    left: 12px !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow-y: scroll !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: contain !important;
+  }
+}
