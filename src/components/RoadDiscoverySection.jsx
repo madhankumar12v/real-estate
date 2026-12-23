@@ -69,6 +69,23 @@ export default function LocalityPriceDirectory() {
 
 
 
+  const countSummaries = useMemo(() => {
+    const countBy = field => {
+      const counts = new Map()
+      listingRows.forEach(listing => {
+        const label = cleanLabel(listing[field], field === 'locality' ? 'Location not updated' : 'City not updated')
+        counts.set(label, (counts.get(label) || 0) + 1)
+      })
+      return Array.from(counts, ([label, count]) => ({ label, count }))
+        .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+    }
+    return {
+      localities: countBy('locality'),
+      cities: countBy('city'),
+      total: listingRows.length
+    }
+  }, [listingRows])
+
   const sortedListings = useMemo(() => listingRows.slice().sort((a, b) => {
     const aPrice = a.price_per_sqft == null || a.price_per_sqft === '' ? null : Number(a.price_per_sqft)
     const bPrice = b.price_per_sqft == null || b.price_per_sqft === '' ? null : Number(b.price_per_sqft)
@@ -88,6 +105,43 @@ export default function LocalityPriceDirectory() {
         <h1 id="locality-price-title">Property Price Dashboard</h1>
         <p>Explore approved properties across cities, compare prices per sq.ft., and find the right location. The list is sorted from lowest to highest price by default.</p>
       </div>
+      {!loading && !loadError && listingRows.length > 0 && (
+        <section className="locality-count-summary" aria-labelledby="locality-count-summary-title">
+          <div className="locality-count-summary-heading">
+            <div>
+              <span className="locality-city-kicker">LIVE APPROVED LISTINGS</span>
+              <h2 id="locality-count-summary-title">Property Count by Locality &amp; City</h2>
+            </div>
+          </div>
+          <div className="locality-count-tables">
+            <div className="locality-count-table-card">
+              <h3>Locality-wise Property Count</h3>
+              <table className="locality-count-table">
+                <thead><tr><th scope="col">Locality</th><th scope="col">Property Count</th></tr></thead>
+                <tbody>
+                  {countSummaries.localities.map(item => (
+                    <tr key={item.label}><th scope="row">{item.label}</th><td>{item.count}</td></tr>
+                  ))}
+                  <tr className="locality-count-total"><th scope="row">Grand Total</th><td>{countSummaries.total}</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div className="locality-count-table-card">
+              <h3>City-wise Property Count</h3>
+              <table className="locality-count-table">
+                <thead><tr><th scope="col">City</th><th scope="col">Property Count</th></tr></thead>
+                <tbody>
+                  {countSummaries.cities.map(item => (
+                    <tr key={item.label}><th scope="row">{item.label}</th><td>{item.count}</td></tr>
+                  ))}
+                  <tr className="locality-count-total"><th scope="row">Grand Total</th><td>{countSummaries.total}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      )}
+
       <div className="locality-table-toolbar">
         <span><strong>Property Dashboard</strong> <small>· All cities combined</small></span>
         <button type="button" className="locality-sort-button" onClick={() => setSortOrder(value => value === 'low' ? 'high' : 'low')}>
