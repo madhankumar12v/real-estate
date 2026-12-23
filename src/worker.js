@@ -219,9 +219,9 @@ async function enqueuePublishedBlogArticles(env){
   return {scanned:articles.length,queued:rows.length};
 }
 
-async function publishOneBlogSocialPost(env,platform){
+async function publishOneBlogSocialPost(env,platform,articleId){
   const now=new Date().toISOString();
-  const due=await serviceRequest(env,"blog_social_posts?select=id,article_id,platform,caption,image_url,article_url,attempt_count&platform=eq."+platform+"&status=in.(queued,failed)&attempt_count=lt.5&or=(next_attempt_at.is.null,next_attempt_at.lte."+encodeURIComponent(now)+")&order=created_at.asc&limit=1");
+  const articleFilter=articleId?"&article_id=eq."+encodeURIComponent(articleId):"";\n  const due=await serviceRequest(env,"blog_social_posts?select=id,article_id,platform,caption,image_url,article_url,attempt_count&platform=eq."+platform+articleFilter+"&status=in.(queued,failed)&attempt_count=lt.5&or=(next_attempt_at.is.null,next_attempt_at.lte."+encodeURIComponent(now)+")&order=created_at.asc&limit=1");
   const selected=due?.[0];
   if(!selected)return {platform,processed:0,empty:true};
   if(selected.image_url&&selected.image_url.endsWith("/mrsa-logo.png"))selected.image_url=null;
@@ -258,9 +258,21 @@ async function publishOneBlogSocialPost(env,platform){
 async function runBlogSocialPublishing(env){
   if(!env.SUPABASE_SERVICE_ROLE_KEY)return {enabled:false,reason:"service_role_not_configured"};
   const queued=await enqueuePublishedBlogArticles(env);
-  const facebook=await publishOneBlogSocialPost(env,"facebook");
-  const instagram=await publishOneBlogSocialPost(env,"instagram");
-  return {enabled:true,queued,published:[facebook,instagram],rule:"one-time per blog article and platform; no property cooldown"};
+  const all=await serviceRequest(env,"blog_social_posts?select=article_id,platform,status,published_at,created_at,attempt_count&order=created_at.asc&limit=2000")||[];
+  const indiaDate=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  const indiaDayStart=new Date(indiaDate+"T00:00:00+05:30").toISOString();
+  const todays=all.filter(row=>row.published_at&&row.published_at>=indiaDayStart);
+  const todayArticle=todays[0]?.article_id||null;
+  const unfinished=(id)=>all.some(row=>row.article_id===id&&["queued","failed"].includes(row.status)&&Number(row.attempt_count||0)<5);
+  const partiallyPublished=all.find(row=>row.published_at&&unfinished(row.article_id))?.article_id||null;
+  const nextQueued=all.find(row=>["queued","failed"].includes(row.status)&&Number(row.attempt_count||0)<5)?.article_id||null;
+  const articleId=todayArticle||partiallyPublished||nextQueued;
+  if(!articleId)return {enabled:true,queued,published:[],reason:"no_eligible_article"};
+  // If an article was already published today, only finish its other platform;
+  // never start a second distinct article until the next India calendar day.
+  const facebook=await publishOneBlogSocialPost(env,"facebook",articleId);
+  const instagram=await publishOneBlogSocialPost(env,"instagram",articleId);
+  return {enabled:true,queued,articleId,published:[facebook,instagram],rule:"one distinct article per India calendar day; same article may publish once on Facebook and once on Instagram; older published articles are backfilled oldest-first; article/platform uniqueness prevents duplicates"};
 }
 
 async function publishOneForPlatform(env,table,platform,{force=false}={}){
