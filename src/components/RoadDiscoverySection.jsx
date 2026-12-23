@@ -162,7 +162,6 @@ export default function LocalityPriceDirectory() {
       )}
 
       <div className="locality-table-toolbar">
-        <span><strong>Available Plots</strong> <small>· {selectedPlace ? `${selectedPlace.field === 'city' ? 'City' : 'Locality'}: ${selectedPlace.label}` : 'All cities and localities'}</small></span>
         {selectedPlace && <button type="button" className="locality-clear-filter" onClick={() => setSelectedPlace(null)}>Clear filter</button>}
         <button type="button" className="locality-sort-button" onClick={() => setSortOrder(value => value === 'low' ? 'high' : 'low')}>
           <ArrowUpDown size={14}/> Price: {sortOrder === 'low' ? 'Low to high' : 'High to low'}
@@ -176,11 +175,7 @@ export default function LocalityPriceDirectory() {
 
 
       {!loading && !loadError && listingRows.length > 0 && (
-        <section className="locality-city-section" aria-labelledby="locality-all-cities-title">
-          <div className="locality-city-heading">
-            <div><span className="locality-city-kicker">AVAILABLE PLOTS · PRICE-SORTED LIST</span><h2 id="locality-all-cities-title">{selectedPlace ? `Available Plots — ${selectedPlace.label}` : 'All Available Plots'} · Price {sortOrder === 'low' ? 'Low to High' : 'High to Low'}</h2></div>
-            
-          </div>
+        <section className="locality-city-section">
           <div className="locality-price-table-wrap">
             <table className="locality-price-table">
               <thead><tr><th scope="col">S.No</th><th scope="col">Property Name</th><th scope="col">City</th><th scope="col">Location</th><th scope="col">Property Type</th><th scope="col">Area (Sq.ft.)</th><th scope="col">Price / Sq.ft.</th></tr></thead>
