@@ -372,3 +372,6 @@
   body:has(.mobile-property-contact-bar) footer{padding-bottom:94px!important}
 }
 @media(min-width:621px){.mobile-filter-details{display:contents}.mobile-filter-details>summary{display:none}}
+
+@media(max-width:620px){.city-field-desktop{display:none!important}.city-field-mobile{display:block!important}}
+@media(min-width:621px){.mobile-filter-details{display:contents}.mobile-filter-details>summary{display:none!important}.city-field-mobile{display:none!important}.property-view-toggle,.range-filter-group{display:none!important}}
