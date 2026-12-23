@@ -72,9 +72,9 @@ function getPropertyCoordinates(property) {
   if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (lat !== 0 || lng !== 0)) return [lat, lng]
   const url = String(property.maps_url || '')
   const patterns = [
-    /@(-?\\d{1,2}\\.\\d+),\\s*(-?\\d{1,3}\\.\\d+)/,
-    /[?&](?:q|query|ll)=(-?\\d{1,2}\\.\\d+)[,%2C]+(-?\\d{1,3}\\.\\d+)/i,
-    /!3d(-?\\d{1,2}\\.\\d+)!4d(-?\\d{1,3}\\.\\d+)/
+    /@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/,
+    /[?&](?:q|query|ll)=(-?\d{1,2}\.\d+)[,%2C]+(-?\d{1,3}\.\d+)/i,
+    /!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/
   ]
   for (const pattern of patterns) {
     const match = url.match(pattern)
