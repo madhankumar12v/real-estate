@@ -1,0 +1,30 @@
+.road-discovery-section{background:#f8fbf9}
+.road-discovery-heading{align-items:end}
+.road-discovery-summary{display:flex;justify-content:space-between;gap:10px 18px;flex-wrap:wrap;margin:-5px 0 16px;color:#68796f;font-size:11px}
+.road-discovery-summary strong{color:#203d31;font-size:16px}
+.road-discovery-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.road-discovery-group{min-width:0;padding:16px;border:1px solid #e1eae4;border-radius:12px;background:#fff}
+.road-discovery-group-head{display:flex;align-items:center;gap:11px;padding-bottom:12px;border-bottom:1px solid #edf1ee}
+.road-discovery-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:10px;background:#edf6f1;color:#22684f}
+.road-tone-sh .road-discovery-icon{background:#eef4fb;color:#315f91}
+.road-tone-road .road-discovery-icon{background:#f5f2e9;color:#80652a}
+.road-tone-pending .road-discovery-icon{background:#f2f3f4;color:#65717b}
+.road-discovery-group-head h3{margin:0;color:#20364b;font-size:14px}
+.road-discovery-group-head p{margin:4px 0 0;color:#71808b;font-size:10px;line-height:1.45}
+.road-discovery-count{margin-left:auto;color:#20364b;font-size:20px}
+.road-discovery-list{display:grid;gap:12px;padding-top:12px}
+.road-discovery-item+.road-discovery-item{padding-top:11px;border-top:1px dashed #e6ece8}
+.road-discovery-item-title{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:7px}
+.road-discovery-item-title strong{color:#285b48;font-size:12px}
+.road-discovery-item-title>span{flex:none;color:#718078;font-size:10px}
+.road-discovery-projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.road-discovery-project{display:flex;flex-direction:column;gap:3px;min-width:0;padding:9px;border-radius:8px;background:#f8faf9;text-decoration:none}
+.road-discovery-project:hover{background:#edf6f1}
+.road-discovery-project-name{overflow:hidden;color:#2d4554;font-size:11px;font-weight:750;text-overflow:ellipsis;white-space:nowrap}
+.road-discovery-project-location{overflow:hidden;color:#78858d;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.road-discovery-project-price{color:#277052;font-size:10px;font-weight:750}
+.road-discovery-more{align-self:center;color:#287b68;font-size:10px;font-weight:700}
+.road-discovery-loading,.road-discovery-empty{padding:22px;border:1px dashed #d8e4dc;border-radius:10px;background:#fff;color:#718078;text-align:center;font-size:12px}
+.road-discovery-disclaimer{margin:13px 0 0;color:#78858d;font-size:10px;line-height:1.6}
+@media(max-width:760px){.road-discovery-groups{grid-template-columns:1fr}.road-discovery-heading{align-items:flex-start}.road-discovery-summary{flex-direction:column;gap:4px}.road-discovery-group{padding:13px}.road-discovery-projects{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){.road-discovery-projects{grid-template-columns:1fr}.road-discovery-item-title{align-items:flex-start;flex-direction:column;gap:3px}}

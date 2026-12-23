@@ -39,6 +39,7 @@ const ListingTrustPage = lazy(() => import('./pages/ListingTrustPage'))
 const LegalPages = lazy(() => import('./pages/LegalPages'))
 const LocalityLandingPage = lazy(() => import('./pages/LocalityLandingPage'))
 import { LocalityLinks } from './pages/LocalityLandingPage'
+import RoadDiscoverySection from './components/RoadDiscoverySection'
 import { getFavorites, toggleFavorite } from './lib/favorites'
 import { getMarketingAttribution } from './lib/marketing'
 import { fetchPlotAvailability, isListingAvailable } from './lib/plotAvailability'
@@ -70,6 +71,7 @@ function HomePage(){
  </section>
  <section className="section category-section"><div className="section-heading"><div><span className="eyebrow">Explore property</span><h2>Find what you’re looking for</h2><p className="muted">Browse by property type and discover your next opportunity.</p></div></div><div className="category-grid">{categories.map(([label,type,emoji])=><Link className="category-tile" key={label} to={type==='Residential'?'/properties':type==='New Launch'?'/properties?tag=New%20Launch':`/properties?type=${encodeURIComponent(type)}`}><span>{emoji}</span><b>{label}</b><small>Explore listings <span>↗</span></small></Link>)}</div></section>
  <LocalityLinks/>
+ <RoadDiscoverySection/>
  
  <section className="section latest-properties-section"><div className="section-heading"><div><span className="eyebrow">Latest opportunities</span><h2>Recently added properties</h2><p className="muted">Explore the latest approved property opportunities.</p></div><Link className="text-link" to="/properties">View all properties →</Link></div>{recentItems.length?<div className="property-grid">{recentItems.map(p=><PropertyCard key={p.id} p={p}/>)}</div>:<div className="empty"><HomeIcon/><h3>Your next opportunity starts here</h3><p>New property listings will appear here. You can also submit a property for review.</p><Link className="btn btn-primary" to="/post">List your property</Link></div>}</section>
  {featuredItems.length>0&&<section className="section featured-properties-section"><div className="section-heading"><div><span className="eyebrow">Handpicked for you</span><h2>Featured Properties</h2><p className="muted">Handpicked property opportunities selected by the MrSa team.</p></div><Link className="text-link" to="/properties">Explore all properties →</Link></div><div className="property-grid">{featuredItems.map(p=><PropertyCard key={p.id} p={p}/>)}</div></section>}
