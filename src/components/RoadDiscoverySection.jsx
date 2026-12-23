@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, MapPinned, Route, Signpost, Map as MapIcon } from 'lucide-react'
+import { ArrowRight, MapPinned, Route, Signpost } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { money } from '../lib/helpers'
 import './RoadDiscoverySection.css'
@@ -98,7 +98,7 @@ function RoadPropertyMap({ properties }) {
   const mapElement = useRef(null)
   const mapInstance = useRef(null)
   const [mapError, setMapError] = useState('')
-  const mappedProperties = useMemo(() => properties.map(property => ({ property, coords: getPropertyCoordinates(property) })).filter(item => item.coords), [properties])
+  const mappedProperties = useMemo(() => properties.map(property => ({ property, coords: getPropertyCoordinates(property) })).filter(item => item.coords && item.property.road_verification_status === 'verified'), [properties])
 
   useEffect(() => {
     let active = true
@@ -157,13 +157,13 @@ function RoadPropertyMap({ properties }) {
   return (
     <div className="road-property-map-wrap">
       <div className="road-property-map-heading">
-        <div><strong>Property location map</strong><span>Map pins appear only when exact coordinates are available in the listing.</span></div>
+        <div><strong>Verified property locations</strong><span>Only exact locations reviewed by the MrSa team are shown.</span></div>
         <span className="road-map-pin-count">{mappedProperties.length} / {properties.length} mapped</span>
       </div>
       <div className="road-property-map" ref={mapElement} role="application" aria-label="Map of available approved MrSa plot listings" />
       {mapError && <p className="road-map-note" role="status">{mapError}</p>}
       {!mapError && mappedProperties.length === 0 && <p className="road-map-note">No exact plot coordinates were found in these listings. Open Admin dashboard → Edit post, paste the property's Google Maps link and use “Extract coordinates from link” where supported, or enter the exact latitude and longitude manually. Short links need to be opened in Google Maps and checked. Save each listing after verifying its exact plot pin. The map will not guess locations from town or locality names.</p>}
-      <div className="road-map-legend"><span><i className="road-map-dot verified" /> Verified road details</span><span><i className="road-map-dot pending" /> Road details pending</span></div>
+      <div className="road-map-legend"><span><i className="road-map-dot verified" /> Verified property location</span></div>
     </div>
   )
 }
@@ -203,6 +203,8 @@ export default function RoadDiscoverySection() {
     return () => { active = false }
   }, [])
 
+  const verifiedMappedCount = useMemo(() => properties.filter(property => property.road_verification_status === 'verified' && getPropertyCoordinates(property)).length, [properties])
+
   const grouped = useMemo(() => {
     const buckets = new Map()
     properties.forEach(property => {
@@ -235,7 +237,10 @@ export default function RoadDiscoverySection() {
         <span>Road classification uses information explicitly present in listing records.</span>
       </div>
 
-      {!loading && !loadError && properties.length > 0 && <RoadPropertyMap properties={properties} />}\n\n      {loading ? (
+      {!loading && !loadError && verifiedMappedCount > 0 && <RoadPropertyMap properties={properties} />}
+      {!loading && !loadError && properties.length > 0 && verifiedMappedCount === 0 && <div className="road-discovery-empty" role="status">Exact property locations are being verified. Map pins will appear here after the MrSa team confirms each plot location and road access. Browse all available plots in the meantime.</div>}
+
+      {loading ? (
         <div className="road-discovery-loading">Loading road-wise property inventory…</div>
       ) : loadError ? (
         <div className="road-discovery-empty" role="alert">Property listings could not be loaded: {loadError}. Please refresh or contact the site administrator.</div>
@@ -269,9 +274,11 @@ export default function RoadDiscoverySection() {
                             <span className="road-discovery-project-location">{[property.locality, property.city].filter(Boolean).join(', ')}</span>
                             {property.price_per_sqft != null && <span className="road-discovery-project-price">₹{Number(property.price_per_sqft).toLocaleString('en-IN')} / sq.ft.</span>}
                             {property.price != null && property.price_per_sqft == null && <span className="road-discovery-project-price">{money(property.price)}</span>}
+                            {(property.plot_size_sqft ?? property.area_sqft ?? property.plot_area_sqft ?? property.size_sqft) != null && <span className="road-discovery-project-location">Plot size: {Number(property.plot_size_sqft ?? property.area_sqft ?? property.plot_area_sqft ?? property.size_sqft).toLocaleString('en-IN')} sq.ft.</span>}
+                            <span className="road-discovery-project-location">Road details verified by MrSa</span>
                             {property.road_access_type && <span className="road-discovery-project-location">Access: {property.road_access_type === 'direct_frontage' ? 'Direct frontage' : property.road_access_type === 'connected' ? 'Connected road' : 'Nearby'}</span>}
                             {property.road_distance_m != null && <span className="road-discovery-project-location">{Number(property.road_distance_m).toLocaleString('en-IN')} m from named road</span>}
-                            {property.maps_url && <a className="road-discovery-map-link" href={property.maps_url} target="_blank" rel="noreferrer" onClick={event => event.stopPropagation()}>Open Google Maps ↗</a>}
+                            {(property.maps_url || property.google_maps_url || property.location_url) && <a className="road-discovery-map-link" href={property.maps_url || property.google_maps_url || property.location_url} target="_blank" rel="noreferrer" onClick={event => event.stopPropagation()}>Open verified map ↗</a>}
                           </div>
                         ))}
                         {road.properties.length > 4 && <span className="road-discovery-more">+{road.properties.length - 4} more properties</span>}
