@@ -116,27 +116,31 @@ export default function LocalityPriceDirectory() {
           <div className="locality-count-tables">
             <div className="locality-count-table-card">
               <h3>Locality-wise Property Count</h3>
-              <table className="locality-count-table">
-                <thead><tr><th scope="col">Locality</th><th scope="col">Property Count</th></tr></thead>
+              <div className="locality-count-table-scroll" aria-label="Scroll to view all localities">
+                <table className="locality-count-table">
+                  <thead><tr><th scope="col">Locality</th><th scope="col">Property Count</th></tr></thead>
                 <tbody>
                   {countSummaries.localities.map(item => (
                     <tr key={item.label}><th scope="row">{item.label}</th><td>{item.count}</td></tr>
                   ))}
-                  <tr className="locality-count-total"><th scope="row">Grand Total</th><td>{countSummaries.total}</td></tr>
-                </tbody>
-              </table>
+                    <tr className="locality-count-total"><th scope="row">Grand Total</th><td>{countSummaries.total}</td></tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
             <div className="locality-count-table-card">
               <h3>City-wise Property Count</h3>
-              <table className="locality-count-table">
-                <thead><tr><th scope="col">City</th><th scope="col">Property Count</th></tr></thead>
+              <div className="locality-count-table-scroll" aria-label="Scroll to view all cities">
+                <table className="locality-count-table">
+                  <thead><tr><th scope="col">City</th><th scope="col">Property Count</th></tr></thead>
                 <tbody>
                   {countSummaries.cities.map(item => (
                     <tr key={item.label}><th scope="row">{item.label}</th><td>{item.count}</td></tr>
                   ))}
-                  <tr className="locality-count-total"><th scope="row">Grand Total</th><td>{countSummaries.total}</td></tr>
-                </tbody>
-              </table>
+                    <tr className="locality-count-total"><th scope="row">Grand Total</th><td>{countSummaries.total}</td></tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </section>
