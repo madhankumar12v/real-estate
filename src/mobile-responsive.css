@@ -721,3 +721,18 @@
     min-height: 38px !important;
   }
 }
+
+/* Final correction: mobile navigation panel should wrap its links instead of
+   stretching to the bottom of the viewport. It remains scrollable on short screens. */
+@media (max-width: 620px) {
+  .topbar > nav#site-navigation.nav-open {
+    top: 76px !important;
+    bottom: auto !important;
+    height: fit-content !important;
+    max-height: calc(100dvh - 92px - env(safe-area-inset-bottom, 0px)) !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    align-content: flex-start !important;
+    justify-content: flex-start !important;
+  }
+}
