@@ -132,7 +132,7 @@ export default function LocalityPriceDirectory() {
                   <thead><tr><th scope="col">Locality</th><th scope="col">Available Plots</th></tr></thead>
                   <tbody>
                     {countSummaries.localities.map(item => (
-                      <tr key={item.label} className={selectedPlace?.field === 'locality' && selectedPlace.label === item.label ? 'locality-count-selected' : ''}><th scope="row"><button type="button" className="locality-count-filter-button" aria-pressed={selectedPlace?.field === 'locality' && selectedPlace.label === item.label} onClick={() => setSelectedPlace(current => current?.field === 'locality' && current.label === item.label ? null : { field: 'locality', label: item.label })}>{item.label}</button></th><td>{item.count}</td></tr>
+                      <tr key={item.label} className={selectedPlace?.field === 'locality' && selectedPlace.label === item.label ? 'locality-count-selected' : ''}><th scope="row"><Link className="locality-count-filter-button" to={`/properties?locality=${encodeURIComponent(item.label)}&type=Plot&availability=available`}>{item.label}</Link></th><td>{item.count}</td></tr>
                     ))}
                   </tbody>
                 </table>
@@ -148,7 +148,7 @@ export default function LocalityPriceDirectory() {
                   <thead><tr><th scope="col">City</th><th scope="col">Available Plots</th></tr></thead>
                   <tbody>
                     {countSummaries.cities.map(item => (
-                      <tr key={item.label} className={selectedPlace?.field === 'city' && selectedPlace.label === item.label ? 'locality-count-selected' : ''}><th scope="row"><button type="button" className="locality-count-filter-button" aria-pressed={selectedPlace?.field === 'city' && selectedPlace.label === item.label} onClick={() => setSelectedPlace(current => current?.field === 'city' && current.label === item.label ? null : { field: 'city', label: item.label })}>{item.label}</button></th><td>{item.count}</td></tr>
+                      <tr key={item.label} className={selectedPlace?.field === 'city' && selectedPlace.label === item.label ? 'locality-count-selected' : ''}><th scope="row"><Link className="locality-count-filter-button" to={`/properties?city=${encodeURIComponent(item.label)}&type=Plot&availability=available`}>{item.label}</Link></th><td>{item.count}</td></tr>
                     ))}
                   </tbody>
                 </table>
@@ -178,7 +178,7 @@ export default function LocalityPriceDirectory() {
         <section className="locality-city-section">
           <div className="locality-price-table-wrap">
             <table className="locality-price-table">
-              <thead><tr><th scope="col">S.No</th><th scope="col">Property Name</th><th scope="col">City</th><th scope="col">Location</th><th scope="col">Property Type</th><th scope="col">Area (Sq.ft.)</th><th scope="col">Price / Sq.ft.</th></tr></thead>
+              <thead><tr><th scope="col">S.No</th><th scope="col">Property Name</th><th scope="col">Location</th><th scope="col">City</th><th scope="col">Property Type</th><th scope="col">Area (Sq.ft.)</th><th scope="col">Price / Sq.ft.</th></tr></thead>
               <tbody>
                 {sortedListings.map((listing, index) => (
                   <tr key={listing.id} className="locality-price-clickable-row" role="link" tabIndex={0}
@@ -187,8 +187,8 @@ export default function LocalityPriceDirectory() {
                     onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); window.location.href = `/property/${encodeURIComponent(listing.id)}` } }}>
                     <td data-label="S.No">{index + 1}</td>
                     <th scope="row" data-label="Property Name">{listing.title}</th>
-                    <td data-label="City">{cleanLabel(listing.city, '—')}</td>
                     <td data-label="Location">{cleanLabel(listing.locality, '—')}</td>
+                    <td data-label="City">{cleanLabel(listing.city, '—')}</td>
                     <td data-label="Property Type">{cleanLabel(listing.property_type, '—')}</td>
                     <td data-label="Area (Sq.ft.)">{listing.area_sqft ? Number(listing.area_sqft).toLocaleString('en-IN') : '—'}</td>
                     <td data-label="Price / Sq.ft."><strong className="locality-price-value">{formatRate(listing.price_per_sqft)}</strong></td>
