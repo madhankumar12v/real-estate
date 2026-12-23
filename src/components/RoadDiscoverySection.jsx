@@ -17,8 +17,8 @@ export default function LocalityPriceDirectory() {
   const [sortOrder, setSortOrder] = useState('low')
 
   useEffect(() => {
-    document.title = 'Locality-wise Property List & Price per Sq.Ft. | MrSa Properties'
-    const description = 'Explore approved property listings and prices by locality and city across Vellore, Arcot, Anaicut, Katpadi and Gudiyatham.'
+    document.title = 'Property Price Dashboard | MrSa Properties'
+    const description = 'Explore approved properties across Vellore and nearby cities. Compare prices per sq.ft., locations and property details in the MrSa Properties dashboard.'
     let meta = document.querySelector('meta[name="description"]')
     if (!meta) { meta = document.createElement('meta'); meta.name = 'description'; document.head.appendChild(meta) }
     meta.content = description
@@ -81,12 +81,12 @@ export default function LocalityPriceDirectory() {
   return (
     <section className="section page-section locality-price-directory" aria-labelledby="locality-price-title">
       <nav className="locality-breadcrumb" aria-label="Breadcrumb">
-        <Link to="/">Home</Link><span aria-hidden="true">/</span><span aria-current="page">Explore by Locality</span>
+        <Link to="/">Home</Link><span aria-hidden="true">/</span><span aria-current="page">Property Prices</span>
       </nav>
       <div className="locality-price-intro">
         <span className="eyebrow"><MapPin size={14}/> MRSA PROPERTIES · YOUR LOCAL PROPERTY GUIDE</span>
-        <h1 id="locality-price-title">Locality-wise Property Price List</h1>
-        <p>A simple dashboard of all admin-approved properties across cities, sorted by price per sq.ft. Scroll the list to see more properties.</p>
+        <h1 id="locality-price-title">Property Price Dashboard</h1>
+        <p>Explore approved properties across cities, compare prices per sq.ft., and find the right location. The list is sorted from lowest to highest price by default.</p>
       </div>
       <div className="locality-table-toolbar">
         <span><strong>Property Dashboard</strong> <small>· All cities combined</small></span>
