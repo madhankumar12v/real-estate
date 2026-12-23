@@ -15,6 +15,12 @@ export default function LocalityPriceDirectory() {
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [sortOrder, setSortOrder] = useState('low')
+  const [selectedPlace, setSelectedPlace] = useState(null)
+
+  const availablePlots = useMemo(() => listingRows.filter(listing =>
+    String(listing.property_type || '').trim().toLowerCase().includes('plot') &&
+    String(listing.availability_status || '').trim().toLowerCase() === 'available'
+  ), [listingRows])
 
   useEffect(() => {
     document.title = 'Property Price Dashboard | MrSa Properties'
@@ -72,7 +78,7 @@ export default function LocalityPriceDirectory() {
   const countSummaries = useMemo(() => {
     const countBy = field => {
       const counts = new Map()
-      listingRows.forEach(listing => {
+      availablePlots.forEach(listing => {
         const label = cleanLabel(listing[field], field === 'locality' ? 'Location not updated' : 'City not updated')
         counts.set(label, (counts.get(label) || 0) + 1)
       })
@@ -82,18 +88,23 @@ export default function LocalityPriceDirectory() {
     return {
       localities: countBy('locality'),
       cities: countBy('city'),
-      total: listingRows.length
+      total: availablePlots.length
     }
-  }, [listingRows])
+  }, [availablePlots])
 
-  const sortedListings = useMemo(() => listingRows.slice().sort((a, b) => {
+  const filteredPlots = useMemo(() => availablePlots.filter(listing => {
+    if (!selectedPlace) return true
+    return cleanLabel(listing[selectedPlace.field], selectedPlace.field === 'locality' ? 'Location not updated' : 'City not updated') === selectedPlace.label
+  }), [availablePlots, selectedPlace])
+
+  const sortedListings = useMemo(() => filteredPlots.slice().sort((a, b) => {
     const aPrice = a.price_per_sqft == null || a.price_per_sqft === '' ? null : Number(a.price_per_sqft)
     const bPrice = b.price_per_sqft == null || b.price_per_sqft === '' ? null : Number(b.price_per_sqft)
     if (aPrice == null && bPrice == null) return String(a.title || '').localeCompare(String(b.title || ''))
     if (aPrice == null) return 1
     if (bPrice == null) return -1
     return sortOrder === 'low' ? aPrice - bPrice : bPrice - aPrice
-  }), [listingRows, sortOrder])
+  }), [filteredPlots, sortOrder])
 
   return (
     <section className="section page-section locality-price-directory" aria-labelledby="locality-price-title">
@@ -105,23 +116,23 @@ export default function LocalityPriceDirectory() {
         <h1 id="locality-price-title">Property Price Dashboard</h1>
         <p>Explore approved properties across cities, compare prices per sq.ft., and find the right location. The list is sorted from lowest to highest price by default.</p>
       </div>
-      {!loading && !loadError && listingRows.length > 0 && (
+      {!loading && !loadError && availablePlots.length > 0 && (
         <section className="locality-count-summary" aria-labelledby="locality-count-summary-title">
           <div className="locality-count-summary-heading">
             <div>
-              <span className="locality-city-kicker">LIVE APPROVED LISTINGS</span>
-              <h2 id="locality-count-summary-title">Property Count by Locality &amp; City</h2>
+              <span className="locality-city-kicker">LIVE APPROVED AVAILABLE PLOTS</span>
+              <h2 id="locality-count-summary-title">Available Plot Count by Locality &amp; City</h2>
             </div>
           </div>
           <div className="locality-count-tables">
             <div className="locality-count-table-card">
-              <h3>Locality-wise Property Count</h3>
-              <div className="locality-count-table-scroll" role="region" aria-label="Locality property counts; scroll to view all localities" tabIndex={0}>
+              <h3>Available Plots by Locality</h3>
+              <div className="locality-count-table-scroll" role="region" aria-label="Available plot counts by locality; scroll to view all localities" tabIndex={0}>
                 <table className="locality-count-table">
-                  <thead><tr><th scope="col">Locality</th><th scope="col">Property Count</th></tr></thead>
+                  <thead><tr><th scope="col">Locality</th><th scope="col">Available Plots</th></tr></thead>
                   <tbody>
                     {countSummaries.localities.map(item => (
-                      <tr key={item.label}><th scope="row">{item.label}</th><td>{item.count}</td></tr>
+                      <tr key={item.label} className={selectedPlace?.field === 'locality' && selectedPlace.label === item.label ? 'locality-count-selected' : ''}><th scope="row"><button type="button" className="locality-count-filter-button" aria-pressed={selectedPlace?.field === 'locality' && selectedPlace.label === item.label} onClick={() => setSelectedPlace(current => current?.field === 'locality' && current.label === item.label ? null : { field: 'locality', label: item.label })}>{item.label}</button></th><td>{item.count}</td></tr>
                     ))}
                   </tbody>
                 </table>
@@ -131,13 +142,13 @@ export default function LocalityPriceDirectory() {
               </table>
             </div>
             <div className="locality-count-table-card">
-              <h3>City-wise Property Count</h3>
-              <div className="locality-count-table-scroll" role="region" aria-label="City property counts; scroll to view all cities" tabIndex={0}>
+              <h3>Available Plots by City</h3>
+              <div className="locality-count-table-scroll" role="region" aria-label="Available plot counts by city; scroll to view all cities" tabIndex={0}>
                 <table className="locality-count-table">
-                  <thead><tr><th scope="col">City</th><th scope="col">Property Count</th></tr></thead>
+                  <thead><tr><th scope="col">City</th><th scope="col">Available Plots</th></tr></thead>
                   <tbody>
                     {countSummaries.cities.map(item => (
-                      <tr key={item.label}><th scope="row">{item.label}</th><td>{item.count}</td></tr>
+                      <tr key={item.label} className={selectedPlace?.field === 'city' && selectedPlace.label === item.label ? 'locality-count-selected' : ''}><th scope="row"><button type="button" className="locality-count-filter-button" aria-pressed={selectedPlace?.field === 'city' && selectedPlace.label === item.label} onClick={() => setSelectedPlace(current => current?.field === 'city' && current.label === item.label ? null : { field: 'city', label: item.label })}>{item.label}</button></th><td>{item.count}</td></tr>
                     ))}
                   </tbody>
                 </table>
@@ -151,7 +162,8 @@ export default function LocalityPriceDirectory() {
       )}
 
       <div className="locality-table-toolbar">
-        <span><strong>Property Dashboard</strong> <small>· All cities combined</small></span>
+        <span><strong>Available Plots</strong> <small>· {selectedPlace ? `${selectedPlace.field === 'city' ? 'City' : 'Locality'}: ${selectedPlace.label}` : 'All cities and localities'}</small></span>
+        {selectedPlace && <button type="button" className="locality-clear-filter" onClick={() => setSelectedPlace(null)}>Clear filter</button>}
         <button type="button" className="locality-sort-button" onClick={() => setSortOrder(value => value === 'low' ? 'high' : 'low')}>
           <ArrowUpDown size={14}/> Price: {sortOrder === 'low' ? 'Low to high' : 'High to low'}
         </button>
@@ -159,14 +171,14 @@ export default function LocalityPriceDirectory() {
 
       {loading && <div className="locality-directory-status" role="status">Loading approved property listings…</div>}
       {!loading && loadError && <div className="locality-directory-status locality-directory-error" role="alert">{loadError}</div>}
-      {!loading && !loadError && listingRows.length === 0 && <div className="locality-directory-status">No approved property listings are currently available.</div>}
+      {!loading && !loadError && availablePlots.length === 0 && <div className="locality-directory-status">No approved available plots are currently listed.</div>}
 
 
 
       {!loading && !loadError && listingRows.length > 0 && (
         <section className="locality-city-section" aria-labelledby="locality-all-cities-title">
           <div className="locality-city-heading">
-            <div><span className="locality-city-kicker">ALL CITIES · ONE PRICE-SORTED LIST</span><h2 id="locality-all-cities-title">All Properties — Price {sortOrder === 'low' ? 'Low to High' : 'High to Low'}</h2></div>
+            <div><span className="locality-city-kicker">AVAILABLE PLOTS · PRICE-SORTED LIST</span><h2 id="locality-all-cities-title">{selectedPlace ? `Available Plots — ${selectedPlace.label}` : 'All Available Plots'} · Price {sortOrder === 'low' ? 'Low to High' : 'High to Low'}</h2></div>
             
           </div>
           <div className="locality-price-table-wrap">
@@ -193,7 +205,7 @@ export default function LocalityPriceDirectory() {
         </section>
       )}
 
-      <p className="locality-price-note">Only admin-approved listings are shown. Listings without a per-square-foot price remain visible as “Price not updated”. Prices and availability may change; please confirm the latest details, plot size, facilities, road access and documents before making a decision. This dashboard refreshes automatically when records in the main listings table change.</p>
+      <p className="locality-price-note">Only admin-approved plots with availability status “Available” are included. Reserved, sold-out, unavailable and non-plot listings are excluded. Select a locality or city count to filter the plot list; select it again or use Clear filter to reset. Prices and availability may change; please confirm the latest details, plot size, facilities, road access and documents before making a decision.</p>
     </section>
   )
 }
