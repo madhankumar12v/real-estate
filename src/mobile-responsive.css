@@ -293,3 +293,21 @@
   .homepage-trust-grid { grid-template-columns: minmax(0,1fr) !important; }
   .contact-actions { grid-template-columns: minmax(0,1fr); }
 }
+
+
+/* Phase 2 — compact mobile property discovery controls. */
+@media(max-width:620px){
+  .property-quick-search{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;gap:7px;margin:0 0 12px;padding:9px 10px}
+  .property-quick-search::-webkit-scrollbar{display:none}
+  .property-quick-search>span{flex:0 0 auto;font-size:10px}
+  .property-quick-search button{flex:0 0 auto;min-height:36px;padding:7px 10px;white-space:nowrap}
+  .filters-simple .property-keyword-field{grid-column:1/-1}
+  .filters-simple .property-keyword-field input{min-height:44px;font-size:13px}
+  .active-property-filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:3px}
+  .active-property-filters::-webkit-scrollbar{display:none}
+  .active-property-filters>span,.active-property-filters button{flex:0 0 auto;white-space:nowrap}
+  .property-discovery-page .results-toolbar-simple{gap:9px}
+  .property-discovery-page .results-toolbar-simple label{gap:8px}
+  .property-discovery-page .results-toolbar-simple select{max-width:68%;min-width:0}
+  .property-discovery-page .empty .btn{width:100%}
+}

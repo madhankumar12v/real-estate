@@ -155,20 +155,45 @@ function ChannelPartnersPage(){
  </section>
 }
 function HomeIcon(){return <MapPin size={30}/>}
-function PropertiesPage(){ const [params]=useSearchParams(); const [items,setItems]=useState([]); const [busy,setBusy]=useState(true); const [sort,setSort]=useState('price_low')
- const [f,setF]=useState({city:params.get('city')||'',locality:params.get('locality')||'',type:params.get('type')||'',availability:'',tag:params.get('tag')||''}); const [loadError,setLoadError]=useState('')
+function PropertiesPage(){
+ const [params]=useSearchParams();
+ const [items,setItems]=useState([]);
+ const [busy,setBusy]=useState(true);
+ const [sort,setSort]=useState('date_newest');
+ const [f,setF]=useState({city:params.get('city')||'',locality:params.get('locality')||'',type:params.get('type')||'',availability:'',tag:params.get('tag')||'',keyword:params.get('q')||''});
+ const [loadError,setLoadError]=useState('');
  const load=async(filters=f)=>{
   setBusy(true);setLoadError('');
-  const sortConfig={date_newest:{column:'created_at',ascending:false},date_oldest:{column:'created_at',ascending:true},price_low:{column:'price_per_sqft',ascending:true},price_high:{column:'price_per_sqft',ascending:false}}[sort]||{column:'price_per_sqft',ascending:true};
+  const sortConfig={date_newest:{column:'created_at',ascending:false},date_oldest:{column:'created_at',ascending:true},price_low:{column:'price_per_sqft',ascending:true},price_high:{column:'price_per_sqft',ascending:false},area_low:{column:'area_sqft',ascending:true},area_high:{column:'area_sqft',ascending:false}}[sort]||{column:'created_at',ascending:false};
   let q=supabase.from('listings').select('*, listing_images(url)').eq('status','approved').order(sortConfig.column,{ascending:sortConfig.ascending,nullsFirst:false});
   if(filters.city)q=q.ilike('city',`%${filters.city.trim()}%`);
   if(filters.locality?.trim())q=q.ilike('locality',`%${filters.locality.trim()}%`);
   if(filters.type==='Plot')q=q.ilike('property_type','plot%');
   else if(filters.type)q=q.ilike('property_type',filters.type.trim());
   if(filters.tag==='New Launch')q=q.or('listing_tag.eq."New Launch",property_type.eq."New Launch"');
+  const keyword=String(filters.keyword||'').trim().replace(/[,%()'"\\]/g,' ').replace(/\s+/g,' ').trim();
+  if(keyword){const term=`%${keyword}%`;q=q.or(`title.ilike.${term},locality.ilike.${term},city.ilike.${term},property_type.ilike.${term}`)}
   const {data,error}=await q;
   if(error){console.error('Unable to load properties:',error.message);setLoadError('Unable to apply filters. Please refresh and try again.')}
-  else{const rows=data||[];const inventory=await fetchPlotAvailability(rows);const matchesAvailability=p=>{if(!filters.availability)return true;if(p.property_type==='Plot'){const a=inventory[p.id];const total=Number(a?.total_count||0),available=Number(a?.available_count||0),reserved=Number(a?.reserved_count||0);if(filters.availability==='available')return available>0;if(filters.availability==='sold')return total>0&&available===0&&reserved===0;if(filters.availability==='reserved')return available===0&&reserved>0;return !a||total===0}const status=String(p.availability_status||'available').toLowerCase();if(filters.availability==='available')return status!=='sold';if(filters.availability==='sold')return status==='sold';return false};const prepared=rows.filter(matchesAvailability).map(p=>({...p,images:p.listing_images?.map(i=>i.url)||[],plotAvailability:inventory[p.id]||null}));
+  else{
+   const rows=data||[];
+   const inventory=await fetchPlotAvailability(rows);
+   const matchesAvailability=p=>{
+    if(!filters.availability)return true;
+    if(p.property_type==='Plot'){
+     const a=inventory[p.id],total=Number(a?.total_count||0),available=Number(a?.available_count||0),reserved=Number(a?.reserved_count||0);
+     if(filters.availability==='available')return available>0;
+     if(filters.availability==='sold')return total>0&&available===0&&reserved===0;
+     if(filters.availability==='reserved')return available===0&&reserved>0;
+     return !a||total===0;
+    }
+    const status=String(p.availability_status||'').toLowerCase();
+    if(filters.availability==='available')return !['sold','sold_out','reserved','reservation_in_progress'].includes(status);
+    if(filters.availability==='sold')return ['sold','sold_out'].includes(status);
+    if(filters.availability==='reserved')return ['reserved','reservation_in_progress'].includes(status);
+    return !status||status==='unknown'||status==='not_updated';
+   };
+   const prepared=rows.filter(matchesAvailability).map(p=>({...p,images:p.listing_images?.map(i=>i.url)||[],plotAvailability:inventory[p.id]||null}));
    const availabilityRank=p=>{
     if(p.property_type==='Plot'){
      const a=p.plotAvailability;
@@ -183,26 +208,51 @@ function PropertiesPage(){ const [params]=useSearchParams(); const [items,setIte
     if(status==='sold'||status==='sold_out')return 3;
     return 2;
    };
-   const priceValue=p=>p.price_per_sqft===null||p.price_per_sqft===undefined||p.price_per_sqft===''?null:Number(p.price_per_sqft);
+   const numeric=(value)=>value===null||value===undefined||value===''||!Number.isFinite(Number(value))?null:Number(value);
    prepared.sort((a,b)=>{
-    const groupDiff=availabilityRank(a)-availabilityRank(b);
-    if(groupDiff!==0)return groupDiff;
     if(sort==='date_newest'||sort==='date_oldest'){
      const diff=new Date(a.created_at||0).getTime()-new Date(b.created_at||0).getTime();
      return sort==='date_newest'?-diff:diff;
     }
-    const ap=priceValue(a),bp=priceValue(b);
+    if(sort==='area_low'||sort==='area_high'){
+     const av=numeric(a.area_sqft),bv=numeric(b.area_sqft);
+     if(av===null&&bv===null)return availabilityRank(a)-availabilityRank(b);
+     if(av===null)return 1;
+     if(bv===null)return -1;
+     return sort==='area_high'?bv-av:av-bv;
+    }
+    const groupDiff=availabilityRank(a)-availabilityRank(b);
+    if(groupDiff!==0)return groupDiff;
+    const ap=numeric(a.price_per_sqft),bp=numeric(b.price_per_sqft);
     if(ap===null&&bp===null)return 0;
     if(ap===null)return 1;
     if(bp===null)return -1;
     return sort==='price_high'?bp-ap:ap-bp;
    });
-   setItems(prepared)}
+   setItems(prepared);
+  }
   setBusy(false);
- }
- useEffect(()=>{load({city:f.city,locality:f.locality,type:f.type,availability:f.availability,tag:f.tag})},[sort,f.city,f.locality,f.type,f.availability,f.tag])
- const clearFilters=()=>{setF({city:'',locality:'',type:'',availability:'',tag:''})}
- return <section className="section page-section"><div className="section-heading"><div><span className="eyebrow">Property discovery</span><h1>Properties for sale</h1><p className="muted">Search properties by town, local area and property type in Vellore, Katpadi, Gudiyatham, Ranipet, Arcot, Anaicut and Walajah.</p>{f.tag==='New Launch'&&<p className="active-filter">Showing <b>New Launch</b> listings <button type="button" onClick={clearFilters}>Clear tag ×</button></p>}</div></div><div className="filter-layout filter-layout-simple"><aside className="filters filters-simple"><h3><Filter size={17}/> Find your property</h3><label>City / Town<select value={f.city} onChange={e=>setF({...f,city:e.target.value})}><option value="">All Cities / Towns</option>{cityTowns.map(city=><option key={city}>{city}</option>)}</select></label><label>Locality / Area<input type="search" value={f.locality} onChange={e=>setF({...f,locality:e.target.value})} placeholder="e.g. Latheri, Sethuvalai"/></label><label>Property type<select value={f.type} onChange={e=>setF({...f,type:e.target.value})}><option value="">All property types</option><option value="Plot">Plots</option><option value="Land">Land</option><option value="Commercial">Commercial</option><option value="Villa">Villa</option><option value="Apartment">Apartment</option><option value="Independent House">Independent House</option></select></label><label>Availability<select value={f.availability} onChange={e=>setF({...f,availability:e.target.value})}><option value="">All availability</option><option value="available">Available</option><option value="reserved">Reservation in progress</option><option value="sold">Sold out</option><option value="not_updated">Availability not updated</option></select></label><div className="filter-actions"><button className="btn btn-primary" onClick={()=>load({city:f.city,locality:f.locality,type:f.type,availability:f.availability,tag:f.tag})}>Apply filters</button><button className="btn btn-ghost" onClick={clearFilters}><RotateCcw size={15}/> Clear</button></div></aside><div className="results"><div className="results-toolbar results-toolbar-simple"><p className="muted" style={{margin:0}}>{busy?'Loading properties…':`${items.length} properties found`}</p><label>Sort by<select value={sort} onChange={e=>setSort(e.target.value)} aria-label="Sort properties"><option value="price_low">Price: Low to high</option><option value="price_high">Price: High to low</option><option value="date_newest">Date: Newest first</option><option value="date_oldest">Date: Oldest first</option></select></label></div>{loadError?<p className="notice" role="alert">{loadError}</p>:busy?<p>Loading property listings…</p>:items.length?<div className="property-grid">{items.map(p=><PropertyCard key={p.id} p={{...p,images:p.listing_images?.map(i=>i.url)||[],plotAvailability:p.plotAvailability}}/>)}</div>:<div className="empty"><Search size={30}/><h3>No matching properties</h3><p>Try another city, locality or property type, or clear your filters.</p></div>}</div></div></section>
+ };
+ useEffect(()=>{const timer=setTimeout(()=>load({city:f.city,locality:f.locality,type:f.type,availability:f.availability,tag:f.tag,keyword:f.keyword}),250);return()=>clearTimeout(timer)},[sort,f.city,f.locality,f.type,f.availability,f.tag,f.keyword]);
+ const clearFilters=()=>setF({city:'',locality:'',type:'',availability:'',tag:'',keyword:''});
+ const activeFilters=[['city','Town',f.city],['locality','Area',f.locality],['type','Type',f.type],['availability','Availability',({available:'Available',reserved:'Reservation in progress',sold:'Sold out',not_updated:'Availability not updated'})[f.availability]||''],['keyword','Search',f.keyword],['tag','Tag',f.tag]].filter(([, ,value])=>Boolean(value));
+ const setQuickFilter=(key,value)=>setF(current=>({...current,[key]:value}));
+ return <section className="section page-section property-discovery-page">
+  <div className="section-heading"><div><span className="eyebrow">Property discovery</span><h1>Properties for sale</h1><p className="muted">Search approved properties by keyword, town, local area, type, availability, price and plot size across Vellore and nearby towns.</p>{f.tag==='New Launch'&&<p className="active-filter">Showing <b>New Launch</b> listings <button type="button" onClick={()=>setQuickFilter('tag','')}>Clear tag ×</button></p>}</div></div>
+  <div className="property-quick-search" aria-label="Popular property searches"><span>Popular searches</span>{['Vellore','Katpadi','Gudiyatham','Ranipet','Arcot'].map(city=><button type="button" key={city} className={f.city===city?'is-active':''} onClick={()=>setQuickFilter('city',f.city===city?'':city)}>{city}</button>)}<button type="button" className={f.type==='Plot'?'is-active':''} onClick={()=>setQuickFilter('type',f.type==='Plot'?'':'Plot')}>Plots</button></div>
+  <div className="filter-layout filter-layout-simple"><aside className="filters filters-simple"><h3><Filter size={17}/> Find your property</h3>
+   <label className="property-keyword-field">Search by keyword<input type="search" value={f.keyword} onChange={e=>setF({...f,keyword:e.target.value})} onKeyDown={e=>{if(e.key==='Enter')load({...f,keyword:e.currentTarget.value})}} placeholder="Property name, town or property type" aria-label="Search by property name, town or type"/></label>
+   <label>City / Town<select value={f.city} onChange={e=>setF({...f,city:e.target.value})}><option value="">All Cities / Towns</option>{cityTowns.map(city=><option key={city}>{city}</option>)}</select></label>
+   <label>Locality / Area<input type="search" value={f.locality} onChange={e=>setF({...f,locality:e.target.value})} placeholder="e.g. Latheri, Sethuvalai"/></label>
+   <label>Property type<select value={f.type} onChange={e=>setF({...f,type:e.target.value})}><option value="">All property types</option><option value="Plot">Plots</option><option value="Land">Land</option><option value="Commercial">Commercial</option><option value="Villa">Villa</option><option value="Apartment">Apartment</option><option value="Independent House">Independent House</option></select></label>
+   <label>Availability<select value={f.availability} onChange={e=>setF({...f,availability:e.target.value})}><option value="">All availability</option><option value="available">Available</option><option value="reserved">Reservation in progress</option><option value="sold">Sold out</option><option value="not_updated">Availability not updated</option></select></label>
+   <div className="filter-actions"><button className="btn btn-primary" onClick={()=>load(f)}>Apply filters</button><button className="btn btn-ghost" onClick={clearFilters}><RotateCcw size={15}/> Clear all</button></div>
+  </aside><div className="results">
+   {activeFilters.length>0&&<div className="active-property-filters" aria-label="Active filters"><span>Filters:</span>{activeFilters.map(([key,label,value])=><button type="button" key={key} onClick={()=>setQuickFilter(key,'')}>{label}: {value} <b aria-hidden="true">×</b></button>)}<button type="button" className="clear-active-filters" onClick={clearFilters}>Clear all</button></div>}
+   <div className="results-toolbar results-toolbar-simple"><p className="muted" style={{margin:0}} aria-live="polite">{busy?'Loading properties…':`${items.length} ${items.length===1?'property':'properties'} found`}</p><label>Sort by<select value={sort} onChange={e=>setSort(e.target.value)} aria-label="Sort properties"><option value="date_newest">Newest first</option><option value="date_oldest">Oldest first</option><option value="price_low">Price per sq.ft.: Low to high</option><option value="price_high">Price per sq.ft.: High to low</option><option value="area_low">Plot area: Small to large</option><option value="area_high">Plot area: Large to small</option></select></label></div>
+   {loadError?<p className="notice" role="alert">{loadError}</p>:busy?<p role="status">Loading property listings…</p>:items.length?<div className="property-grid">{items.map(p=><PropertyCard key={p.id} p={p}/>)}</div>:<div className="empty"><Search size={30}/><h3>No matching properties</h3><p>Try another town, keyword or property type, or clear your filters.</p><button type="button" className="btn btn-primary" onClick={clearFilters}>Clear filters and browse all</button></div>}
+  </div></div>
+ </section>
 }
 function PropertyPage(){
  const {id}=useParams();const [p,setP]=useState(null);const [imgs,setImgs]=useState([]);const [docs,setDocs]=useState([]);const [active,setActive]=useState(0);const [saved,setSaved]=useState(false);const [loading,setLoading]=useState(true)
