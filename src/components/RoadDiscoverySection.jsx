@@ -67,20 +67,29 @@ function loadLeaflet() {
 }
 
 function getPropertyCoordinates(property) {
-  const lat = Number(property.maps_lat)
-  const lng = Number(property.maps_lng)
-  if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (lat !== 0 || lng !== 0)) return [lat, lng]
-  const url = String(property.maps_url || '')
+  const rawLat = property.maps_lat ?? property.latitude ?? property.lat
+  const rawLng = property.maps_lng ?? property.longitude ?? property.lng
+  if (rawLat !== null && rawLat !== undefined && String(rawLat).trim() !== '' &&
+      rawLng !== null && rawLng !== undefined && String(rawLng).trim() !== '') {
+    const lat = Number(rawLat)
+    const lng = Number(rawLng)
+    if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (lat !== 0 || lng !== 0)) return [lat, lng]
+  }
+  const rawUrl = String(property.maps_url || property.google_maps_url || property.location_url || '')
+  const candidates = [rawUrl]
+  try { candidates.push(decodeURIComponent(rawUrl.replace(/&amp;/g, '&'))) } catch {}
   const patterns = [
-    /@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/,
-    /[?&](?:q|query|ll)=(-?\d{1,2}\.\d+)[,%2C]+(-?\d{1,3}\.\d+)/i,
-    /!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/
+    /@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/i,
+    /!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/i,
+    /[?&](?:q|query|ll|center)=(-?\d{1,2}\.\d+)[,%2C]+(-?\d{1,3}\.\d+)/i,
+    /\b(-?\d{1,2}\.\d{4,})[, ]+(-?\d{1,3}\.\d{4,})\b/
   ]
-  for (const pattern of patterns) {
-    const match = url.match(pattern)
-    if (match) {
+  for (const candidate of candidates) {
+    for (const pattern of patterns) {
+      const match = candidate.match(pattern)
+      if (!match) continue
       const coords = [Number(match[1]), Number(match[2])]
-      if (Math.abs(coords[0]) <= 90 && Math.abs(coords[1]) <= 180) return coords
+      if (Number.isFinite(coords[0]) && Number.isFinite(coords[1]) && Math.abs(coords[0]) <= 90 && Math.abs(coords[1]) <= 180 && (coords[0] !== 0 || coords[1] !== 0)) return coords
     }
   }
   return null
@@ -154,7 +163,7 @@ function RoadPropertyMap({ properties }) {
       </div>
       <div className="road-property-map" ref={mapElement} role="application" aria-label="Map of available approved MrSa plot listings" />
       {mapError && <p className="road-map-note" role="status">{mapError}</p>}
-      {!mapError && mappedProperties.length === 0 && <p className="road-map-note">No exact property pins have been added yet. Add the Google Maps pin or latitude and longitude in the admin property editor to show each property here. The map is centered on the Vellore region only; it does not represent property locations.</p>}
+      {!mapError && mappedProperties.length === 0 && <p className="road-map-note">No exact plot coordinates were found in these listings. Open Admin dashboard → Edit post, paste the property's Google Maps link and use “Extract coordinates from link” where supported, or enter the exact latitude and longitude manually. Short links need to be opened in Google Maps and checked. Save each listing after verifying its exact plot pin. The map will not guess locations from town or locality names.</p>}
       <div className="road-map-legend"><span><i className="road-map-dot verified" /> Verified road details</span><span><i className="road-map-dot pending" /> Road details pending</span></div>
     </div>
   )
