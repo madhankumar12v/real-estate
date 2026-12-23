@@ -238,7 +238,9 @@ export default function RoadDiscoverySection() {
       </div>
 
       {!loading && !loadError && verifiedMappedCount > 0 && <RoadPropertyMap properties={properties} />}
-      {!loading && !loadError && properties.length > 0 && verifiedMappedCount === 0 && <div className="road-discovery-empty" role="status">Exact property locations are being verified. Map pins will appear here after the MrSa team confirms each plot location and road access. Browse all available plots in the meantime.</div>}\n\n      {loading ? (
+      {!loading && !loadError && properties.length > 0 && verifiedMappedCount === 0 && <div className="road-discovery-empty" role="status">Exact property locations are being verified. Map pins will appear here after the MrSa team confirms each plot location and road access. Browse all available plots in the meantime.</div>}
+
+      {loading ? (
         <div className="road-discovery-loading">Loading road-wise property inventory…</div>
       ) : loadError ? (
         <div className="road-discovery-empty" role="alert">Property listings could not be loaded: {loadError}. Please refresh or contact the site administrator.</div>
