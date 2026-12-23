@@ -10,6 +10,8 @@ const cityKey = value => String(value || '').trim()
 export default function LocalityPriceDirectory() {
   const navigate = useNavigate()
   const [projects, setProjects] = useState([])
+  const [listingRows, setListingRows] = useState([])
+  const [countsLoading, setCountsLoading] = useState(true)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [sortOrder, setSortOrder] = useState('low')
@@ -90,14 +92,58 @@ export default function LocalityPriceDirectory() {
     return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
   }, [projects])
 
+  // Count only live, admin-approved records from the main listings table.
+  const localityCounts = useMemo(() => {
+    const counts = new Map()
+    listingRows.forEach(listing => {
+      const locality = cityKey(listing.locality) || 'Locality not specified'
+      counts.set(locality, (counts.get(locality) || 0) + 1)
+    })
+    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  }, [listingRows])
+
   const cityCounts = useMemo(() => {
     const counts = new Map()
-    projects.forEach(project => {
-      const city = cityKey(project.city) || 'Other locations'
+    listingRows.forEach(listing => {
+      const city = cityKey(listing.city) || 'City not specified'
       counts.set(city, (counts.get(city) || 0) + 1)
     })
     return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-  }, [projects])
+  }, [listingRows])
+
+  useEffect(() => {
+    if (!configured || !supabase) {
+      setCountsLoading(false)
+      return undefined
+    }
+
+    let active = true
+    const loadApprovedListingCounts = async () => {
+      const { data, error } = await supabase
+        .from('listings')
+        .select('id, locality, city')
+        .eq('status', 'approved')
+
+      if (!active) return
+      if (error) {
+        console.error('Unable to load approved listing counts:', error.message)
+      } else {
+        setListingRows(data || [])
+      }
+      setCountsLoading(false)
+    }
+
+    loadApprovedListingCounts()
+    const channel = supabase
+      .channel('approved-listings-locality-city-counts')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'listings' }, loadApprovedListingCounts)
+      .subscribe()
+
+    return () => {
+      active = false
+      supabase.removeChannel(channel)
+    }
+  }, [])
 
   const openMatchingListings = project => navigate(
     `/properties?city=${encodeURIComponent(project.city)}&locality=${encodeURIComponent(project.location)}`
@@ -124,11 +170,11 @@ export default function LocalityPriceDirectory() {
       {!loading && loadError && <div className="locality-directory-status locality-directory-error" role="alert">{loadError}</div>}
       {!loading && !loadError && projects.length === 0 && <div className="locality-directory-status">No locality projects are currently published.</div>}
 
-      {!loading && !loadError && projects.length > 0 && (
+      {!countsLoading && listingRows.length > 0 && (
         <section className="locality-count-summary" aria-labelledby="locality-count-summary-title">
           <div className="locality-count-summary-heading">
             <div><span className="locality-city-kicker">DIRECTORY OVERVIEW</span><h2 id="locality-count-summary-title">Property Count by Locality & City</h2></div>
-            <span className="locality-price-count">{projects.length} total projects</span>
+            <span className="locality-price-count">{listingRows.length} approved listings</span>
           </div>
           <div className="locality-count-tables">
             <div className="locality-count-table-card">
@@ -139,7 +185,7 @@ export default function LocalityPriceDirectory() {
                   {localityCounts.map(([locality, count]) => (
                     <tr key={locality}><th scope="row">{locality}</th><td>{count}</td></tr>
                   ))}
-                  <tr className="locality-count-total"><th scope="row">Grand Total</th><td>{localityCounts.reduce((sum, item) => sum + item[1], 0)}</td></tr>
+                  <tr className="locality-count-total"><th scope="row">Grand Total</th><td>{listingRows.length}</td></tr>
                 </tbody>
               </table>
             </div>
@@ -151,7 +197,7 @@ export default function LocalityPriceDirectory() {
                   {cityCounts.map(([city, count]) => (
                     <tr key={city}><th scope="row">{city}</th><td>{count}</td></tr>
                   ))}
-                  <tr className="locality-count-total"><th scope="row">Grand Total</th><td>{cityCounts.reduce((sum, item) => sum + item[1], 0)}</td></tr>
+                  <tr className="locality-count-total"><th scope="row">Grand Total</th><td>{listingRows.length}</td></tr>
                 </tbody>
               </table>
             </div>
