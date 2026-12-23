@@ -178,7 +178,7 @@ export default function LocalityPriceDirectory() {
         <section className="locality-city-section">
           <div className="locality-price-table-wrap">
             <table className="locality-price-table">
-              <thead><tr><th scope="col">S.No</th><th scope="col">Property Name</th><th scope="col">City</th><th scope="col">Location</th><th scope="col">Property Type</th><th scope="col">Area (Sq.ft.)</th><th scope="col">Price / Sq.ft.</th></tr></thead>
+              <thead><tr><th scope="col">S.No</th><th scope="col">Property Name</th><th scope="col">Location</th><th scope="col">City</th><th scope="col">Property Type</th><th scope="col">Area (Sq.ft.)</th><th scope="col">Price / Sq.ft.</th></tr></thead>
               <tbody>
                 {sortedListings.map((listing, index) => (
                   <tr key={listing.id} className="locality-price-clickable-row" role="link" tabIndex={0}
@@ -187,8 +187,8 @@ export default function LocalityPriceDirectory() {
                     onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); window.location.href = `/property/${encodeURIComponent(listing.id)}` } }}>
                     <td data-label="S.No">{index + 1}</td>
                     <th scope="row" data-label="Property Name">{listing.title}</th>
-                    <td data-label="City">{cleanLabel(listing.city, '—')}</td>
                     <td data-label="Location">{cleanLabel(listing.locality, '—')}</td>
+                    <td data-label="City">{cleanLabel(listing.city, '—')}</td>
                     <td data-label="Property Type">{cleanLabel(listing.property_type, '—')}</td>
                     <td data-label="Area (Sq.ft.)">{listing.area_sqft ? Number(listing.area_sqft).toLocaleString('en-IN') : '—'}</td>
                     <td data-label="Price / Sq.ft."><strong className="locality-price-value">{formatRate(listing.price_per_sqft)}</strong></td>
