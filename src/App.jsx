@@ -324,7 +324,8 @@ function extractCoordinatesFromMapsUrl(rawUrl){
  }
  return null;
 }
-\nasync function toJpegPropertyPhoto(file){
+
+async function toJpegPropertyPhoto(file){
  if(file.type==='image/jpeg')return file;
  if(!['image/png','image/webp'].includes(file.type))throw new Error('Only JPG, PNG and WEBP property photos are supported.');
  if(typeof createImageBitmap!=='function')throw new Error('This browser cannot convert this photo. Please upload a JPG/JPEG image.');
