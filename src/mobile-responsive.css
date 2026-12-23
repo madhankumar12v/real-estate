@@ -90,21 +90,24 @@
   .topbar > nav#site-navigation {
     display: none !important;
     position: fixed !important;
-    top: calc(env(safe-area-inset-top, 0px) + 76px) !important;
+    top: 76px !important;
     right: 12px !important;
     left: 12px !important;
-    bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
+    bottom: auto !important;
+    height: calc(100vh - 88px) !important;
+    height: calc(100dvh - 88px - env(safe-area-inset-bottom, 0px)) !important;
     z-index: 1300 !important;
     order: 4 !important;
     width: auto !important;
     max-width: none !important;
-    height: auto !important;
     max-height: none !important;
     min-height: 0 !important;
+    flex: none !important;
     overflow-x: hidden !important;
-    overflow-y: scroll !important;
+    overflow-y: auto !important;
     -webkit-overflow-scrolling: touch !important;
     overscroll-behavior-y: contain !important;
+    scrollbar-gutter: stable !important;
     touch-action: pan-y !important;
     flex-direction: column !important;
     align-items: stretch !important;
