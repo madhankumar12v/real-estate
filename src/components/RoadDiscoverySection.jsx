@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, MapPinned, Route, Signpost, Map as MapIcon } from 'lucide-react'
 import { supabase } from '../lib/supabase'
@@ -32,6 +32,133 @@ const GROUPS = [
   { name: 'Major & Connecting Roads', description: 'Named main roads and connecting roads stated in listing details.', icon: MapPinned, tone: 'road' },
   { name: 'Road Details to Verify', description: 'Listings awaiting a confirmed road name or Google Maps pin check.', icon: MapIcon, tone: 'pending' }
 ]
+
+
+const LEAFLET_CSS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'
+const LEAFLET_JS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
+let leafletPromise
+function loadLeaflet() {
+  if (window.L) return Promise.resolve(window.L)
+  if (!leafletPromise) {
+    leafletPromise = new Promise((resolve, reject) => {
+      if (!document.querySelector('link[data-mrsa-leaflet]')) {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = LEAFLET_CSS
+        link.dataset.mrsaLeaflet = 'true'
+        document.head.appendChild(link)
+      }
+      const existing = document.querySelector('script[data-mrsa-leaflet]')
+      if (existing) {
+        existing.addEventListener('load', () => resolve(window.L), { once: true })
+        existing.addEventListener('error', reject, { once: true })
+        return
+      }
+      const script = document.createElement('script')
+      script.src = LEAFLET_JS
+      script.async = true
+      script.dataset.mrsaLeaflet = 'true'
+      script.onload = () => resolve(window.L)
+      script.onerror = () => reject(new Error('Map library could not be loaded.'))
+      document.body.appendChild(script)
+    })
+  }
+  return leafletPromise
+}
+
+function getPropertyCoordinates(property) {
+  const lat = Number(property.maps_lat)
+  const lng = Number(property.maps_lng)
+  if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (lat !== 0 || lng !== 0)) return [lat, lng]
+  const url = String(property.maps_url || '')
+  const patterns = [
+    /@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/,
+    /[?&](?:q|query|ll)=(-?\d{1,2}\.\d+)[,%2C]+(-?\d{1,3}\.\d+)/i,
+    /!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/
+  ]
+  for (const pattern of patterns) {
+    const match = url.match(pattern)
+    if (match) {
+      const coords = [Number(match[1]), Number(match[2])]
+      if (Math.abs(coords[0]) <= 90 && Math.abs(coords[1]) <= 180) return coords
+    }
+  }
+  return null
+}
+
+function RoadPropertyMap({ properties }) {
+  const mapElement = useRef(null)
+  const mapInstance = useRef(null)
+  const [mapError, setMapError] = useState('')
+  const mappedProperties = useMemo(() => properties.map(property => ({ property, coords: getPropertyCoordinates(property) })).filter(item => item.coords), [properties])
+
+  useEffect(() => {
+    let active = true
+    let map
+    loadLeaflet().then(L => {
+      if (!active || !mapElement.current || mapInstance.current) return
+      map = L.map(mapElement.current, { scrollWheelZoom: false }).setView([12.9165, 79.1325], 10)
+      mapInstance.current = map
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>'
+      }).addTo(map)
+      const bounds = []
+      mappedProperties.forEach(({ property, coords }) => {
+        const verified = property.road_verification_status === 'verified'
+        const marker = L.circleMarker(coords, {
+          radius: 8,
+          color: verified ? '#176b4b' : '#a66a13',
+          weight: 2,
+          fillColor: verified ? '#2e9b70' : '#e4a23b',
+          fillOpacity: 0.95
+        }).addTo(map)
+        const popup = document.createElement('div')
+        popup.className = 'road-map-popup'
+        const title = document.createElement('strong')
+        title.textContent = property.title || 'Property listing'
+        const location = document.createElement('span')
+        location.textContent = [property.locality, property.city].filter(Boolean).join(', ')
+        const price = document.createElement('span')
+        price.textContent = property.price_per_sqft != null ? '₹' + Number(property.price_per_sqft).toLocaleString('en-IN') + ' / sq.ft.' : ''
+        const status = document.createElement('small')
+        status.textContent = verified ? 'Road details verified' : 'Road details pending verification'
+        const link = document.createElement('a')
+        link.href = '/property/' + encodeURIComponent(property.id)
+        link.textContent = 'View property'
+        popup.append(title, location, price, status, link)
+        marker.bindPopup(popup)
+        bounds.push(coords)
+      })
+      if (bounds.length > 1) map.fitBounds(bounds, { padding: [28, 28], maxZoom: 13 })
+      else if (bounds.length === 1) map.setView(bounds[0], 14)
+      requestAnimationFrame(() => map.invalidateSize())
+      setMapError('')
+    }).catch(error => {
+      if (active) setMapError(error.message || 'Map is temporarily unavailable.')
+    })
+    return () => {
+      active = false
+      if (mapInstance.current) {
+        mapInstance.current.remove()
+        mapInstance.current = null
+      }
+    }
+  }, [mappedProperties])
+
+  return (
+    <div className="road-property-map-wrap">
+      <div className="road-property-map-heading">
+        <div><strong>Property location map</strong><span>Map pins appear only when exact coordinates are available in the listing.</span></div>
+        <span className="road-map-pin-count">{mappedProperties.length} / {properties.length} mapped</span>
+      </div>
+      <div className="road-property-map" ref={mapElement} role="application" aria-label="Map of approved MrSa Properties listings" />
+      {mapError && <p className="road-map-note" role="status">{mapError}</p>}
+      {!mapError && mappedProperties.length === 0 && <p className="road-map-note">No exact property pins have been added yet. Add the Google Maps pin or latitude and longitude in the admin property editor to show each property here. The map is centered on the Vellore region only; it does not represent property locations.</p>}
+      <div className="road-map-legend"><span><i className="road-map-dot verified" /> Verified road details</span><span><i className="road-map-dot pending" /> Road details pending</span></div>
+    </div>
+  )
+}
 
 export default function RoadDiscoverySection() {
   const [properties, setProperties] = useState([])
@@ -98,7 +225,7 @@ export default function RoadDiscoverySection() {
         <span>Road classification uses information explicitly present in listing records.</span>
       </div>
 
-      {loading ? (
+      {!loading && !loadError && properties.length > 0 && <RoadPropertyMap properties={properties} />}\n\n      {loading ? (
         <div className="road-discovery-loading">Loading road-wise property inventory…</div>
       ) : loadError ? (
         <div className="road-discovery-empty" role="alert">Property listings could not be loaded: {loadError}. Please refresh or contact the site administrator.</div>

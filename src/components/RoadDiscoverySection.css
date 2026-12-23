@@ -71,3 +71,25 @@
   .road-details-fieldset { padding: 10px; margin: 12px 0; }
   .road-details-fieldset .two-fields { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* Interactive road discovery map */
+.road-property-map-wrap{margin:0 0 16px;padding:13px;border:1px solid #e1eae4;border-radius:13px;background:#fff}
+.road-property-map-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.road-property-map-heading>div{display:grid;gap:3px;min-width:0}
+.road-property-map-heading strong{color:#20364b;font-size:14px}
+.road-property-map-heading span{color:#71808b;font-size:10px;line-height:1.4}
+.road-map-pin-count{flex:none;padding:5px 8px;border-radius:20px;background:#edf6f1;color:#22684f!important;font-weight:750}
+.road-property-map{height:350px;width:100%;overflow:hidden;border-radius:9px;background:#eef2ef;z-index:0}
+.road-property-map .leaflet-container{font:inherit}
+.road-map-popup{display:grid;gap:5px;min-width:150px}
+.road-map-popup strong{font-size:12px;color:#20364b}
+.road-map-popup span{font-size:11px;color:#68796f}
+.road-map-popup small{font-size:10px;color:#98702d}
+.road-map-popup a{font-size:11px;font-weight:750;color:#176b4b}
+.road-map-note{margin:9px 2px 0;color:#71808b;font-size:11px;line-height:1.55}
+.road-map-legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;color:#71808b;font-size:10px}
+.road-map-legend span{display:inline-flex;align-items:center;gap:5px}
+.road-map-dot{display:inline-block;width:9px;height:9px;border-radius:50%}
+.road-map-dot.verified{background:#2e9b70}.road-map-dot.pending{background:#e4a23b}
+@media(max-width:640px){.road-property-map-wrap{padding:10px}.road-property-map{height:280px}.road-property-map-heading{align-items:flex-start}.road-property-map-heading span{max-width:190px}}
