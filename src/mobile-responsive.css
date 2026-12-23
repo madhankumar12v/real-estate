@@ -122,29 +122,31 @@
   }
   .topbar > nav#site-navigation.nav-open { display: flex !important; }
   .topbar > nav#site-navigation.nav-open { overscroll-behavior: contain !important; }
-  .topbar > nav#site-navigation .nav-mobile-admin-links {
+  .topbar > nav#site-navigation > a.nav-mobile-admin-item {
     display: flex !important;
     flex: 0 0 auto !important;
-    flex-direction: column !important;
-    gap: 2px !important;
-    width: 100% !important;
-    padding: 2px 0 5px 14px !important;
-    margin: 0 0 4px 0 !important;
-    border-left: 2px solid #dce9e1 !important;
-  }
-  .topbar > nav#site-navigation .nav-mobile-admin-links a {
-    display: flex !important;
     align-items: center !important;
     gap: 10px !important;
-    min-height: 42px !important;
-    padding: 9px 10px !important;
-    border-radius: 8px !important;
+    width: 100% !important;
+    min-height: 44px !important;
+    padding: 10px 12px !important;
+    margin: 0 !important;
+    border-radius: 9px !important;
     color: #344b5b !important;
-    font-size: 12px !important;
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+    white-space: normal !important;
     text-decoration: none !important;
   }
-  .topbar > nav#site-navigation .nav-mobile-admin-links a svg { width: 17px !important; height: 17px !important; flex: 0 0 17px !important; }
-  .topbar > nav#site-navigation .nav-mobile-admin-links a.active { background: #eef6f1 !important; color: #287b68 !important; }
+  .topbar > nav#site-navigation > a.nav-mobile-admin-item svg {
+    width: 17px !important;
+    height: 17px !important;
+    flex: 0 0 17px !important;
+  }
+  .topbar > nav#site-navigation > a.nav-mobile-admin-item.active {
+    background: #eef6f1 !important;
+    color: #287b68 !important;
+  }
   .topbar > nav#site-navigation .nav-admin-dropdown-desktop { display: none !important; }
   .topbar > nav#site-navigation > a.nav-mobile-dashboard-link {
     display: flex !important;
@@ -429,3 +431,5 @@
 @media (min-width: 621px) { .topbar > nav#site-navigation > a.nav-mobile-dashboard-link { display: none !important; } }
 
 @media (min-width: 621px) { .topbar > nav#site-navigation .nav-mobile-admin-links { display: none !important; } }
+
+@media (min-width: 621px) { .topbar > nav#site-navigation > a.nav-mobile-admin-item { display: none !important; } }
