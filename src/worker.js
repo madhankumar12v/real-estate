@@ -252,6 +252,12 @@ async function publishOneBlogSocialPost(env,platform,articleId){
     await serviceRequest(env,"blog_social_posts?id=eq."+encodeURIComponent(selected.id)+"&status=eq.publishing",{method:"PATCH",body:{status:"review_required",last_error:"Meta accepted the blog post, but MrSa could not confirm its saved post ID. Verify Meta before retrying.",processing_started_at:null}}).catch(()=>{});
     return {platform,processed:1,published:true,reviewRequired:true,articleId:selected.article_id};
   }
+  // Immediately close every other platform row for this article. The
+  // successful publication is the article's only lifetime social share.
+  await serviceRequest(env,"blog_social_posts?article_id=eq."+encodeURIComponent(selected.article_id)+"&platform=neq."+platform+"&status=in.(queued,failed,review_required)",{
+    method:"PATCH",
+    body:{status:"skipped_single_publication",last_error:"This article has already been published once. Cross-platform reposting is disabled.",processing_started_at:null}
+  }).catch(()=>{});
   return {platform,processed:1,published:true,articleId:selected.article_id,permalink:result.permalink||null};
 }
 
