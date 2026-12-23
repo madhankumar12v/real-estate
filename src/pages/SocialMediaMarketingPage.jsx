@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Facebook, Instagram, Youtube, BookOpen, ArrowRight, ShieldCheck, RefreshCw } from 'lucide-react'
-import { supabase } from '../lib/supabase'
 import SocialAutomationPage from './SocialAutomationPage'
 
 const statusLabel = status => ({
@@ -18,23 +17,6 @@ export default function SocialMediaMarketingPage({user}) {
   const [checking,setChecking] = useState(false)
   const [connection,setConnection] = useState(null)
   const [connectionError,setConnectionError] = useState('')
-  const [blogHistory,setBlogHistory] = useState([])
-  const [blogHistoryLoading,setBlogHistoryLoading] = useState(true)
-  const [blogHistoryError,setBlogHistoryError] = useState('')
-  const loadBlogHistory = async () => {
-    setBlogHistoryLoading(true); setBlogHistoryError('')
-    try {
-      const {data,error} = await supabase.auth.getSession()
-      if(error) throw error
-      if(!data.session?.access_token) throw new Error('Your session has expired. Please sign in again.')
-      const response = await fetch('/api/social-automation/blog-history',{headers:{Authorization:'Bearer '+data.session.access_token}})
-      const result = await response.json().catch(()=>({}))
-      if(!response.ok) throw new Error(result.error || 'Could not load blog publishing history.')
-      setBlogHistory(Array.isArray(result.posts)?result.posts:[])
-    } catch(error) { setBlogHistoryError(error.message || 'Could not load blog publishing history.') }
-    finally { setBlogHistoryLoading(false) }
-  }
-  useEffect(() => { loadBlogHistory() }, [])
   const channels = [
     { title: 'Facebook', description: 'Property posts, publishing queue and history.', href: '/admin/facebook', className: 'facebook', icon: <Facebook size={25}/> },
     { title: 'Instagram', description: 'Images, reels, publishing queue and history.', href: '/admin/instagram', className: 'instagram', icon: <Instagram size={25}/> },
@@ -111,33 +93,6 @@ export default function SocialMediaMarketingPage({user}) {
     <section className="social-dashboard-section">
       <SocialAutomationPage user={user} settingsOnly />
     </section>
-    <section className="social-dashboard-section blog-social-history" aria-labelledby="blog-social-history-title">
-      <div className="social-dashboard-section-heading">
-        <div><span className="eyebrow">PROPERTY GUIDES · FACEBOOK & INSTAGRAM</span><h2 id="blog-social-history-title">Blog publishing history</h2><p className="muted">Track automatic social posts created when a Property Guide is published. Existing archive articles are kept as historical records and are not reposted.</p></div>
-        <button className="btn btn-outline" onClick={loadBlogHistory} disabled={blogHistoryLoading}><RefreshCw size={15}/>{blogHistoryLoading?'Loading…':'Refresh history'}</button>
-      </div>
-      {blogHistoryError && <div className="instagram-publishing-error" role="alert">{blogHistoryError}</div>}
-      <div className="blog-social-history-summary">
-        <span><b>{blogHistory.length}</b> tracked records</span><span><b>{blogHistory.filter(post=>post.status==='published').length}</b> published</span><span><b>{blogHistory.filter(post=>post.status==='queued'||post.status==='publishing').length}</b> queued / processing</span><span><b>{blogHistory.filter(post=>post.status==='failed'||post.status==='review_required').length}</b> need attention</span>
-      </div>
-      {blogHistoryLoading && !blogHistory.length ? <p className="muted">Loading blog publishing history…</p> : blogHistory.length ? <div className="blog-social-history-list">
-        {blogHistory.map(post=><article className="blog-social-history-row" key={post.id}>
-          <div className="blog-social-history-main">
-            <b>{post.article?.title || 'Property Guide'}</b><small>{post.platform==='facebook'?'Facebook':'Instagram'} · {post.article?.slug ? '/blog/'+post.article.slug : 'Property Guide'}</small>
-            <small>Created: {post.created_at ? new Date(post.created_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})+' IST' : 'Date unavailable'}</small>
-            {post.published_at && <small>Published: {new Date(post.published_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})+' IST'}</small>}
-            {post.last_attempt_at && post.status!=='published' && <small>Last attempt: {new Date(post.last_attempt_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})+' IST'}</small>}
-            {post.last_error && <small className="blog-social-history-error">Note: {post.last_error}</small>}
-          </div>
-          <div className="blog-social-history-actions"><span className={'blog-social-status status-'+String(post.status||'unknown').replace(/[^a-z_]/g,'')}>{String(post.status||'unknown').replaceAll('_',' ')}</span>
-            {post.permalink && <a className="text-link" href={post.permalink} target="_blank" rel="noreferrer">View post <ArrowRight size={13}/></a>}
-            {post.article_url && <a className="text-link" href={post.article_url} target="_blank" rel="noreferrer">Read guide <ArrowRight size={13}/></a>}
-          </div>
-        </article>)}
-      </div> : !blogHistoryError ? <p className="muted">No blog social publishing records yet. Newly published guides will appear here after they are added to the publishing queue.</p> : null}
-      <style>{'.blog-social-history-summary{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}.blog-social-history-summary span{padding:8px 11px;border:1px solid #e5ece7;border-radius:9px;background:#fbfdfb;color:#627168;font-size:12px}.blog-social-history-summary b{color:#243d2f}.blog-social-history-list{display:grid;gap:9px}.blog-social-history-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:13px;border:1px solid #e5ece7;border-radius:11px;background:#fff}.blog-social-history-main{display:grid;gap:5px;min-width:0}.blog-social-history-main>b{color:#263d30;font-size:14px}.blog-social-history-main small{color:#748078;font-size:11px;line-height:1.5;overflow-wrap:anywhere}.blog-social-history-error{color:#a34e42!important}.blog-social-history-actions{display:grid;justify-items:end;gap:9px;flex:0 0 auto}.blog-social-status{padding:5px 9px;border-radius:20px;background:#f1f3f2;color:#65736a;font-size:10px;font-weight:750;text-transform:capitalize}.blog-social-status.status-published{background:#eaf7ee;color:#217343}.blog-social-status.status-failed,.blog-social-status.status-review_required{background:#fff2e8;color:#9b5b21}.blog-social-status.status-queued,.blog-social-status.status-publishing{background:#edf4ff;color:#315f9c}@media(max-width:600px){.blog-social-history-row{display:grid}.blog-social-history-actions{display:flex;align-items:center;justify-items:start;flex-wrap:wrap}}'}</style>
-    </section>
-
     <style>{`
       .social-hub-page{max-width:1120px;margin:0 auto}
       .social-hub-heading{max-width:820px;margin:0 auto 25px;text-align:center}
