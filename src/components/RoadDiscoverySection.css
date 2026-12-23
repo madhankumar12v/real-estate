@@ -173,3 +173,40 @@
 .locality-price-clickable-row:focus-visible{outline:2px solid #26704f;outline-offset:-2px;background:#f0f8f3}
 .locality-price-clickable-row th[data-label="Property Name"]{color:#176b4b}
 .locality-price-clickable-row:hover th[data-label="Property Name"]{text-decoration:underline}
+
+
+/* Database-driven city sections: one compact table per city. */
+.locality-city-section{margin:16px 0 20px}
+.locality-city-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 9px;padding:0 2px}
+.locality-city-heading>div{display:grid;gap:3px}
+.locality-city-kicker{color:#718078;font-size:9px;font-weight:750;letter-spacing:.08em}
+.locality-city-heading h2{margin:0;color:#203d31;font-size:19px;line-height:1.2}
+.locality-directory-status{padding:18px 14px;border:1px solid #e1eae4;border-radius:10px;background:#fff;color:#68796f;font-size:12px;text-align:center}
+.locality-directory-error{border-color:#f0d4d4;background:#fffafa;color:#9b3f3f}
+@media(max-width:680px){
+ .locality-city-section{margin:13px 0 17px}
+ .locality-city-heading h2{font-size:17px}
+ .locality-price-table tbody tr{cursor:pointer}
+}
+
+
+/* Live locality and city property-count summary. */
+.locality-count-summary{margin:18px 0 24px;padding:15px;border:1px solid #e4ebe6;border-radius:12px;background:#fbfdfb}
+.locality-count-summary-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.locality-count-summary-heading h2{margin:3px 0 0;color:#203d31;font-size:18px;line-height:1.25}
+.locality-count-tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.locality-count-table-card{min-width:0;padding:12px;border:1px solid #e8eee9;border-radius:9px;background:#fff}
+.locality-count-table-card h3{margin:0 0 8px;color:#344b3e;font-size:13px}
+.locality-count-table{width:100%;border-collapse:collapse;font-size:12px}
+.locality-count-table th,.locality-count-table td{padding:7px 8px;border-bottom:1px solid #edf1ee;text-align:left}
+.locality-count-table thead th{background:#f4f8f5;color:#65766a;font-size:10px;font-weight:700}
+.locality-count-table tbody th{font-weight:550;color:#33463a}
+.locality-count-table tbody td{text-align:right;font-weight:650;font-variant-numeric:tabular-nums;color:#263d30}
+.locality-count-table .locality-count-total th,.locality-count-table .locality-count-total td{border-top:1px solid #d8e4db;border-bottom:0;color:#1e5136;font-weight:750}
+@media(max-width:680px){
+ .locality-count-summary{padding:11px;margin:14px 0 18px}
+ .locality-count-summary-heading{align-items:flex-start}
+ .locality-count-summary-heading h2{font-size:16px}
+ .locality-count-tables{grid-template-columns:minmax(0,1fr);gap:10px}
+ .locality-count-table-card{padding:10px}
+}
