@@ -1698,7 +1698,7 @@ export default {
         return youtubeOAuthResponse("<!doctype html><title>YouTube authorization failed</title><h1>YouTube authorization failed</h1><p>An unexpected error occurred. Check Worker logs without sharing OAuth credentials.</p>",500,{"Set-Cookie":clearYoutubeOAuthCookie()});
       }
     }
-    if(url.pathname.startsWith("/api/instagram/")||url.pathname.startsWith("/api/facebook/")||url.pathname.startsWith("/api/social-automation/")||url.pathname.startsWith("/api/youtube/")){
+    if(url.pathname.startsWith("/api/instagram/")||url.pathname.startsWith("/api/facebook/")||url.pathname.startsWith("/api/social-automation/")||url.pathname.startsWith("/api/blog-social/")||url.pathname.startsWith("/api/youtube/")){
       if(request.method==="OPTIONS") return new Response(null,{status:204,headers:{"Allow":"GET, POST, OPTIONS"}});
       try{return await handleApi(request,env);}
       catch(error){return json({error:error?.message||"Unexpected server error."},error instanceof HttpError?error.status:500);}
