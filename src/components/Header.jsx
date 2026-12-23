@@ -8,7 +8,7 @@ export default function Header({user, profile, onSignOut}) {
  const navRef=useRef(null)
  const closeMenu=()=>{setOpen(false);setMenuAtBottom(false)}
  const handleMenuScroll=()=>{const el=navRef.current;if(el)setMenuAtBottom(el.scrollTop+el.clientHeight>=el.scrollHeight-24)}
- const toggleMenuScroll=()=>{const el=navRef.current;if(!el)return;const atBottom=el.scrollTop+el.clientHeight>=el.scrollHeight-24;el.scrollTo({top:atBottom?0:el.scrollHeight,behavior:'smooth'})}
+ const toggleMenuScroll=()=>{const el=navRef.current;if(!el)return;const atBottom=el.scrollTop+el.clientHeight>=el.scrollHeight-24;el.scrollTop=atBottom?0:el.scrollHeight;setMenuAtBottom(!atBottom)}
  const isAdmin=profile?.role==='admin'
  const isAgent=['admin','agent'].includes(profile?.role)
  const isPartner=['admin','partner'].includes(profile?.role)
