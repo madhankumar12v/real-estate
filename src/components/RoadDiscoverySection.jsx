@@ -132,7 +132,7 @@ export default function LocalityPriceDirectory() {
                   <thead><tr><th scope="col">Locality</th><th scope="col">Available Plots</th></tr></thead>
                   <tbody>
                     {countSummaries.localities.map(item => (
-                      <tr key={item.label} className={selectedPlace?.field === 'locality' && selectedPlace.label === item.label ? 'locality-count-selected' : ''}><th scope="row"><button type="button" className="locality-count-filter-button" aria-pressed={selectedPlace?.field === 'locality' && selectedPlace.label === item.label} onClick={() => setSelectedPlace(current => current?.field === 'locality' && current.label === item.label ? null : { field: 'locality', label: item.label })}>{item.label}</button></th><td>{item.count}</td></tr>
+                      <tr key={item.label} className={selectedPlace?.field === 'locality' && selectedPlace.label === item.label ? 'locality-count-selected' : ''}><th scope="row"><Link className="locality-count-filter-button" to={`/properties?locality=${encodeURIComponent(item.label)}&type=Plot&availability=available`}>{item.label}</Link></th><td>{item.count}</td></tr>
                     ))}
                   </tbody>
                 </table>
@@ -148,7 +148,7 @@ export default function LocalityPriceDirectory() {
                   <thead><tr><th scope="col">City</th><th scope="col">Available Plots</th></tr></thead>
                   <tbody>
                     {countSummaries.cities.map(item => (
-                      <tr key={item.label} className={selectedPlace?.field === 'city' && selectedPlace.label === item.label ? 'locality-count-selected' : ''}><th scope="row"><button type="button" className="locality-count-filter-button" aria-pressed={selectedPlace?.field === 'city' && selectedPlace.label === item.label} onClick={() => setSelectedPlace(current => current?.field === 'city' && current.label === item.label ? null : { field: 'city', label: item.label })}>{item.label}</button></th><td>{item.count}</td></tr>
+                      <tr key={item.label} className={selectedPlace?.field === 'city' && selectedPlace.label === item.label ? 'locality-count-selected' : ''}><th scope="row"><Link className="locality-count-filter-button" to={`/properties?city=${encodeURIComponent(item.label)}&type=Plot&availability=available`}>{item.label}</Link></th><td>{item.count}</td></tr>
                     ))}
                   </tbody>
                 </table>
