@@ -83,15 +83,6 @@ export default function LocalityPriceDirectory() {
       }))
   }, [projects, sortOrder])
 
-  const localityCounts = useMemo(() => {
-    const counts = new Map()
-    projects.forEach(project => {
-      const locality = cityKey(project.location) || 'Other locations'
-      counts.set(locality, (counts.get(locality) || 0) + 1)
-    })
-    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-  }, [projects])
-
   // Count only live, admin-approved records from the main listings table.
   const localityCounts = useMemo(() => {
     const counts = new Map()
@@ -170,7 +161,7 @@ export default function LocalityPriceDirectory() {
       {!loading && loadError && <div className="locality-directory-status locality-directory-error" role="alert">{loadError}</div>}
       {!loading && !loadError && projects.length === 0 && <div className="locality-directory-status">No locality projects are currently published.</div>}
 
-      {!countsLoading && listingRows.length > 0 && (
+      {!countsLoading && (
         <section className="locality-count-summary" aria-labelledby="locality-count-summary-title">
           <div className="locality-count-summary-heading">
             <div><span className="locality-city-kicker">DIRECTORY OVERVIEW</span><h2 id="locality-count-summary-title">Property Count by Locality & City</h2></div>
