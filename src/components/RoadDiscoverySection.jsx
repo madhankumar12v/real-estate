@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ArrowUpDown, MapPin } from 'lucide-react'
 import './RoadDiscoverySection.css'
 
@@ -7,6 +7,8 @@ const localityRates = [["Golden City – Ayiramangalam","Ayiramangalam","Arcot",
 const formatRate = value => '₹ ' + Number(value).toLocaleString('en-IN')
 
 export default function LocalityPriceDirectory() {
+  const navigate = useNavigate()
+  const openMatchingListings = row => navigate(`/properties?city=${encodeURIComponent(row[2])}&locality=${encodeURIComponent(row[1])}`)
   const [sortOrder, setSortOrder] = useState('low')
   const [cityFilter, setCityFilter] = useState('All')
   const cities = useMemo(() => ['All', ...new Set(localityRates.map(row => row[2]))].sort((a, b) => a === 'All' ? -1 : b === 'All' ? 1 : a.localeCompare(b)), [])
@@ -52,7 +54,7 @@ export default function LocalityPriceDirectory() {
           <thead><tr><th scope="col">S.No</th><th scope="col">Property Name</th><th scope="col">Location</th><th scope="col">City</th><th scope="col">Price / Sq.ft.</th><th scope="col">Facilities</th></tr></thead>
           <tbody>
             {visibleRows.map((row, index) => (
-              <tr key={row[0]}>
+              <tr key={row[0]} className="locality-price-clickable-row" role="link" tabIndex={0} aria-label={`View approved listings for ${row[0]} in ${row[1]}, ${row[2]}`} onClick={() => openMatchingListings(row)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openMatchingListings(row) } }}>
                 <td data-label="S.No">{index + 1}</td>
                 <th scope="row" data-label="Property Name">{row[0]}</th>
                 <td data-label="Location">{row[1]}</td>

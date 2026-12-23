@@ -166,3 +166,10 @@
  .locality-price-table tbody td:first-child{width:auto;text-align:left}
  .locality-price-table tbody td:nth-last-child(1){grid-column:1/-1}
 }
+
+/* Entire directory rows open the matching approved property search. */
+.locality-price-clickable-row{cursor:pointer;transition:background-color .15s ease}
+.locality-price-clickable-row:hover{background:#f0f8f3!important}
+.locality-price-clickable-row:focus-visible{outline:2px solid #26704f;outline-offset:-2px;background:#f0f8f3}
+.locality-price-clickable-row th[data-label="Property Name"]{color:#176b4b}
+.locality-price-clickable-row:hover th[data-label="Property Name"]{text-decoration:underline}
