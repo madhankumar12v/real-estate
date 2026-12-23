@@ -327,3 +327,12 @@
   }
   .locality-count-table-scroll .locality-count-table{font-size:12px}
 }
+
+
+/* Clickable locality/city filters for the available-plots dashboard. */
+.locality-count-filter-button{display:inline-flex;align-items:center;min-height:27px;margin:-4px -6px;padding:4px 6px;border:0;border-radius:5px;background:transparent;color:#176b4b;font:inherit;font-weight:650;text-align:left;cursor:pointer}
+.locality-count-filter-button:hover,.locality-count-filter-button:focus-visible{background:#edf6f0;text-decoration:underline;outline:2px solid #75a98a;outline-offset:1px}
+.locality-count-selected th,.locality-count-selected td{background:#edf6f0!important}
+.locality-count-selected .locality-count-filter-button{background:#dcefe2;color:#164f35;font-weight:800}
+.locality-clear-filter{padding:7px 10px;border:1px solid #d5e4d9;border-radius:7px;background:#fff;color:#176b4b;font-size:11px;font-weight:750;cursor:pointer}
+.locality-clear-filter:hover,.locality-clear-filter:focus-visible{background:#edf6f0;outline:2px solid #75a98a;outline-offset:1px}
