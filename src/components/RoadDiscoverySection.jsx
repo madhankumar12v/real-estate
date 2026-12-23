@@ -1,0 +1,144 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowRight, MapPinned, Route, Signpost, Map } from 'lucide-react'
+import { supabase } from '../lib/supabase'
+import { money } from '../lib/helpers'
+import './RoadDiscoverySection.css'
+
+function getRoadClassification(property) {
+  const explicitRoad = [property.road_name, property.highway_name, property.access_road, property.main_road]
+    .find(value => typeof value === 'string' && value.trim())
+  const sourceText = [explicitRoad, property.title, property.description].filter(Boolean).join(' ')
+  const nh = sourceText.match(/(?:national\\s+highway|\\bNH)\\s*[-–]?\\s*(\\d+[A-Z]?)/i)
+  if (nh) return { group: 'National Highways', label: `NH ${nh[1].toUpperCase()}`, kind: 'nh' }
+  const sh = sourceText.match(/(?:state\\s+highway|\\bSH)\\s*[-–]?\\s*(\\d+[A-Z]?)/i)
+  if (sh) return { group: 'State Highways', label: `SH ${sh[1].toUpperCase()}`, kind: 'sh' }
+
+  const namedRoad = sourceText.match(/([A-Z][A-Za-z0-9.' ]{1,35}(?:–|-| to )[A-Z][A-Za-z0-9.' ]{1,35}\\s+(?:Main\\s+)?(?:Road|Highway))/i)
+  const highwayPhrase = sourceText.match(/([A-Z][A-Za-z0-9.' –-]{2,55}Highway)/i)
+  const roadLabel = explicitRoad || namedRoad?.[1] || highwayPhrase?.[1]
+  if (roadLabel) return { group: 'Major & Connecting Roads', label: roadLabel.trim(), kind: 'road' }
+  return { group: 'Road Details to Verify', label: 'Road not specified in listing', kind: 'pending' }
+}
+
+const GROUPS = [
+  { name: 'National Highways', description: 'Listings that explicitly mention a National Highway number.', icon: Route, tone: 'nh' },
+  { name: 'State Highways', description: 'Listings that explicitly mention a State Highway number.', icon: Signpost, tone: 'sh' },
+  { name: 'Major & Connecting Roads', description: 'Named main roads and connecting roads stated in listing details.', icon: MapPinned, tone: 'road' },
+  { name: 'Road Details to Verify', description: 'Listings awaiting a confirmed road name or Google Maps pin check.', icon: Map, tone: 'pending' }
+]
+
+export default function RoadDiscoverySection() {
+  const [properties, setProperties] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    if (!supabase) { setLoading(false); return }
+    let active = true
+    const load = async () => {
+      const { data, error } = await supabase
+        .from('listings')
+        .select('id,title,city,locality,price,price_per_sqft,description,road_name,highway_name,access_road,main_road,status')
+        .eq('status', 'approved')
+        .order('created_at', { ascending: false })
+        .limit(200)
+      if (!active) return
+      if (error) {
+        // Older installations may not yet have optional road columns. Fall back to
+        // the existing listing fields without changing or migrating listing data.
+        const fallback = await supabase.from('listings')
+          .select('id,title,city,locality,price,price_per_sqft,description,status')
+          .eq('status', 'approved')
+          .order('created_at', { ascending: false })
+          .limit(200)
+        if (!active) return
+        setProperties(fallback.data || [])
+      } else {
+        setProperties(data || [])
+      }
+      setLoading(false)
+    }
+    load()
+    return () => { active = false }
+  }, [])
+
+  const grouped = useMemo(() => {
+    const buckets = new Map()
+    properties.forEach(property => {
+      const classification = getRoadClassification(property)
+      const key = `${classification.group}::${classification.label}`
+      if (!buckets.has(key)) buckets.set(key, { ...classification, properties: [] })
+      buckets.get(key).properties.push(property)
+    })
+    return GROUPS.map(group => ({
+      ...group,
+      roads: [...buckets.values()]
+        .filter(item => item.group === group.name)
+        .sort((a, b) => b.properties.length - a.properties.length || a.label.localeCompare(b.label))
+    })).filter(group => group.roads.length)
+  }, [properties])
+
+  return (
+    <section className="section road-discovery-section" aria-labelledby="road-discovery-title">
+      <div className="section-heading road-discovery-heading">
+        <div>
+          <span className="eyebrow">Explore by connectivity</span>
+          <h2 id="road-discovery-title">Discover Properties by Road</h2>
+          <p className="muted">Explore approved properties by National Highway, State Highway and major connecting roads.</p>
+        </div>
+        <Link className="text-link" to="/properties">View all properties <ArrowRight size={15}/></Link>
+      </div>
+
+      <div className="road-discovery-summary" aria-live="polite">
+        <span><strong>{loading ? '—' : properties.length}</strong> approved properties checked</span>
+        <span>Road classification uses information explicitly present in listing records.</span>
+      </div>
+
+      {loading ? (
+        <div className="road-discovery-loading">Loading road-wise property inventory…</div>
+      ) : properties.length === 0 ? (
+        <div className="road-discovery-empty">No approved property listings are available to classify right now.</div>
+      ) : (
+        <div className="road-discovery-groups">
+          {GROUPS.map(group => {
+            const populated = grouped.find(item => item.name === group.name)
+            if (!populated) return null
+            const Icon = group.icon
+            const count = populated.roads.reduce((sum, road) => sum + road.properties.length, 0)
+            return (
+              <article className={`road-discovery-group road-tone-${group.tone}`} key={group.name}>
+                <div className="road-discovery-group-head">
+                  <span className="road-discovery-icon"><Icon size={19}/></span>
+                  <div><h3>{group.name}</h3><p>{group.description}</p></div>
+                  <strong className="road-discovery-count">{count}</strong>
+                </div>
+                <div className="road-discovery-list">
+                  {populated.roads.map(road => (
+                    <div className="road-discovery-item" key={road.label}>
+                      <div className="road-discovery-item-title">
+                        <strong>{road.label}</strong>
+                        <span>{road.properties.length} {road.properties.length === 1 ? 'Property' : 'Properties'}</span>
+                      </div>
+                      <div className="road-discovery-projects">
+                        {road.properties.slice(0, 4).map(property => (
+                          <Link to={`/property/${property.id}`} key={property.id} className="road-discovery-project">
+                            <span className="road-discovery-project-name">{property.title}</span>
+                            <span className="road-discovery-project-location">{[property.locality, property.city].filter(Boolean).join(', ')}</span>
+                            {property.price_per_sqft != null && <span className="road-discovery-project-price">₹{Number(property.price_per_sqft).toLocaleString('en-IN')} / sq.ft.</span>}
+                            {property.price != null && property.price_per_sqft == null && <span className="road-discovery-project-price">{money(property.price)}</span>}
+                          </Link>
+                        ))}
+                        {road.properties.length > 4 && <span className="road-discovery-more">+{road.properties.length - 4} more properties</span>}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </article>
+            )
+          })}
+        </div>
+      )}
+      <p className="road-discovery-disclaimer">A highway or road name appearing in a project title or description does not prove direct frontage. Confirm the exact property pin, access route and frontage on Google Maps before publishing a verified road count.</p>
+    </section>
+  )
+}
