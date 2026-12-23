@@ -433,3 +433,30 @@
 @media (min-width: 621px) { .topbar > nav#site-navigation .nav-mobile-admin-links { display: none !important; } }
 
 @media (min-width: 621px) { .topbar > nav#site-navigation > a.nav-mobile-admin-item { display: none !important; } }
+
+
+/* Mobile navigation: anchor the open panel to the available viewport. Avoid a calculated
+   fixed height that can clip admin links on Android Chrome; make the panel itself scroll. */
+@media (max-width: 620px) {
+  .topbar > nav#site-navigation.nav-open {
+    position: fixed !important;
+    top: 76px !important;
+    right: 12px !important;
+    bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
+    left: 12px !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: scroll !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: contain !important;
+    touch-action: auto !important;
+    justify-content: flex-start !important;
+  }
+  .topbar > nav#site-navigation.nav-open > a.nav-mobile-admin-item,
+  .topbar > nav#site-navigation.nav-open > a.nav-mobile-dashboard-link {
+    flex: 0 0 auto !important;
+  }
+}
