@@ -210,3 +210,40 @@
  .locality-count-tables{grid-template-columns:minmax(0,1fr);gap:10px}
  .locality-count-table-card{padding:10px}
 }
+
+
+/* Compact dashboard viewport: show the first five entries, scroll for the rest. */
+.locality-price-directory .locality-price-table-wrap{
+  max-height:235px;
+  overflow-y:auto;
+  overflow-x:auto;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+}
+.locality-price-directory .locality-price-table thead{
+  position:sticky;
+  top:0;
+  z-index:2;
+}
+.locality-price-directory .locality-price-table thead th{
+  background:#edf4ef;
+}
+.locality-price-directory .locality-price-table th,
+.locality-price-directory .locality-price-table td{
+  padding-top:9px;
+  padding-bottom:9px;
+}
+@media(max-width:680px){
+  .locality-price-directory .locality-price-table-wrap{
+    max-height:660px;
+    overflow-y:auto;
+    overflow-x:hidden;
+    padding:1px 3px 4px 1px;
+  }
+  .locality-price-directory .locality-price-table tbody{
+    gap:7px;
+  }
+  .locality-price-directory .locality-price-table tr{
+    padding:8px 10px;
+  }
+}

@@ -67,23 +67,7 @@ export default function LocalityPriceDirectory() {
     }
   }, [])
 
-  const localityCounts = useMemo(() => {
-    const counts = new Map()
-    listingRows.forEach(listing => {
-      const locality = cleanLabel(listing.locality, 'Locality not specified')
-      counts.set(locality, (counts.get(locality) || 0) + 1)
-    })
-    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-  }, [listingRows])
 
-  const cityCounts = useMemo(() => {
-    const counts = new Map()
-    listingRows.forEach(listing => {
-      const city = cleanLabel(listing.city, 'City not specified')
-      counts.set(city, (counts.get(city) || 0) + 1)
-    })
-    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-  }, [listingRows])
 
   const sortedListings = useMemo(() => listingRows.slice().sort((a, b) => {
     const aPrice = a.price_per_sqft == null || a.price_per_sqft === '' ? null : Number(a.price_per_sqft)
@@ -102,10 +86,10 @@ export default function LocalityPriceDirectory() {
       <div className="locality-price-intro">
         <span className="eyebrow"><MapPin size={14}/> MRSA PROPERTIES · YOUR LOCAL PROPERTY GUIDE</span>
         <h1 id="locality-price-title">Locality-wise Property Price List</h1>
-        <p>Explore every admin-approved property in one combined list across all cities, sorted by price per sq.ft. from lowest to highest. Property details, prices and counts come directly from the existing MrSa Properties listings database.</p>
+        <p>A simple dashboard of all admin-approved properties across cities, sorted by price per sq.ft. Scroll the list to see more properties.</p>
       </div>
       <div className="locality-table-toolbar">
-        <span><strong>{listingRows.length}</strong> approved listings <small>· {cityCounts.length} cities · all cities combined</small></span>
+        <span><strong>Property Dashboard</strong> <small>· All cities combined</small></span>
         <button type="button" className="locality-sort-button" onClick={() => setSortOrder(value => value === 'low' ? 'high' : 'low')}>
           <ArrowUpDown size={14}/> Price: {sortOrder === 'low' ? 'Low to high' : 'High to low'}
         </button>
@@ -115,46 +99,13 @@ export default function LocalityPriceDirectory() {
       {!loading && loadError && <div className="locality-directory-status locality-directory-error" role="alert">{loadError}</div>}
       {!loading && !loadError && listingRows.length === 0 && <div className="locality-directory-status">No approved property listings are currently available.</div>}
 
-      {!loading && !loadError && (
-        <section className="locality-count-summary" aria-labelledby="locality-count-summary-title">
-          <div className="locality-count-summary-heading">
-            <div><span className="locality-city-kicker">LIVE LISTINGS OVERVIEW</span><h2 id="locality-count-summary-title">Property Count by Locality &amp; City</h2></div>
-            <span className="locality-price-count">{listingRows.length} approved listings</span>
-          </div>
-          <div className="locality-count-tables">
-            <div className="locality-count-table-card">
-              <h3>Locality-wise Count</h3>
-              <table className="locality-count-table">
-                <thead><tr><th scope="col">Locality</th><th scope="col">Property Count</th></tr></thead>
-                <tbody>
-                  {localityCounts.map(([locality, count]) => (
-                    <tr key={locality}><th scope="row">{locality}</th><td>{count}</td></tr>
-                  ))}
-                  <tr className="locality-count-total"><th scope="row">Grand Total</th><td>{listingRows.length}</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div className="locality-count-table-card">
-              <h3>City-wise Count</h3>
-              <table className="locality-count-table">
-                <thead><tr><th scope="col">City</th><th scope="col">Property Count</th></tr></thead>
-                <tbody>
-                  {cityCounts.map(([city, count]) => (
-                    <tr key={city}><th scope="row">{city}</th><td>{count}</td></tr>
-                  ))}
-                  <tr className="locality-count-total"><th scope="row">Grand Total</th><td>{listingRows.length}</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-      )}
+
 
       {!loading && !loadError && listingRows.length > 0 && (
         <section className="locality-city-section" aria-labelledby="locality-all-cities-title">
           <div className="locality-city-heading">
             <div><span className="locality-city-kicker">ALL CITIES · ONE PRICE-SORTED LIST</span><h2 id="locality-all-cities-title">All Properties — Price {sortOrder === 'low' ? 'Low to High' : 'High to Low'}</h2></div>
-            <span className="locality-price-count">{sortedListings.length} listings</span>
+            
           </div>
           <div className="locality-price-table-wrap">
             <table className="locality-price-table">
@@ -180,7 +131,7 @@ export default function LocalityPriceDirectory() {
         </section>
       )}
 
-      <p className="locality-price-note">Only admin-approved listings are shown. Listings without a per-square-foot price remain visible as “Price not updated”. Prices and availability may change; please confirm the latest details, plot size, facilities, road access and documents before making a decision. This directory and both count summaries refresh automatically when records in the main listings table change.</p>
+      <p className="locality-price-note">Only admin-approved listings are shown. Listings without a per-square-foot price remain visible as “Price not updated”. Prices and availability may change; please confirm the latest details, plot size, facilities, road access and documents before making a decision. This dashboard refreshes automatically when records in the main listings table change.</p>
     </section>
   )
 }
