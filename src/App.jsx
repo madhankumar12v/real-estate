@@ -166,13 +166,13 @@ function PropertiesPage(){
   setBusy(true);setLoadError('');
   const sortConfig={date_newest:{column:'created_at',ascending:false},date_oldest:{column:'created_at',ascending:true},price_low:{column:'price_per_sqft',ascending:true},price_high:{column:'price_per_sqft',ascending:false},area_low:{column:'area_sqft',ascending:true},area_high:{column:'area_sqft',ascending:false}}[sort]||{column:'created_at',ascending:false};
   let q=supabase.from('listings').select('*, listing_images(url)').eq('status','approved').order(sortConfig.column,{ascending:sortConfig.ascending,nullsFirst:false});
-  if(filters.city)q=q.ilike('city',\`%\${filters.city.trim()}%\`);
-  if(filters.locality?.trim())q=q.ilike('locality',\`%\${filters.locality.trim()}%\`);
+  if(filters.city)q=q.ilike('city',`%${filters.city.trim()}%`);
+  if(filters.locality?.trim())q=q.ilike('locality',`%${filters.locality.trim()}%`);
   if(filters.type==='Plot')q=q.ilike('property_type','plot%');
   else if(filters.type)q=q.ilike('property_type',filters.type.trim());
   if(filters.tag==='New Launch')q=q.or('listing_tag.eq."New Launch",property_type.eq."New Launch"');
   const keyword=String(filters.keyword||'').trim().replace(/[,%()'"\\]/g,' ').replace(/\s+/g,' ').trim();
-  if(keyword){const term=\`%\${keyword}%\`;q=q.or(\`title.ilike.\${term},locality.ilike.\${term},city.ilike.\${term},property_type.ilike.\${term}\`)}
+  if(keyword){const term=`%${keyword}%`;q=q.or(`title.ilike.${term},locality.ilike.${term},city.ilike.${term},property_type.ilike.${term}`)}
   const {data,error}=await q;
   if(error){console.error('Unable to load properties:',error.message);setLoadError('Unable to apply filters. Please refresh and try again.')}
   else{
@@ -249,7 +249,7 @@ function PropertiesPage(){
    <div className="filter-actions"><button className="btn btn-primary" onClick={()=>load(f)}>Apply filters</button><button className="btn btn-ghost" onClick={clearFilters}><RotateCcw size={15}/> Clear all</button></div>
   </aside><div className="results">
    {activeFilters.length>0&&<div className="active-property-filters" aria-label="Active filters"><span>Filters:</span>{activeFilters.map(([key,label,value])=><button type="button" key={key} onClick={()=>setQuickFilter(key,'')}>{label}: {value} <b aria-hidden="true">×</b></button>)}<button type="button" className="clear-active-filters" onClick={clearFilters}>Clear all</button></div>}
-   <div className="results-toolbar results-toolbar-simple"><p className="muted" style={{margin:0}} aria-live="polite">{busy?'Loading properties…':\`\${items.length} \${items.length===1?'property':'properties'} found\`}</p><label>Sort by<select value={sort} onChange={e=>setSort(e.target.value)} aria-label="Sort properties"><option value="date_newest">Newest first</option><option value="date_oldest">Oldest first</option><option value="price_low">Price per sq.ft.: Low to high</option><option value="price_high">Price per sq.ft.: High to low</option><option value="area_low">Plot area: Small to large</option><option value="area_high">Plot area: Large to small</option></select></label></div>
+   <div className="results-toolbar results-toolbar-simple"><p className="muted" style={{margin:0}} aria-live="polite">{busy?'Loading properties…':`${items.length} ${items.length===1?'property':'properties'} found`}</p><label>Sort by<select value={sort} onChange={e=>setSort(e.target.value)} aria-label="Sort properties"><option value="date_newest">Newest first</option><option value="date_oldest">Oldest first</option><option value="price_low">Price per sq.ft.: Low to high</option><option value="price_high">Price per sq.ft.: High to low</option><option value="area_low">Plot area: Small to large</option><option value="area_high">Plot area: Large to small</option></select></label></div>
    {loadError?<p className="notice" role="alert">{loadError}</p>:busy?<p role="status">Loading property listings…</p>:items.length?<div className="property-grid">{items.map(p=><PropertyCard key={p.id} p={p}/>)}</div>:<div className="empty"><Search size={30}/><h3>No matching properties</h3><p>Try another town, keyword or property type, or clear your filters.</p><button type="button" className="btn btn-primary" onClick={clearFilters}>Clear filters and browse all</button></div>}
   </div></div>
  </section>
