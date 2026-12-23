@@ -619,3 +619,70 @@
     overscroll-behavior-y: contain !important;
   }
 }
+
+/* Compact native vertical scrolling for the mobile navigation. */
+@media (max-width: 620px) {
+  .topbar > nav#site-navigation.nav-open {
+    display: flex !important;
+    position: fixed !important;
+    top: 76px !important;
+    right: 12px !important;
+    bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
+    left: 12px !important;
+    box-sizing: border-box !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    flex: none !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 2px !important;
+    margin: 0 !important;
+    padding: 7px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: contain !important;
+    touch-action: pan-y !important;
+    scroll-behavior: auto !important;
+    scrollbar-width: thin !important;
+    z-index: 1300 !important;
+  }
+  .topbar > nav#site-navigation.nav-open > .nav-mobile-admin-grid {
+    display: contents !important;
+  }
+  .topbar > nav#site-navigation.nav-open > a,
+  .topbar > nav#site-navigation.nav-open > .nav-mobile-admin-grid > a,
+  .topbar > nav#site-navigation.nav-open > .nav-dropdown > summary {
+    display: flex !important;
+    box-sizing: border-box !important;
+    flex: 0 0 auto !important;
+    min-height: 40px !important;
+    height: auto !important;
+    max-height: none !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 9px !important;
+    margin: 0 !important;
+    padding: 7px 10px !important;
+    font-size: 13px !important;
+    line-height: 1.2 !important;
+    white-space: normal !important;
+    overflow: visible !important;
+  }
+  .topbar > nav#site-navigation.nav-open > a > svg,
+  .topbar > nav#site-navigation.nav-open > .nav-mobile-admin-grid > a > svg {
+    flex: 0 0 17px !important;
+    width: 17px !important;
+    height: 17px !important;
+  }
+  .topbar > nav#site-navigation.nav-open > a.nav-post-link {
+    min-height: 42px !important;
+  }
+  .mobile-menu-scroll-control { display: none !important; }
+}
+@media (min-width: 621px) {
+  .mobile-menu-scroll-control { display: none !important; }
+}
