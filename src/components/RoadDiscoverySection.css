@@ -336,3 +336,23 @@
 .locality-count-selected .locality-count-filter-button{background:#dcefe2;color:#164f35;font-weight:800}
 .locality-clear-filter{padding:7px 10px;border:1px solid #d5e4d9;border-radius:7px;background:#fff;color:#176b4b;font-size:11px;font-weight:750;cursor:pointer}
 .locality-clear-filter:hover,.locality-clear-filter:focus-visible{background:#edf6f0;outline:2px solid #75a98a;outline-offset:1px}
+
+/* Mobile: retain a compact four-column property table without sideways scrolling. */
+@media(max-width:680px){
+  .locality-price-directory .locality-price-table-wrap{max-height:none;overflow:visible;padding:0}
+  .locality-price-directory .locality-price-table,.locality-price-directory .locality-price-table tbody{display:table;width:100%;table-layout:fixed}
+  .locality-price-directory .locality-price-table thead{position:static;display:table-header-group;width:auto;height:auto;margin:0;overflow:visible;clip:auto;white-space:normal}
+  .locality-price-directory .locality-price-table thead tr{display:table-row;padding:0;border:0;background:#edf4ef}
+  .locality-price-directory .locality-price-table thead th{display:table-cell;padding:7px 4px;font-size:9px;white-space:normal;overflow-wrap:anywhere}
+  .locality-price-directory .locality-price-table tbody{display:table-row-group}
+  .locality-price-directory .locality-price-table tbody tr{display:table-row;padding:0;border:0;border-radius:0;background:#fff}
+  .locality-price-directory .locality-price-table tbody th,.locality-price-directory .locality-price-table tbody td{display:table-cell;min-width:0;padding:8px 4px;border-bottom:1px solid #e9efeb;font-size:10px;overflow-wrap:anywhere;vertical-align:middle}
+  .locality-price-directory .locality-price-table tbody th[data-label="Property Name"]{min-width:0;padding-top:8px;font-size:10px;font-weight:700}
+  .locality-price-directory .locality-price-table tbody td:before,.locality-price-directory .locality-price-table tbody th:before{content:none}
+  .locality-price-directory .locality-price-table tbody td:first-child,.locality-price-directory .locality-price-table thead th:first-child,.locality-price-directory .locality-price-table tbody td:nth-child(5),.locality-price-directory .locality-price-table thead th:nth-child(5),.locality-price-directory .locality-price-table tbody td:nth-child(6),.locality-price-directory .locality-price-table thead th:nth-child(6){display:none}
+  .locality-price-directory .locality-price-table thead th:nth-child(2){width:34%}
+  .locality-price-directory .locality-price-table thead th:nth-child(3){width:19%}
+  .locality-price-directory .locality-price-table thead th:nth-child(4){width:22%}
+  .locality-price-directory .locality-price-table thead th:nth-child(7){width:25%}
+  .locality-price-directory .locality-price-value{font-size:10px;white-space:normal}
+}
