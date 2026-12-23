@@ -34,10 +34,10 @@ export default function LocalityPriceDirectory() {
       <div className="locality-price-intro">
         <span className="eyebrow"><MapPin size={14}/> MRSA PROPERTIES · YOUR LOCAL PROPERTY GUIDE</span>
         <h1 id="locality-price-title">Locality-wise Property Price List</h1>
-        <p>Compare property projects across Vellore and nearby cities with their locality, asking price per sq.ft. and available facility information.</p>
+        <p>Browse all 25 project entries supplied to MrSa Properties across Vellore and nearby cities. Every supplied row remains visible here even when a matching approved live listing is not currently published.</p>
       </div>
       <div className="locality-table-toolbar">
-        <span><strong>{visibleRows.length}</strong> properties listed <small>· {cities.length - 1} cities</small></span>
+        <span><strong>{visibleRows.length}</strong> projects in this directory <small>· {cities.length - 1} cities</small></span>
         <label className="locality-city-filter">City
           <select value={cityFilter} onChange={event => setCityFilter(event.target.value)}>
             {cities.map(city => <option key={city} value={city}>{city === 'All' ? 'All cities' : city}</option>)}
@@ -64,7 +64,7 @@ export default function LocalityPriceDirectory() {
           </tbody>
         </table>
       </div>
-      <p className="locality-price-note">Rates and facilities shown are based on the property information supplied to MrSa Properties and may change. These are asking rates, not verified market valuations or completed transaction prices. Please confirm the latest price, availability, plot size, facilities, road access and documents before making a decision.</p>
+      <p className="locality-price-note">This is the supplied project-price directory, separate from live approved property listings. All 25 supplied rows are retained regardless of live listing status. Rates and facilities are based on information supplied to MrSa Properties and may change; they are asking rates, not verified market valuations or completed transaction prices. Please confirm the latest price, availability, plot size, facilities, road access and documents before making a decision.</p>
     </section>
   )
 }
