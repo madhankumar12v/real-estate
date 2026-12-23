@@ -1,0 +1,95 @@
+import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowLeft, ArrowRight, BookOpen, Facebook, Instagram, RefreshCw } from 'lucide-react'
+import { supabase } from '../lib/supabase'
+
+const dateLabel = value => value ? new Date(value).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})+' IST' : '—'
+const statusLabel = value => String(value || 'unknown').replaceAll('_',' ')
+
+export default function BlogSocialDashboardPage() {
+  const [posts,setPosts] = useState([])
+  const [loading,setLoading] = useState(true)
+  const [error,setError] = useState('')
+  const loadHistory = useCallback(async () => {
+    setLoading(true); setError('')
+    try {
+      const {data,error:sessionError} = await supabase.auth.getSession()
+      if(sessionError) throw sessionError
+      if(!data.session?.access_token) throw new Error('Your login session has expired. Please sign in again.')
+      const response = await fetch('/api/social-automation/blog-history',{headers:{Authorization:'Bearer '+data.session.access_token}})
+      const result = await response.json().catch(()=>({}))
+      if(!response.ok) throw new Error(result.error || 'Unable to load blog publishing history.')
+      setPosts(Array.isArray(result.posts)?result.posts:[])
+    } catch (err) { setError(err.message || 'Unable to load blog publishing history.') }
+    finally { setLoading(false) }
+  },[])
+  useEffect(() => { loadHistory() },[loadHistory])
+  const published=posts.filter(post=>post.status==='published').length
+  const queued=posts.filter(post=>['queued','publishing'].includes(post.status)).length
+  const attention=posts.filter(post=>['failed','review_required'].includes(post.status)).length
+  return <section className="section page-section blog-social-page">
+    <header className="blog-social-heading">
+      <Link className="text-link" to="/admin"><ArrowLeft size={15}/> Back to Admin Dashboard</Link>
+      <span className="eyebrow">MRSA PROPERTIES · PROPERTY GUIDES</span>
+      <h1>Blog Social Dashboard</h1>
+      <p>Dedicated monitoring for automatic Facebook and Instagram publishing of published Property Guides.</p>
+    </header>
+    <div className="blog-social-stats">
+      <article><span>Total records</span><b>{posts.length}</b></article>
+      <article><span>Published</span><b>{published}</b></article>
+      <article><span>Queued / processing</span><b>{queued}</b></article>
+      <article><span>Needs attention</span><b>{attention}</b></article>
+    </div>
+    <section className="blog-social-panel">
+      <div className="blog-social-panel-heading"><div><span className="eyebrow">FACEBOOK & INSTAGRAM</span><h2>Publishing history</h2><p>Every social publishing record for blog articles, including status and timestamps.</p></div>
+        <button className="btn btn-outline" onClick={loadHistory} disabled={loading}><RefreshCw size={15}/>{loading?'Refreshing…':'Refresh history'}</button>
+      </div>
+      {error && <div className="instagram-publishing-error" role="alert">{error}</div>}
+      {loading && posts.length===0 ? <p className="blog-social-empty">Loading publishing history…</p> : posts.length===0 && !error ? <div className="blog-social-empty"><BookOpen size={28}/><b>No blog publishing records yet</b><span>Newly published Property Guides will appear here when added to the social publishing queue.</span></div> : <div className="blog-social-list">
+        {posts.map(post=><article className="blog-social-row" key={post.id}>
+          <div className="blog-social-row-icon">{post.platform==='facebook'?<Facebook size={20}/>:<Instagram size={20}/>}</div>
+          <div className="blog-social-row-content">
+            <b>{post.article?.title || 'Property Guide'}</b>
+            <span className="blog-social-platform">{post.platform==='facebook'?'Facebook':'Instagram'}{post.article?.slug?' · /blog/'+post.article.slug:''}</span>
+            <small>Queued: {dateLabel(post.created_at)}{post.published_at?' · Published: '+dateLabel(post.published_at):''}</small>
+            {post.last_attempt_at && post.status!=='published' && <small>Last attempt: {dateLabel(post.last_attempt_at)}</small>}
+            {post.last_error && <small className="blog-social-error">Issue: {post.last_error}</small>}
+          </div>
+          <div className="blog-social-row-status"><span className={'blog-social-badge state-'+String(post.status||'unknown').replace(/[^a-z_]/g,'')}>{statusLabel(post.status)}</span>
+            {post.permalink && <a href={post.permalink} target="_blank" rel="noreferrer">View social post <ArrowRight size={13}/></a>}
+            {post.article_url && <a href={post.article_url} target="_blank" rel="noreferrer">Open article <ArrowRight size={13}/></a>}
+          </div>
+        </article>)}
+      </div>}
+    </section>
+    <style>{`
+      .blog-social-page{max-width:1120px;margin:0 auto}
+      .blog-social-heading{display:grid;gap:10px;margin-bottom:22px}
+      .blog-social-heading h1{margin:0;font-size:clamp(28px,4vw,38px);color:#243d30}
+      .blog-social-heading p{margin:0;color:#718078}
+      .blog-social-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+      .blog-social-stats article{display:grid;gap:8px;padding:16px;border:1px solid #e4ebe6;border-radius:13px;background:#fff}
+      .blog-social-stats span{font-size:12px;color:#748078}.blog-social-stats b{font-size:27px;color:#294b38}
+      .blog-social-panel{padding:20px;border:1px solid #e4ebe6;border-radius:15px;background:#fff;box-shadow:0 5px 18px rgba(25,55,39,.035)}
+      .blog-social-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:15px}
+      .blog-social-panel-heading h2{margin:5px 0;font-size:21px;color:#263d30}
+      .blog-social-panel-heading p{margin:0;font-size:13px;color:#718078}
+      .blog-social-list{display:grid;gap:10px}
+      .blog-social-row{display:flex;align-items:center;gap:13px;padding:14px;border:1px solid #e8eee9;border-radius:12px;min-width:0}
+      .blog-social-row-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:11px;background:#f0f5f2;color:#315f48}
+      .blog-social-row-content{display:grid;gap:5px;flex:1;min-width:0}
+      .blog-social-row-content>b{font-size:14px;color:#263d30;overflow-wrap:anywhere}
+      .blog-social-platform,.blog-social-row-content small{font-size:11px;color:#77837b;overflow-wrap:anywhere}
+      .blog-social-row-status{display:grid;justify-items:end;gap:8px;flex:0 0 auto}
+      .blog-social-row-status>a{display:flex;align-items:center;gap:4px;color:#315f48;text-decoration:none;font-size:11px;font-weight:650}
+      .blog-social-badge{padding:5px 9px;border-radius:20px;background:#f1f3f2;color:#65736a;font-size:10px;font-weight:750;text-transform:capitalize;white-space:nowrap}
+      .blog-social-badge.state-published{background:#eaf7ee;color:#217343}
+      .blog-social-badge.state-failed,.blog-social-badge.state-review_required{background:#fff2e8;color:#9b5b21}
+      .blog-social-badge.state-queued,.blog-social-badge.state-publishing{background:#edf4ff;color:#315f9c}
+      .blog-social-error{color:#a34e42!important}
+      .blog-social-empty{display:grid;justify-items:center;gap:8px;padding:34px 15px;text-align:center;color:#78857d;font-size:13px}
+      .blog-social-empty b{color:#3a5545}.blog-social-empty span{max-width:440px;line-height:1.5}
+      @media(max-width:700px){.blog-social-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.blog-social-panel{padding:14px}.blog-social-row{align-items:flex-start;flex-wrap:wrap}.blog-social-row-content{flex-basis:calc(100% - 60px)}.blog-social-row-status{flex-direction:row;justify-items:start;flex-wrap:wrap;margin-left:55px}}
+    `}</style>
+  </section>
+}
