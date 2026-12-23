@@ -210,7 +210,7 @@ async function enqueuePublishedBlogArticles(env){
     const articleUrl=SITE_ORIGIN+"/blog/"+encodeURIComponent(article.slug);
     const summary=String(article.excerpt||"").trim();
     const caption=withMrSaBrandSignature([String(article.title||"MrSa Property Guide").trim(),summary,"Read the complete guide: "+articleUrl,"#MrSaProperties #PropertyGuides #VelloreRealEstate #TamilNadu"].filter(Boolean).join("\n\n"),2200);
-    for(const platform of ["facebook","instagram"]){
+    for(const platform of ["facebook"]){
       if(known.has(article.id+"|"+platform))continue;
       rows.push({article_id:article.id,platform,caption,image_url:imageUrl,article_url:articleUrl,status:"queued",attempt_count:0,next_attempt_at:new Date().toISOString()});
     }
@@ -258,21 +258,35 @@ async function publishOneBlogSocialPost(env,platform,articleId){
 async function runBlogSocialPublishing(env){
   if(!env.SUPABASE_SERVICE_ROLE_KEY)return {enabled:false,reason:"service_role_not_configured"};
   const queued=await enqueuePublishedBlogArticles(env);
-  const all=await serviceRequest(env,"blog_social_posts?select=article_id,platform,status,published_at,last_attempt_at,created_at,attempt_count&order=created_at.asc&limit=2000")||[];
+  const all=await serviceRequest(env,"blog_social_posts?select=id,article_id,platform,status,published_at,last_attempt_at,created_at,attempt_count&order=created_at.asc&limit=5000")||[];
   const indiaDate=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
   const indiaDayStart=new Date(indiaDate+"T00:00:00+05:30").toISOString();
-  const todays=all.filter(row=>row.published_at&&row.published_at>=indiaDayStart);
-  const todayArticle=todays[0]?.article_id||null;
-  const unfinished=(id)=>all.some(row=>row.article_id===id&&["queued","failed"].includes(row.status)&&Number(row.attempt_count||0)<5);
-  const partiallyPublished=all.find(row=>row.published_at&&unfinished(row.article_id))?.article_id||null;
-  const nextQueued=all.find(row=>["queued","failed"].includes(row.status)&&Number(row.attempt_count||0)<5)?.article_id||null;
-  const articleId=todayArticle||partiallyPublished||nextQueued;
+  const publishedIds=new Set(all.filter(row=>row.status==="published"&&row.article_id).map(row=>row.article_id));
+  // A successful post on either network permanently consumes the article.
+  // Close any pending cross-platform sibling rows so it cannot be shared again.
+  for(const row of all){
+    if(publishedIds.has(row.article_id)&&row.status!=="published"&&["queued","failed","review_required"].includes(row.status)){
+      await serviceRequest(env,"blog_social_posts?id=eq."+encodeURIComponent(row.id)+"&status=eq."+row.status,{
+        method:"PATCH",body:{status:"skipped_single_publication",last_error:"This article has already been published once on another platform. Cross-platform reposting is disabled."}
+      }).catch(()=>{});
+      row.status="skipped_single_publication";
+    }
+  }
+  const attemptedToday=all.filter(row=>row.article_id&&((row.published_at&&row.published_at>=indiaDayStart)||(row.last_attempt_at&&row.last_attempt_at>=indiaDayStart)));
+  const todayArticle=attemptedToday[0]?.article_id||null;
+  const unresolvedReview=all.find(row=>row.status==="review_required"&&!publishedIds.has(row.article_id));
+  if(unresolvedReview)return {enabled:true,queued,reason:"manual_review_required",articleId:unresolvedReview.article_id};
+  const eligible=(row)=>row.platform==="facebook"&&["queued","failed"].includes(row.status)&&Number(row.attempt_count||0)<5;
+  const unfinished=(id)=>all.some(row=>row.article_id===id&&eligible(row));
+  const partiallyAttempted=all.find(row=>row.last_attempt_at&&unfinished(row.article_id)&&!publishedIds.has(row.article_id))?.article_id||null;
+  const nextQueued=all.find(row=>eligible(row)&&!publishedIds.has(row.article_id))?.article_id||null;
+  const articleId=todayArticle||partiallyAttempted||nextQueued;
   if(!articleId)return {enabled:true,queued,published:[],reason:"no_eligible_article"};
-  // If an article was already published today, only finish its other platform;
-  // never start a second distinct article until the next India calendar day.
+  if(publishedIds.has(articleId))return {enabled:true,queued,articleId,published:[],reason:"article_already_published_once"};
+  // One article total per India calendar day. A failed attempt is retried on
+  // the same article; another article cannot start until the next day.
   const facebook=await publishOneBlogSocialPost(env,"facebook",articleId);
-  const instagram=await publishOneBlogSocialPost(env,"instagram",articleId);
-  return {enabled:true,queued,articleId,published:[facebook,instagram],rule:"one distinct article per India calendar day; same article may publish once on Facebook and once on Instagram; older published articles are backfilled oldest-first; article/platform uniqueness prevents duplicates"};
+  return {enabled:true,queued,articleId,published:[facebook],rule:"one article total per India calendar day; one successful publication total per article across all platforms; Facebook is the single publishing destination; successful articles are never reposted"};
 }
 
 async function publishOneForPlatform(env,table,platform,{force=false}={}){
