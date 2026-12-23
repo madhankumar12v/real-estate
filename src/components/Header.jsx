@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
-import { Activity, Youtube, PlusCircle, LayoutDashboard, LogIn, LogOut, Menu, X, Heart, Users, Handshake, Banknote, House, Briefcase, Share2, BookOpen, ChevronDown } from 'lucide-react'
+import { MapPin, Activity, Youtube, PlusCircle, LayoutDashboard, LogIn, LogOut, Menu, X, Heart, Users, Handshake, Banknote, House, Briefcase, Share2, BookOpen, ChevronDown } from 'lucide-react'
 import { useState } from 'react'
 
 export default function Header({user, profile, onSignOut}) {
@@ -18,6 +18,7 @@ export default function Header({user, profile, onSignOut}) {
   </button>
   <nav id="site-navigation" className={open?'nav-open':''}>
    <NavLink to="/properties" onClick={closeMenu}><House size={16}/> Properties</NavLink>
+   <NavLink to="/road-discovery" onClick={closeMenu}><MapPin size={16}/> Road Discovery</NavLink>
    <NavLink to="/saved" onClick={closeMenu}><Heart size={16}/> Saved</NavLink>
    <NavLink to="/videos" onClick={closeMenu}><Youtube size={16}/> Videos</NavLink>
    <NavLink to="/loan-assistance" onClick={closeMenu}><Banknote size={16}/> Loan Assistance</NavLink>
