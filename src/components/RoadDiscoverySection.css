@@ -173,3 +173,18 @@
 .locality-price-clickable-row:focus-visible{outline:2px solid #26704f;outline-offset:-2px;background:#f0f8f3}
 .locality-price-clickable-row th[data-label="Property Name"]{color:#176b4b}
 .locality-price-clickable-row:hover th[data-label="Property Name"]{text-decoration:underline}
+
+
+/* Database-driven city sections: one compact table per city. */
+.locality-city-section{margin:16px 0 20px}
+.locality-city-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 9px;padding:0 2px}
+.locality-city-heading>div{display:grid;gap:3px}
+.locality-city-kicker{color:#718078;font-size:9px;font-weight:750;letter-spacing:.08em}
+.locality-city-heading h2{margin:0;color:#203d31;font-size:19px;line-height:1.2}
+.locality-directory-status{padding:18px 14px;border:1px solid #e1eae4;border-radius:10px;background:#fff;color:#68796f;font-size:12px;text-align:center}
+.locality-directory-error{border-color:#f0d4d4;background:#fffafa;color:#9b3f3f}
+@media(max-width:680px){
+ .locality-city-section{margin:13px 0 17px}
+ .locality-city-heading h2{font-size:17px}
+ .locality-price-table tbody tr{cursor:pointer}
+}
