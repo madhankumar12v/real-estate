@@ -36,29 +36,28 @@ const GROUPS = [
 export default function RoadDiscoverySection() {
   const [properties, setProperties] = useState([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
 
   useEffect(() => {
-    if (!supabase) { setLoading(false); return }
+    if (!supabase) { setLoadError('Property database is not configured.'); setLoading(false); return }
     let active = true
     const load = async () => {
+      // Select all existing columns so this section keeps working before the optional
+      // road-intelligence migration is applied. Missing road fields simply classify
+      // into the verification group instead of making the entire query fail.
       const { data, error } = await supabase
         .from('listings')
-        .select('id,title,city,locality,price,price_per_sqft,description,status,road_category,road_name,highway_number,road_access_type,road_distance_m,maps_url,maps_lat,maps_lng,road_verification_status')
+        .select('*')
         .eq('status', 'approved')
         .order('created_at', { ascending: false })
         .limit(200)
       if (!active) return
       if (error) {
-        // Older installations may not yet have optional road columns. Fall back to
-        // the existing listing fields without changing or migrating listing data.
-        const fallback = await supabase.from('listings')
-          .select('id,title,city,locality,price,price_per_sqft,description,status')
-          .eq('status', 'approved')
-          .order('created_at', { ascending: false })
-          .limit(200)
-        if (!active) return
-        setProperties(fallback.data || [])
+        console.error('Road discovery could not load approved listings:', error)
+        setLoadError(error.message || 'Unable to load approved property listings.')
+        setProperties([])
       } else {
+        setLoadError('')
         setProperties(data || [])
       }
       setLoading(false)
@@ -101,6 +100,8 @@ export default function RoadDiscoverySection() {
 
       {loading ? (
         <div className="road-discovery-loading">Loading road-wise property inventory…</div>
+      ) : loadError ? (
+        <div className="road-discovery-empty" role="alert">Property listings could not be loaded: {loadError}. Please refresh or contact the site administrator.</div>
       ) : properties.length === 0 ? (
         <div className="road-discovery-empty">No approved property listings are available to classify right now.</div>
       ) : (
