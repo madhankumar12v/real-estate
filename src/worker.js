@@ -841,6 +841,10 @@ async function handleApi(request,env){
   const url=new URL(request.url);
   const path=url.pathname;
   const {token,user}=await requireAdmin(request,env);
+  if(request.method==="GET"&&path==="/api/blog-social/history"){
+    const posts=await serviceRequest(env,"blog_social_posts?select=id,article_id,platform,status,attempt_count,last_attempt_at,published_at,permalink,last_error,created_at,article_url,article:blog_articles(title,slug,category)&order=created_at.desc&limit=500");
+    return json({posts:posts||[],limit:500});
+  }
   if(request.method==="POST"&&path==="/api/social-automation/run-now"){
     if(!env.SUPABASE_SERVICE_ROLE_KEY) throw new HttpError("Social automation service role is not configured.",503);
     // This admin action only reconciles missing drafts. It must never trigger
@@ -1694,7 +1698,7 @@ export default {
         return youtubeOAuthResponse("<!doctype html><title>YouTube authorization failed</title><h1>YouTube authorization failed</h1><p>An unexpected error occurred. Check Worker logs without sharing OAuth credentials.</p>",500,{"Set-Cookie":clearYoutubeOAuthCookie()});
       }
     }
-    if(url.pathname.startsWith("/api/instagram/")||url.pathname.startsWith("/api/facebook/")||url.pathname.startsWith("/api/social-automation/")||url.pathname.startsWith("/api/youtube/")){
+    if(url.pathname.startsWith("/api/instagram/")||url.pathname.startsWith("/api/facebook/")||url.pathname.startsWith("/api/social-automation/")||url.pathname.startsWith("/api/blog-social/")||url.pathname.startsWith("/api/youtube/")){
       if(request.method==="OPTIONS") return new Response(null,{status:204,headers:{"Allow":"GET, POST, OPTIONS"}});
       try{return await handleApi(request,env);}
       catch(error){return json({error:error?.message||"Unexpected server error."},error instanceof HttpError?error.status:500);}
