@@ -249,35 +249,81 @@
 }
 
 
-/* Count summaries: keep five entries visible and scroll within each table. */
+/* Count summaries: a fixed five-row viewport, independent scroll areas, and a permanently visible total. */
 .locality-count-table-scroll{
-  max-height:218px;
+  height:190px;
+  max-height:190px;
+  min-height:190px;
   overflow-y:auto;
   overflow-x:hidden;
   overscroll-behavior:contain;
   scrollbar-gutter:stable;
   border:1px solid #edf1ee;
-  border-radius:7px;
+  border-radius:7px 7px 0 0;
+  background:#fff;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+}
+.locality-count-table-scroll:focus-visible{
+  outline:2px solid #397a55;
+  outline-offset:2px;
+}
+.locality-count-table-scroll .locality-count-table{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+  table-layout:fixed;
 }
 .locality-count-table-scroll .locality-count-table thead{
   position:sticky;
   top:0;
-  z-index:2;
+  z-index:3;
 }
 .locality-count-table-scroll .locality-count-table thead th{
-  background:#f4f8f5;
-}
-.locality-count-table-scroll .locality-count-total{
   position:sticky;
-  bottom:0;
-  z-index:1;
-  background:#f5faf6;
-  box-shadow:0 -1px 0 #d8e4db;
+  top:0;
+  height:31px;
+  padding:6px 8px;
+  background:#f4f8f5;
+  box-shadow:0 1px 0 #dfe8e1;
 }
-.locality-count-table-scroll .locality-count-total th,
-.locality-count-table-scroll .locality-count-total td{
+.locality-count-table-scroll .locality-count-table tbody th,
+.locality-count-table-scroll .locality-count-table tbody td{
+  height:31px;
+  padding:6px 8px;
+  line-height:18px;
+  white-space:nowrap;
+  background:#fff;
+}
+.locality-count-total-table{
+  width:100%;
+  margin:0;
+  border:1px solid #d8e4db;
+  border-top:0;
+  border-collapse:separate;
+  border-spacing:0;
+  table-layout:fixed;
+  border-radius:0 0 7px 7px;
+  overflow:hidden;
   background:#f5faf6;
 }
+.locality-count-total-table .locality-count-total th,
+.locality-count-total-table .locality-count-total td{
+  height:32px;
+  padding:6px 8px;
+  border:0;
+  background:#f5faf6;
+  color:#1e5136;
+  font-weight:750;
+}
+.locality-count-total-table .locality-count-total td{text-align:right}
 @media(max-width:680px){
-  .locality-count-table-scroll{max-height:218px}
+  .locality-count-table-scroll{
+    height:190px;
+    max-height:190px;
+    min-height:190px;
+    overflow-y:auto;
+    overflow-x:hidden;
+  }
+  .locality-count-table-scroll .locality-count-table{font-size:12px}
 }
