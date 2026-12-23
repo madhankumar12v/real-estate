@@ -38,7 +38,7 @@ export default function RoadDiscoverySection() {
     const load = async () => {
       const { data, error } = await supabase
         .from('listings')
-        .select('id,title,city,locality,price,price_per_sqft,description,status')
+        .select('id,title,city,locality,price,price_per_sqft,description,status,road_category,road_name,highway_number,road_access_type,road_distance_m,maps_url,maps_lat,maps_lng,road_verification_status')
         .eq('status', 'approved')
         .order('created_at', { ascending: false })
         .limit(200)
