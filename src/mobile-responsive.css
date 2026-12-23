@@ -93,16 +93,16 @@
     top: calc(env(safe-area-inset-top, 0px) + 76px) !important;
     right: 12px !important;
     left: 12px !important;
-    bottom: auto !important;
+    bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
     z-index: 1300 !important;
     order: 4 !important;
     width: auto !important;
     max-width: none !important;
     height: auto !important;
-    max-height: calc(100vh - 104px) !important;
-    max-height: calc(100dvh - 104px - env(safe-area-inset-bottom, 0px)) !important;
+    max-height: none !important;
+    min-height: 0 !important;
     overflow-x: hidden !important;
-    overflow-y: auto !important;
+    overflow-y: scroll !important;
     -webkit-overflow-scrolling: touch !important;
     overscroll-behavior-y: contain !important;
     touch-action: pan-y !important;
@@ -118,6 +118,7 @@
     box-shadow: 0 14px 34px rgba(25,49,42,.18) !important;
   }
   .topbar > nav#site-navigation.nav-open { display: flex !important; }
+  .topbar > nav#site-navigation.nav-open { overscroll-behavior: contain !important; }
   .topbar > nav#site-navigation > a.nav-mobile-dashboard-link {
     display: flex !important;
     align-items: center !important;
@@ -396,3 +397,6 @@
 .related-properties-section{display:none}
 .gallery-nav,.gallery-count{display:none}
 @media(max-width:620px){.related-properties-section{display:block}.gallery-nav{display:grid}.gallery-count{display:block}.mobile-property-contact-bar{display:grid}}
+
+/* The direct Admin Dashboard shortcut is mobile-only; desktop keeps its original Admin dropdown. */
+@media (min-width: 621px) { .topbar > nav#site-navigation > a.nav-mobile-dashboard-link { display: none !important; } }
