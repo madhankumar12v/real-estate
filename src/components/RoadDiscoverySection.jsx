@@ -81,6 +81,24 @@ export default function LocalityPriceDirectory() {
       }))
   }, [projects, sortOrder])
 
+  const localityCounts = useMemo(() => {
+    const counts = new Map()
+    projects.forEach(project => {
+      const locality = cityKey(project.location) || 'Other locations'
+      counts.set(locality, (counts.get(locality) || 0) + 1)
+    })
+    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  }, [projects])
+
+  const cityCounts = useMemo(() => {
+    const counts = new Map()
+    projects.forEach(project => {
+      const city = cityKey(project.city) || 'Other locations'
+      counts.set(city, (counts.get(city) || 0) + 1)
+    })
+    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  }, [projects])
+
   const openMatchingListings = project => navigate(
     `/properties?city=${encodeURIComponent(project.city)}&locality=${encodeURIComponent(project.location)}`
   )
@@ -105,6 +123,41 @@ export default function LocalityPriceDirectory() {
       {loading && <div className="locality-directory-status" role="status">Loading locality projects…</div>}
       {!loading && loadError && <div className="locality-directory-status locality-directory-error" role="alert">{loadError}</div>}
       {!loading && !loadError && projects.length === 0 && <div className="locality-directory-status">No locality projects are currently published.</div>}
+
+      {!loading && !loadError && projects.length > 0 && (
+        <section className="locality-count-summary" aria-labelledby="locality-count-summary-title">
+          <div className="locality-count-summary-heading">
+            <div><span className="locality-city-kicker">DIRECTORY OVERVIEW</span><h2 id="locality-count-summary-title">Property Count by Locality & City</h2></div>
+            <span className="locality-price-count">{projects.length} total projects</span>
+          </div>
+          <div className="locality-count-tables">
+            <div className="locality-count-table-card">
+              <h3>Locality-wise Count</h3>
+              <table className="locality-count-table">
+                <thead><tr><th scope="col">Locality</th><th scope="col">Property Count</th></tr></thead>
+                <tbody>
+                  {localityCounts.map(([locality, count]) => (
+                    <tr key={locality}><th scope="row">{locality}</th><td>{count}</td></tr>
+                  ))}
+                  <tr className="locality-count-total"><th scope="row">Grand Total</th><td>{localityCounts.reduce((sum, item) => sum + item[1], 0)}</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div className="locality-count-table-card">
+              <h3>City-wise Count</h3>
+              <table className="locality-count-table">
+                <thead><tr><th scope="col">City</th><th scope="col">Property Count</th></tr></thead>
+                <tbody>
+                  {cityCounts.map(([city, count]) => (
+                    <tr key={city}><th scope="row">{city}</th><td>{count}</td></tr>
+                  ))}
+                  <tr className="locality-count-total"><th scope="row">Grand Total</th><td>{cityCounts.reduce((sum, item) => sum + item[1], 0)}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      )}
 
       {!loading && !loadError && cityGroups.map(({ city, rows }) => (
         <section className="locality-city-section" key={city} aria-labelledby={`locality-city-${city.replace(/[^a-z0-9]+/gi, '-')}`}>
