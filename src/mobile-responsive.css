@@ -559,3 +559,37 @@
 @media (min-width: 621px) {
   .topbar > nav#site-navigation > .nav-mobile-admin-grid { display: none !important; }
 }
+
+/* Persistent mobile menu scroll control: works even when Android touch scrolling fails. */
+.mobile-menu-scroll-control { display: none; }
+@media (max-width: 620px) {
+  .mobile-menu-scroll-control {
+    display: inline-flex !important;
+    position: fixed !important;
+    z-index: 1405 !important;
+    left: 44px !important;
+    bottom: max(22px, env(safe-area-inset-bottom, 0px)) !important;
+    min-height: 44px !important;
+    padding: 0 16px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    border: 1px solid #cfe5d9 !important;
+    border-radius: 999px !important;
+    background: #eaf5ef !important;
+    color: #176b52 !important;
+    box-shadow: 0 5px 16px rgba(25,49,42,.2) !important;
+    font: inherit !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .topbar > nav#site-navigation.nav-open {
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    scroll-behavior: smooth !important;
+    touch-action: pan-y !important;
+  }
+}
