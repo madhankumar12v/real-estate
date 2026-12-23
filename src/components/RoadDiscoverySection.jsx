@@ -29,8 +29,7 @@ function getRoadClassification(property) {
 const GROUPS = [
   { name: 'National Highways', description: 'Listings that explicitly mention a National Highway number.', icon: Route, tone: 'nh' },
   { name: 'State Highways', description: 'Listings that explicitly mention a State Highway number.', icon: Signpost, tone: 'sh' },
-  { name: 'Major & Connecting Roads', description: 'Named main roads and connecting roads stated in listing details.', icon: MapPinned, tone: 'road' },
-  { name: 'Road Details to Verify', description: 'Listings awaiting a confirmed road name or Google Maps pin check.', icon: MapIcon, tone: 'pending' }
+  { name: 'Major & Connecting Roads', description: 'Named main roads and connecting roads stated in listing details.', icon: MapPinned, tone: 'road' }
 ]
 
 
