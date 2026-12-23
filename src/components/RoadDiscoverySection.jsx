@@ -6,19 +6,24 @@ import { money } from '../lib/helpers'
 import './RoadDiscoverySection.css'
 
 function getRoadClassification(property) {
-  const explicitRoad = [property.road_name, property.highway_name, property.access_road, property.main_road]
-    .find(value => typeof value === 'string' && value.trim())
-  const sourceText = [explicitRoad, property.title, property.description].filter(Boolean).join(' ')
+  const verified = property.road_verification_status === 'verified'
+  const category = property.road_category
+  const roadName = String(property.road_name || '').trim()
+  const highwayNumber = String(property.highway_number || '').trim().toUpperCase()
+  if (verified && category === 'national_highway' && highwayNumber) {
+    return { group: 'National Highways', label: highwayNumber.startsWith('NH') ? highwayNumber : `NH ${highwayNumber}`, kind: 'nh' }
+  }
+  if (verified && category === 'state_highway' && highwayNumber) {
+    return { group: 'State Highways', label: highwayNumber.startsWith('SH') ? highwayNumber : `SH ${highwayNumber}`, kind: 'sh' }
+  }
+  if (verified && roadName && ['major_road','local_road','project_road'].includes(category)) {
+    return { group: 'Major & Connecting Roads', label: roadName, kind: 'road' }
+  }
+  const sourceText = [roadName, property.title, property.description].filter(Boolean).join(' ')
   const nh = sourceText.match(/(?:national\s+highway|\bNH)\s*[-–]?\s*(\d+[A-Z]?)/i)
-  if (nh) return { group: 'National Highways', label: `NH ${nh[1].toUpperCase()}`, kind: 'nh' }
   const sh = sourceText.match(/(?:state\s+highway|\bSH)\s*[-–]?\s*(\d+[A-Z]?)/i)
-  if (sh) return { group: 'State Highways', label: `SH ${sh[1].toUpperCase()}`, kind: 'sh' }
-
-  const namedRoad = sourceText.match(/([A-Z][A-Za-z0-9.' ]{1,35}(?:–|-| to )[A-Z][A-Za-z0-9.' ]{1,35}\s+(?:Main\s+)?(?:Road|Highway))/i)
-  const highwayPhrase = sourceText.match(/([A-Z][A-Za-z0-9.' –-]{2,55}Highway)/i)
-  const roadLabel = explicitRoad || namedRoad?.[1] || highwayPhrase?.[1]
-  if (roadLabel) return { group: 'Major & Connecting Roads', label: roadLabel.trim(), kind: 'road' }
-  return { group: 'Road Details to Verify', label: 'Road not specified in listing', kind: 'pending' }
+  const hint = highwayNumber || (nh ? `NH ${nh[1].toUpperCase()}` : sh ? `SH ${sh[1].toUpperCase()}` : roadName)
+  return { group: 'Road Details to Verify', label: hint ? `Verify: ${hint}` : 'Road not specified in listing', kind: 'pending' }
 }
 
 const GROUPS = [
