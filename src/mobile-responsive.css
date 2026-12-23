@@ -686,3 +686,38 @@
 @media (min-width: 621px) {
   .mobile-menu-scroll-control { display: none !important; }
 }
+
+/* Remove accumulated mobile menu spacing and the duplicate desktop Admin dropdown.
+   The direct Admin Dashboard + shortcut links are the only Admin navigation on mobile. */
+@media (max-width: 620px) {
+  .topbar > nav#site-navigation.nav-open {
+    gap: 0 !important;
+    padding: 4px !important;
+    align-content: start !important;
+    justify-content: flex-start !important;
+  }
+  .topbar > nav#site-navigation.nav-open > .nav-admin-dropdown,
+  .topbar > nav#site-navigation.nav-open > details.nav-dropdown {
+    display: none !important;
+  }
+  .topbar > nav#site-navigation.nav-open > .nav-mobile-admin-grid {
+    display: contents !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+  .topbar > nav#site-navigation.nav-open > a,
+  .topbar > nav#site-navigation.nav-open > .nav-mobile-admin-grid > a {
+    min-height: 36px !important;
+    height: auto !important;
+    max-height: none !important;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+    padding: 5px 8px !important;
+    line-height: 1.15 !important;
+  }
+  .topbar > nav#site-navigation.nav-open > a.nav-post-link,
+  .topbar > nav#site-navigation.nav-open > a.nav-mobile-dashboard-link {
+    min-height: 38px !important;
+  }
+}
