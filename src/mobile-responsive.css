@@ -99,8 +99,8 @@
     width: auto !important;
     max-width: none !important;
     height: auto !important;
-    max-height: min(72dvh, calc(100dvh - 92px), 560px) !important;
     max-height: min(72vh, calc(100vh - 92px), 560px) !important;
+    max-height: min(72dvh, calc(100dvh - 92px), 560px) !important;
     overflow-x: hidden !important;
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch !important;
