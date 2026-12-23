@@ -233,7 +233,7 @@ function PropertiesPage(){
   }
   setBusy(false);
  };
- useEffect(()=>{load({city:f.city,locality:f.locality,type:f.type,availability:f.availability,tag:f.tag,keyword:f.keyword})},[sort,f.city,f.locality,f.type,f.availability,f.tag,f.keyword]);
+ useEffect(()=>{const timer=setTimeout(()=>load({city:f.city,locality:f.locality,type:f.type,availability:f.availability,tag:f.tag,keyword:f.keyword}),250);return()=>clearTimeout(timer)},[sort,f.city,f.locality,f.type,f.availability,f.tag,f.keyword]);
  const clearFilters=()=>setF({city:'',locality:'',type:'',availability:'',tag:'',keyword:''});
  const activeFilters=[['city','Town',f.city],['locality','Area',f.locality],['type','Type',f.type],['availability','Availability',({available:'Available',reserved:'Reservation in progress',sold:'Sold out',not_updated:'Availability not updated'})[f.availability]||''],['keyword','Search',f.keyword],['tag','Tag',f.tag]].filter(([, ,value])=>Boolean(value));
  const setQuickFilter=(key,value)=>setF(current=>({...current,[key]:value}));
