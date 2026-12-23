@@ -126,15 +126,15 @@ export default function RoadDiscoverySection() {
                       </div>
                       <div className="road-discovery-projects">
                         {road.properties.slice(0, 4).map(property => (
-                          <Link to={`/property/${property.id}`} key={property.id} className="road-discovery-project">
-                            <span className="road-discovery-project-name">{property.title}</span>
+                          <div key={property.id} className="road-discovery-project">
+                            <Link to={`/property/${property.id}`} className="road-discovery-project-name">{property.title}</Link>
                             <span className="road-discovery-project-location">{[property.locality, property.city].filter(Boolean).join(', ')}</span>
                             {property.price_per_sqft != null && <span className="road-discovery-project-price">₹{Number(property.price_per_sqft).toLocaleString('en-IN')} / sq.ft.</span>}
                             {property.price != null && property.price_per_sqft == null && <span className="road-discovery-project-price">{money(property.price)}</span>}
                             {property.road_access_type && <span className="road-discovery-project-location">Access: {property.road_access_type === 'direct_frontage' ? 'Direct frontage' : property.road_access_type === 'connected' ? 'Connected road' : 'Nearby'}</span>}
                             {property.road_distance_m != null && <span className="road-discovery-project-location">{Number(property.road_distance_m).toLocaleString('en-IN')} m from named road</span>}
                             {property.maps_url && <a className="road-discovery-map-link" href={property.maps_url} target="_blank" rel="noreferrer" onClick={event => event.stopPropagation()}>Open Google Maps ↗</a>}
-                          </Link>
+                          </div>
                         ))}
                         {road.properties.length > 4 && <span className="road-discovery-more">+{road.properties.length - 4} more properties</span>}
                       </div>
