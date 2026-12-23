@@ -85,27 +85,14 @@ export default function LocalityPriceDirectory() {
     return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
   }, [listingRows])
 
-  const cityGroups = useMemo(() => {
-    const groups = new Map()
-    listingRows.forEach(listing => {
-      const city = cleanLabel(listing.city, 'Other locations')
-      if (!groups.has(city)) groups.set(city, [])
-      groups.get(city).push(listing)
-    })
-    return [...groups.entries()]
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([city, rows]) => ({
-        city,
-        rows: rows.slice().sort((a, b) => {
-          const aPrice = a.price_per_sqft == null ? null : Number(a.price_per_sqft)
-          const bPrice = b.price_per_sqft == null ? null : Number(b.price_per_sqft)
-          if (aPrice == null && bPrice == null) return String(a.title || '').localeCompare(String(b.title || ''))
-          if (aPrice == null) return 1
-          if (bPrice == null) return -1
-          return sortOrder === 'low' ? aPrice - bPrice : bPrice - aPrice
-        })
-      }))
-  }, [listingRows, sortOrder])
+  const sortedListings = useMemo(() => listingRows.slice().sort((a, b) => {
+    const aPrice = a.price_per_sqft == null || a.price_per_sqft === '' ? null : Number(a.price_per_sqft)
+    const bPrice = b.price_per_sqft == null || b.price_per_sqft === '' ? null : Number(b.price_per_sqft)
+    if (aPrice == null && bPrice == null) return String(a.title || '').localeCompare(String(b.title || ''))
+    if (aPrice == null) return 1
+    if (bPrice == null) return -1
+    return sortOrder === 'low' ? aPrice - bPrice : bPrice - aPrice
+  }), [listingRows, sortOrder])
 
   return (
     <section className="section page-section locality-price-directory" aria-labelledby="locality-price-title">
@@ -115,10 +102,10 @@ export default function LocalityPriceDirectory() {
       <div className="locality-price-intro">
         <span className="eyebrow"><MapPin size={14}/> MRSA PROPERTIES · YOUR LOCAL PROPERTY GUIDE</span>
         <h1 id="locality-price-title">Locality-wise Property Price List</h1>
-        <p>Explore admin-approved property listings grouped into separate city tables. Property details, prices and counts all come directly from the existing MrSa Properties listings database.</p>
+        <p>Explore every admin-approved property in one combined list across all cities, sorted by price per sq.ft. from lowest to highest. Property details, prices and counts come directly from the existing MrSa Properties listings database.</p>
       </div>
       <div className="locality-table-toolbar">
-        <span><strong>{listingRows.length}</strong> approved listings <small>· {cityGroups.length} cities</small></span>
+        <span><strong>{listingRows.length}</strong> approved listings <small>· {cityCounts.length} cities · all cities combined</small></span>
         <button type="button" className="locality-sort-button" onClick={() => setSortOrder(value => value === 'low' ? 'high' : 'low')}>
           <ArrowUpDown size={14}/> Price: {sortOrder === 'low' ? 'Low to high' : 'High to low'}
         </button>
@@ -163,23 +150,24 @@ export default function LocalityPriceDirectory() {
         </section>
       )}
 
-      {!loading && !loadError && cityGroups.map(({ city, rows }) => (
-        <section className="locality-city-section" key={city} aria-labelledby={`locality-city-${city.replace(/[^a-z0-9]+/gi, '-')}`}>
+      {!loading && !loadError && listingRows.length > 0 && (
+        <section className="locality-city-section" aria-labelledby="locality-all-cities-title">
           <div className="locality-city-heading">
-            <div><span className="locality-city-kicker">EXPLORE BY CITY</span><h2 id={`locality-city-${city.replace(/[^a-z0-9]+/gi, '-')}`}>{city}</h2></div>
-            <span className="locality-price-count">{rows.length} {rows.length === 1 ? 'listing' : 'listings'}</span>
+            <div><span className="locality-city-kicker">ALL CITIES · ONE PRICE-SORTED LIST</span><h2 id="locality-all-cities-title">All Properties — Price {sortOrder === 'low' ? 'Low to High' : 'High to Low'}</h2></div>
+            <span className="locality-price-count">{sortedListings.length} listings</span>
           </div>
           <div className="locality-price-table-wrap">
             <table className="locality-price-table">
-              <thead><tr><th scope="col">S.No</th><th scope="col">Property Name</th><th scope="col">Location</th><th scope="col">Property Type</th><th scope="col">Area (Sq.ft.)</th><th scope="col">Price / Sq.ft.</th></tr></thead>
+              <thead><tr><th scope="col">S.No</th><th scope="col">Property Name</th><th scope="col">City</th><th scope="col">Location</th><th scope="col">Property Type</th><th scope="col">Area (Sq.ft.)</th><th scope="col">Price / Sq.ft.</th></tr></thead>
               <tbody>
-                {rows.map((listing, index) => (
+                {sortedListings.map((listing, index) => (
                   <tr key={listing.id} className="locality-price-clickable-row" role="link" tabIndex={0}
                     aria-label={`View ${listing.title} in ${listing.locality || listing.city}`}
                     onClick={() => { window.location.href = `/property/${encodeURIComponent(listing.id)}` }}
                     onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); window.location.href = `/property/${encodeURIComponent(listing.id)}` } }}>
                     <td data-label="S.No">{index + 1}</td>
                     <th scope="row" data-label="Property Name">{listing.title}</th>
+                    <td data-label="City">{cleanLabel(listing.city, '—')}</td>
                     <td data-label="Location">{cleanLabel(listing.locality, '—')}</td>
                     <td data-label="Property Type">{cleanLabel(listing.property_type, '—')}</td>
                     <td data-label="Area (Sq.ft.)">{listing.area_sqft ? Number(listing.area_sqft).toLocaleString('en-IN') : '—'}</td>
@@ -190,7 +178,7 @@ export default function LocalityPriceDirectory() {
             </table>
           </div>
         </section>
-      ))}
+      )}
 
       <p className="locality-price-note">Only admin-approved listings are shown. Listings without a per-square-foot price remain visible as “Price not updated”. Prices and availability may change; please confirm the latest details, plot size, facilities, road access and documents before making a decision. This directory and both count summaries refresh automatically when records in the main listings table change.</p>
     </section>
