@@ -174,14 +174,12 @@ function PropertiesPage(){
   if(filters.locality?.trim())q=q.ilike('locality',`%${filters.locality.trim()}%`);
   if(filters.type==='Plot')q=q.ilike('property_type','plot%');
   else if(filters.type)q=q.ilike('property_type',filters.type.trim());
-  const orFilters=[];
-  if(filters.tag==='New Launch')orFilters.push('listing_tag.eq."New Launch"','property_type.eq."New Launch"');
+  if(filters.tag==='New Launch')q=q.or('listing_tag.eq."New Launch",property_type.eq."New Launch"');
   if(filters.roadCategory){q=q.eq('road_verification_status','verified').eq('road_category',filters.roadCategory)}
   const roadKeyword=String(filters.roadKeyword||'').trim().replace(/[,%()'"]/g,' ').trim();
-  if(roadKeyword){const roadTerm=`%${roadKeyword}%`;q=q.eq('road_verification_status','verified');orFilters.push(`road_name.ilike.${roadTerm}`,`highway_number.ilike.${roadTerm}`)}
+  if(roadKeyword){const roadTerm=`%${roadKeyword}%`;q=q.eq('road_verification_status','verified').or(`road_name.ilike.${roadTerm},highway_number.ilike.${roadTerm}`)}
   const keyword=String(filters.keyword||'').trim().replace(/[,%()'"\\]/g,' ').replace(/\\s+/g,' ').trim();
-  if(keyword){const term=`%${keyword}%`;orFilters.push(`title.ilike.${term}`,`locality.ilike.${term}`,`city.ilike.${term}`,`property_type.ilike.${term}`)}
-  if(orFilters.length)q=q.or(orFilters.join(','));
+  if(keyword){const term=`%${keyword}%`;q=q.or(`title.ilike.${term},locality.ilike.${term},city.ilike.${term},property_type.ilike.${term}`)}
   const {data,error}=await q;
   if(error){console.error('Unable to load properties:',error.message);setLoadError('Unable to apply filters. Please refresh and try again.')}
   else{
