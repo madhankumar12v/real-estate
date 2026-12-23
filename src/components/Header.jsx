@@ -1,14 +1,10 @@
 import { Link, NavLink } from 'react-router-dom'
-import { Activity, Youtube, PlusCircle, LayoutDashboard, LogIn, LogOut, Menu, X, Heart, Users, Handshake, Banknote, House, Briefcase, Share2, BookOpen, ChevronDown, ChevronUp } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { Activity, Youtube, PlusCircle, LayoutDashboard, LogIn, LogOut, Menu, X, Heart, Users, Handshake, Banknote, House, Briefcase, Share2, BookOpen, ChevronDown } from 'lucide-react'
+import { useState } from 'react'
 
 export default function Header({user, profile, onSignOut}) {
  const [open,setOpen]=useState(false)
- const [menuAtBottom,setMenuAtBottom]=useState(false)
- const navRef=useRef(null)
- const closeMenu=()=>{setOpen(false);setMenuAtBottom(false)}
- const handleMenuScroll=()=>{const el=navRef.current;if(el)setMenuAtBottom(el.scrollTop+el.clientHeight>=el.scrollHeight-24)}
- const toggleMenuScroll=()=>{const el=navRef.current;if(!el)return;const atBottom=el.scrollTop+el.clientHeight>=el.scrollHeight-24;el.scrollTop=atBottom?0:el.scrollHeight;setMenuAtBottom(!atBottom)}
+ const closeMenu=()=>setOpen(false)
  const isAdmin=profile?.role==='admin'
  const isAgent=['admin','agent'].includes(profile?.role)
  const isPartner=['admin','partner'].includes(profile?.role)
@@ -20,7 +16,7 @@ export default function Header({user, profile, onSignOut}) {
   <button className="mobile-float-toggle" type="button" aria-label="Toggle navigation" aria-expanded={open} aria-controls="site-navigation" onClick={()=>setOpen(!open)}>
    {open ? <X size={21}/> : <Menu size={21}/>}
   </button>
-  <nav ref={navRef} onScroll={handleMenuScroll} id="site-navigation" className={open?'nav-open':''}>
+  <nav id="site-navigation" className={open?'nav-open':''}>
    <NavLink to="/properties" onClick={closeMenu}><House size={16}/> Properties</NavLink>
    <NavLink to="/saved" onClick={closeMenu}><Heart size={16}/> Saved</NavLink>
    <NavLink to="/videos" onClick={closeMenu}><Youtube size={16}/> Videos</NavLink>
@@ -57,7 +53,6 @@ export default function Header({user, profile, onSignOut}) {
     </div>
    </details>}
   </nav>
-  {open&&<button type="button" className="mobile-menu-scroll-control" onClick={toggleMenuScroll} aria-label={menuAtBottom?'Back to top of navigation':'Scroll down navigation'}>{menuAtBottom?<><ChevronUp size={17}/> Back to top</>:<>More menu items <ChevronDown size={17}/></>}</button>}
   <div className="nav-actions">
    {user?<><span className="userlabel">{user.email}</span><button className="btn btn-ghost" onClick={onSignOut}><LogOut size={16}/> Logout</button></>:<Link className="btn btn-primary" to="/login"><LogIn size={16}/> Login / Register</Link>}
   </div>
