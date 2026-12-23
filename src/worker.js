@@ -161,17 +161,11 @@ async function publishFacebook(env,post){
   if(!String(env.FACEBOOK_PAGE_ACCESS_TOKEN||"").trim()) missing.push("FACEBOOK_PAGE_ACCESS_TOKEN");
   if(!String(env.FACEBOOK_PAGE_ID||"").trim()) missing.push("FACEBOOK_PAGE_ID");
   if(missing.length) throw new Error("The deployed Worker cannot read: "+missing.join(", ")+". Re-save the missing value under mrsa → Production → Settings → Variables and Secrets, then redeploy.");
-  const imageUrl=new URL(post.image_url);
-  if(imageUrl.protocol!=="https:") throw new Error("Facebook requires a publicly accessible HTTPS image URL.");
-  const imageCheck=await fetch(imageUrl.toString(),{method:"HEAD"});
-  if(!imageCheck.ok) throw new Error("Facebook could not access the property image. Check that the image URL is public.");
-  const contentType=(imageCheck.headers.get("content-type")||"").toLowerCase();
-  if(!contentType.startsWith("image/jpeg")&&!contentType.startsWith("image/png")) throw new Error("Facebook photo publishing requires a JPG/JPEG or PNG image. This listing image is "+(contentType||"an unknown format")+".");
   const base="https://graph.facebook.com/"+(env.FACEBOOK_GRAPH_API_VERSION||API_VERSION);
-  const params=new URLSearchParams({url:post.image_url,caption:withMrSaBrandSignature(post.caption,5000),access_token:env.FACEBOOK_PAGE_ACCESS_TOKEN});
-  const published=await graphPost(base+"/"+env.FACEBOOK_PAGE_ID+"/photos",params);
-  const mediaId=published.id||null;
-  const postId=published.post_id||mediaId;
+  const params=new URLSearchParams({message:withMrSaBrandSignature(post.caption,5000),link:post.article_url,access_token:env.FACEBOOK_PAGE_ACCESS_TOKEN});
+  // Text-first blog articles are shared as native link posts, never as fake photo posts.
+  const published=await graphPost(base+"/"+env.FACEBOOK_PAGE_ID+"/feed",params);
+  const postId=published.id||null;
   if(!postId) throw new Error("Meta did not return a Facebook post ID.");
   let permalink=null;
   try{
@@ -182,7 +176,7 @@ async function publishFacebook(env,post){
     const data=await response.json();
     if(response.ok) permalink=data.permalink_url||null;
   }catch{}
-  return {mediaId,postId,permalink};
+  return {mediaId:null,postId,permalink};
 }
 
 
@@ -210,7 +204,7 @@ async function enqueuePublishedBlogArticles(env){
   const ids=articles.map(article=>article.id);
   const existing=await serviceRequest(env,"blog_social_posts?select=article_id,platform&article_id=in.("+ids.map(id=>encodeURIComponent(id)).join(",")+")");
   const known=new Set((existing||[]).map(row=>row.article_id+"|"+row.platform));
-  const imageUrl=SITE_ORIGIN+"/mrsa-logo.png";
+  // Text-only guides have no article image; never substitute the MrSa logo.\n  const imageUrl=null;
   const rows=[];
   for(const article of articles){
     const articleUrl=SITE_ORIGIN+"/blog/"+encodeURIComponent(article.slug);
@@ -230,9 +224,15 @@ async function publishOneBlogSocialPost(env,platform){
   const due=await serviceRequest(env,"blog_social_posts?select=id,article_id,platform,caption,image_url,article_url,attempt_count&platform=eq."+platform+"&status=in.(queued,failed)&attempt_count=lt.5&or=(next_attempt_at.is.null,next_attempt_at.lte."+encodeURIComponent(now)+")&order=created_at.asc&limit=1");
   const selected=due?.[0];
   if(!selected)return {platform,processed:0,empty:true};
+  if(selected.image_url&&selected.image_url.endsWith("/mrsa-logo.png"))selected.image_url=null;
   const attempt=(Number(selected.attempt_count)||0)+1;
   const claimed=await serviceRequest(env,"blog_social_posts?id=eq."+encodeURIComponent(selected.id)+"&status=in.(queued,failed)",{method:"PATCH",prefer:"return=representation",body:{status:"publishing",attempt_count:attempt,last_attempt_at:now,processing_started_at:now,last_error:null}});
   if(!claimed?.length)return {platform,processed:0,claimed:false};
+  if(platform==="instagram"&&!selected.image_url){
+    const message="Skipped: Instagram feed publishing requires a media asset. This article is text-only; no logo or unrelated image was substituted. Add a branded article-share graphic to publish it on Instagram.";
+    await serviceRequest(env,"blog_social_posts?id=eq."+encodeURIComponent(selected.id)+"&status=eq.publishing",{method:"PATCH",body:{status:"skipped_no_media",last_error:message,processing_started_at:null}});
+    return {platform,processed:1,status:"skipped_no_media",reason:"text_only_article"};
+  }
   let result;
   try{
     result=platform==="facebook"?await publishFacebook(env,selected):await publishInstagram(env,selected,async containerId=>{
