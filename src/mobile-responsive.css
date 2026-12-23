@@ -89,8 +89,8 @@
   .topbar > .nav-actions .userlabel { display: none !important; }
   .topbar > nav#site-navigation {
     display: none !important;
-    position: absolute !important;
-    top: calc(100% + 7px) !important;
+    position: fixed !important;
+    top: calc(env(safe-area-inset-top, 0px) + 76px) !important;
     right: 12px !important;
     left: 12px !important;
     bottom: auto !important;
@@ -98,10 +98,14 @@
     order: 4 !important;
     width: auto !important;
     max-width: none !important;
-    max-height: min(72dvh, 560px) !important;
+    height: auto !important;
+    max-height: min(72dvh, calc(100dvh - 92px), 560px) !important;
+    max-height: min(72vh, calc(100vh - 92px), 560px) !important;
     overflow-x: hidden !important;
     overflow-y: auto !important;
-    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: contain !important;
+    touch-action: pan-y !important;
     flex-direction: column !important;
     align-items: stretch !important;
     justify-content: flex-start !important;
@@ -114,6 +118,14 @@
     box-shadow: 0 14px 34px rgba(25,49,42,.18) !important;
   }
   .topbar > nav#site-navigation.nav-open { display: flex !important; }
+  .topbar > nav#site-navigation > a.nav-mobile-dashboard-link {
+    display: flex !important;
+    align-items: center !important;
+    background: #eaf5ef !important;
+    color: #176b52 !important;
+    font-weight: 800 !important;
+    border: 1px solid #cfe5d9 !important;
+  }
   .topbar > nav#site-navigation > a,
   .topbar > nav#site-navigation .nav-dropdown > summary {
     display: flex !important;
