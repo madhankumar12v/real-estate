@@ -163,7 +163,7 @@ function PropertiesPage(){
  const [items,setItems]=useState([]);
  const [busy,setBusy]=useState(true);
  const [sort,setSort]=useState('price_low');
- const [f,setF]=useState({city:params.get('city')||'',locality:params.get('locality')||'',type:params.get('type')||'',availability:'',tag:params.get('tag')||'',keyword:params.get('q')||'',});
+ const [f,setF]=useState({city:params.get('city')||'',locality:params.get('locality')||'',type:params.get('type')||'',availability:'',tag:params.get('tag')||'',keyword:params.get('q')||'',roadCategory:'',roadKeyword:''});
  const [loadError,setLoadError]=useState('');
  const [viewMode,setViewMode]=useState('list');
  const load=async(filters=f)=>{
@@ -175,6 +175,9 @@ function PropertiesPage(){
   if(filters.type==='Plot')q=q.ilike('property_type','plot%');
   else if(filters.type)q=q.ilike('property_type',filters.type.trim());
   if(filters.tag==='New Launch')q=q.or('listing_tag.eq."New Launch",property_type.eq."New Launch"');
+  if(filters.roadCategory){q=q.eq('road_verification_status','verified').eq('road_category',filters.roadCategory)}
+  const roadKeyword=String(filters.roadKeyword||'').trim().replace(/[,%()'"\\]/g,' ').replace(/\\s+/g,' ').trim();
+  if(roadKeyword){const roadTerm=`%${roadKeyword}%`;q=q.eq('road_verification_status','verified').or(`road_name.ilike.${roadTerm},highway_number.ilike.${roadTerm}`)}
   const keyword=String(filters.keyword||'').trim().replace(/[,%()'"\\]/g,' ').replace(/\s+/g,' ').trim();
   if(keyword){const term=`%${keyword}%`;q=q.or(`title.ilike.${term},locality.ilike.${term},city.ilike.${term},property_type.ilike.${term}`)}
   const {data,error}=await q;
@@ -237,9 +240,9 @@ function PropertiesPage(){
   }
   setBusy(false);
  };
- useEffect(()=>{const timer=setTimeout(()=>load({city:f.city,locality:f.locality,type:f.type,availability:f.availability,tag:f.tag,keyword:f.keyword}),250);return()=>clearTimeout(timer)},[sort,f.city,f.locality,f.type,f.availability,f.tag,f.keyword]);
- const clearFilters=()=>setF({city:'',locality:'',type:'',availability:'',tag:'',keyword:'',});
- const activeFilters=[['city','Town',f.city],['locality','Area',f.locality],['type','Type',f.type],['availability','Availability',({available:'Available',reserved:'Reservation in progress',sold:'Sold out',not_updated:'Availability not updated'})[f.availability]||''],['keyword','Search',f.keyword],['tag','Tag',f.tag]].filter(([, ,value])=>Boolean(value));
+ useEffect(()=>{const timer=setTimeout(()=>load({city:f.city,locality:f.locality,type:f.type,availability:f.availability,tag:f.tag,keyword:f.keyword,roadCategory:f.roadCategory,roadKeyword:f.roadKeyword}),250);return()=>clearTimeout(timer)},[sort,f.city,f.locality,f.type,f.availability,f.tag,f.keyword,f.roadCategory,f.roadKeyword]);
+ const clearFilters=()=>setF({city:'',locality:'',type:'',availability:'',tag:'',keyword:'',roadCategory:'',roadKeyword:''});
+ const activeFilters=[['city','Town',f.city],['locality','Area',f.locality],['type','Type',f.type],['availability','Availability',({available:'Available',reserved:'Reservation in progress',sold:'Sold out',not_updated:'Availability not updated'})[f.availability]||''],['keyword','Search',f.keyword],['tag','Tag',f.tag],['roadCategory','Road category',({national_highway:'National Highway',state_highway:'State Highway',major_road:'Major / Connecting Road',local_road:'Town / Locality Road',project_road:'Project Access Road'})[f.roadCategory]||''],['roadKeyword','Road name / number',f.roadKeyword]].filter(([, ,value])=>Boolean(value));
  const setQuickFilter=(key,value)=>setF(current=>({...current,[key]:value}));
  const mapQuery=[f.locality,f.city||items[0]?.city].filter(Boolean).join(', ')||'Vellore, Tamil Nadu';
  const mapEmbedUrl=`https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`;
@@ -251,6 +254,7 @@ function PropertiesPage(){
    <label className="city-field-desktop">City / Town<select value={f.city} onChange={e=>setF({...f,city:e.target.value})}><option value="">All Cities / Towns</option>{cityTowns.map(city=><option key={city}>{city}</option>)}</select></label><label className="city-field-mobile">City / Town<input list="property-city-options" value={f.city} onChange={e=>setF({...f,city:e.target.value})} placeholder="Type or choose a town"/><datalist id="property-city-options">{cityTowns.map(city=><option key={city} value={city}/>)}</datalist></label>
    <label>Locality / Area<input type="search" list="property-locality-options" value={f.locality} onChange={e=>setF({...f,locality:e.target.value})} placeholder="Type a locality or area"/><datalist id="property-locality-options">{[...new Set(items.map(p=>p.locality).filter(Boolean))].map(locality=><option key={locality} value={locality}/>)}</datalist></label>
    <label>Property type<select value={f.type} onChange={e=>setF({...f,type:e.target.value})}><option value="">All property types</option><option value="Plot">Plots</option><option value="Land">Land</option><option value="Commercial">Commercial</option><option value="Villa">Villa</option><option value="Apartment">Apartment</option><option value="Independent House">Independent House</option></select></label>
+   <label>Road category<select value={f.roadCategory} onChange={e=>setF({...f,roadCategory:e.target.value})}><option value="">All verified roads</option><option value="national_highway">National Highway (NH)</option><option value="state_highway">State Highway (SH)</option><option value="major_road">Major / Connecting Road</option><option value="local_road">Town / Locality Road</option><option value="project_road">Project Access Road</option></select></label><label>Road name / highway number<input type="search" value={f.roadKeyword} onChange={e=>setF({...f,roadKeyword:e.target.value})} placeholder="e.g. NH 75 or Arcot Road"/></label>
    <label>Availability<select value={f.availability} onChange={e=>setF({...f,availability:e.target.value})}><option value="">All availability</option><option value="available">Available</option><option value="reserved">Reservation in progress</option><option value="sold">Sold out</option><option value="not_updated">Availability not updated</option></select></label>
    <div className="filter-actions"><button className="btn btn-primary" onClick={()=>load(f)}>Apply filters</button><button className="btn btn-ghost" onClick={clearFilters}><RotateCcw size={15}/> Clear all</button></div>
   </aside></details><div className="results">
