@@ -321,11 +321,6 @@
   .mobile-filter-details>summary:after{content:'＋';margin-left:auto;font-size:17px}
   .mobile-filter-details[open]>summary:after{content:'−'}
   .mobile-filter-details .filters{border:0;border-radius:0;box-shadow:none;padding:0 12px 12px!important}
-  .range-filter-group{grid-column:1/-1;min-width:0;margin:8px 0 3px;padding:10px;border:1px solid #e8eeeb;border-radius:9px;background:#fbfdfc}
-  .range-filter-group>b{display:block;margin-bottom:7px;color:#405b50;font-size:11px}
-  .range-filter-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .range-filter-fields label{min-width:0;margin:0!important;color:#738078;font-size:10px}
-  .range-filter-fields input{width:100%;min-width:0;min-height:40px;margin-top:4px;font-size:12px!important}
   .property-view-toggle{display:flex;gap:6px;margin:0 0 11px;padding:4px;border:1px solid #e2eae5;border-radius:10px;background:#f7faf8}
   .property-view-toggle button{display:flex;flex:1;align-items:center;justify-content:center;gap:7px;min-height:39px;border:0;border-radius:7px;background:transparent;color:#5c6e64;font-size:12px;font-weight:700}
   .property-view-toggle button.is-active{background:#fff;color:#20634e;box-shadow:0 1px 5px rgba(20,50,35,.12)}
@@ -374,7 +369,7 @@
 @media(min-width:621px){.mobile-filter-details{display:contents}.mobile-filter-details>summary{display:none}}
 
 @media(max-width:620px){.city-field-desktop{display:none!important}.city-field-mobile{display:block!important}}
-@media(min-width:621px){.mobile-filter-details{display:contents}.mobile-filter-details>summary{display:none!important}.city-field-mobile{display:none!important}.property-view-toggle,.range-filter-group{display:none!important}}
+@media(min-width:621px){.mobile-filter-details{display:contents}.mobile-filter-details>summary{display:none!important}.city-field-mobile{display:none!important}.property-view-toggle{display:none!important}}
 
 /* Keep mobile-only controls and recommendations out of the desktop layout. */
 .mobile-property-contact-bar{display:none}

@@ -160,7 +160,7 @@ function PropertiesPage(){
  const [items,setItems]=useState([]);
  const [busy,setBusy]=useState(true);
  const [sort,setSort]=useState('date_newest');
- const [f,setF]=useState({city:params.get('city')||'',locality:params.get('locality')||'',type:params.get('type')||'',availability:'',tag:params.get('tag')||'',keyword:params.get('q')||'',budgetMin:'',budgetMax:'',areaMin:'',areaMax:''});
+ const [f,setF]=useState({city:params.get('city')||'',locality:params.get('locality')||'',type:params.get('type')||'',availability:'',tag:params.get('tag')||'',keyword:params.get('q')||'',});
  const [loadError,setLoadError]=useState('');
  const [viewMode,setViewMode]=useState('list');
  const load=async(filters=f)=>{
@@ -194,8 +194,7 @@ function PropertiesPage(){
     if(filters.availability==='reserved')return ['reserved','reservation_in_progress'].includes(status);
     return !status||status==='unknown'||status==='not_updated';
    };
-   const inSelectedRanges=p=>{const price=p.price===null||p.price===undefined||p.price===''?null:Number(p.price);const area=p.area_sqft===null||p.area_sqft===undefined||p.area_sqft===''?null:Number(p.area_sqft);if(filters.budgetMin&&(price===null||price<Number(filters.budgetMin)))return false;if(filters.budgetMax&&(price===null||price>Number(filters.budgetMax)))return false;if(filters.areaMin&&(area===null||area<Number(filters.areaMin)))return false;if(filters.areaMax&&(area===null||area>Number(filters.areaMax)))return false;return true};
-   const prepared=rows.filter(p=>matchesAvailability(p)&&inSelectedRanges(p)).map(p=>({...p,images:p.listing_images?.map(i=>i.url)||[],plotAvailability:inventory[p.id]||null}));
+   const prepared=rows.filter(p=>matchesAvailability(p)).map(p=>({...p,images:p.listing_images?.map(i=>i.url)||[],plotAvailability:inventory[p.id]||null}));
    const availabilityRank=p=>{
     if(p.property_type==='Plot'){
      const a=p.plotAvailability;
@@ -235,23 +234,21 @@ function PropertiesPage(){
   }
   setBusy(false);
  };
- useEffect(()=>{const timer=setTimeout(()=>load({city:f.city,locality:f.locality,type:f.type,availability:f.availability,tag:f.tag,keyword:f.keyword,budgetMin:f.budgetMin,budgetMax:f.budgetMax,areaMin:f.areaMin,areaMax:f.areaMax}),250);return()=>clearTimeout(timer)},[sort,f.city,f.locality,f.type,f.availability,f.tag,f.keyword,f.budgetMin,f.budgetMax,f.areaMin,f.areaMax]);
- const clearFilters=()=>setF({city:'',locality:'',type:'',availability:'',tag:'',keyword:'',budgetMin:'',budgetMax:'',areaMin:'',areaMax:''});
- const activeFilters=[['city','Town',f.city],['locality','Area',f.locality],['type','Type',f.type],['availability','Availability',({available:'Available',reserved:'Reservation in progress',sold:'Sold out',not_updated:'Availability not updated'})[f.availability]||''],['keyword','Search',f.keyword],['tag','Tag',f.tag],['budgetMin','Min budget',f.budgetMin],['budgetMax','Max budget',f.budgetMax],['areaMin','Min area',f.areaMin],['areaMax','Max area',f.areaMax]].filter(([, ,value])=>Boolean(value));
+ useEffect(()=>{const timer=setTimeout(()=>load({city:f.city,locality:f.locality,type:f.type,availability:f.availability,tag:f.tag,keyword:f.keyword}),250);return()=>clearTimeout(timer)},[sort,f.city,f.locality,f.type,f.availability,f.tag,f.keyword]);
+ const clearFilters=()=>setF({city:'',locality:'',type:'',availability:'',tag:'',keyword:'',});
+ const activeFilters=[['city','Town',f.city],['locality','Area',f.locality],['type','Type',f.type],['availability','Availability',({available:'Available',reserved:'Reservation in progress',sold:'Sold out',not_updated:'Availability not updated'})[f.availability]||''],['keyword','Search',f.keyword],['tag','Tag',f.tag]].filter(([, ,value])=>Boolean(value));
  const setQuickFilter=(key,value)=>setF(current=>({...current,[key]:value}));
  const mapQuery=[f.locality,f.city||items[0]?.city].filter(Boolean).join(', ')||'Vellore, Tamil Nadu';
  const mapEmbedUrl=`https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`;
  return <section className="section page-section property-discovery-page">
-  <div className="section-heading"><div><span className="eyebrow">Property discovery</span><h1>Properties for sale</h1><p className="muted">Search approved properties by keyword, town, local area, type, availability, price and plot size across Vellore and nearby towns.</p>{f.tag==='New Launch'&&<p className="active-filter">Showing <b>New Launch</b> listings <button type="button" onClick={()=>setQuickFilter('tag','')}>Clear tag ×</button></p>}</div></div>
+  <div className="section-heading"><div><span className="eyebrow">Property discovery</span><h1>Properties for sale</h1><p className="muted">Search approved properties by keyword, town, local area, type and availability across Vellore and nearby towns.</p>{f.tag==='New Launch'&&<p className="active-filter">Showing <b>New Launch</b> listings <button type="button" onClick={()=>setQuickFilter('tag','')}>Clear tag ×</button></p>}</div></div>
   <div className="property-quick-search" aria-label="Popular property searches"><span>Popular searches</span>{['Vellore','Katpadi','Gudiyatham','Ranipet','Arcot'].map(city=><button type="button" key={city} className={f.city===city?'is-active':''} onClick={()=>setQuickFilter('city',f.city===city?'':city)}>{city}</button>)}<button type="button" className={f.type==='Plot'?'is-active':''} onClick={()=>setQuickFilter('type',f.type==='Plot'?'':'Plot')}>Plots</button></div>
-  <div className="filter-layout filter-layout-simple"><details className="mobile-filter-details" open><summary><SlidersHorizontal size={17}/> Filters & budget</summary><aside className="filters filters-simple"><h3><Filter size={17}/> Find your property</h3>
+  <div className="filter-layout filter-layout-simple"><details className="mobile-filter-details" open><summary><SlidersHorizontal size={17}/> Filters</summary><aside className="filters filters-simple"><h3><Filter size={17}/> Find your property</h3>
    <label className="property-keyword-field">Search by keyword<input type="search" value={f.keyword} onChange={e=>setF({...f,keyword:e.target.value})} onKeyDown={e=>{if(e.key==='Enter')load({...f,keyword:e.currentTarget.value})}} placeholder="Property name, town or property type" aria-label="Search by property name, town or type"/></label>
    <label className="city-field-desktop">City / Town<select value={f.city} onChange={e=>setF({...f,city:e.target.value})}><option value="">All Cities / Towns</option>{cityTowns.map(city=><option key={city}>{city}</option>)}</select></label><label className="city-field-mobile">City / Town<input list="property-city-options" value={f.city} onChange={e=>setF({...f,city:e.target.value})} placeholder="Type or choose a town"/><datalist id="property-city-options">{cityTowns.map(city=><option key={city} value={city}/>)}</datalist></label>
    <label>Locality / Area<input type="search" list="property-locality-options" value={f.locality} onChange={e=>setF({...f,locality:e.target.value})} placeholder="Type a locality or area"/><datalist id="property-locality-options">{[...new Set(items.map(p=>p.locality).filter(Boolean))].map(locality=><option key={locality} value={locality}/>)}</datalist></label>
    <label>Property type<select value={f.type} onChange={e=>setF({...f,type:e.target.value})}><option value="">All property types</option><option value="Plot">Plots</option><option value="Land">Land</option><option value="Commercial">Commercial</option><option value="Villa">Villa</option><option value="Apartment">Apartment</option><option value="Independent House">Independent House</option></select></label>
    <label>Availability<select value={f.availability} onChange={e=>setF({...f,availability:e.target.value})}><option value="">All availability</option><option value="available">Available</option><option value="reserved">Reservation in progress</option><option value="sold">Sold out</option><option value="not_updated">Availability not updated</option></select></label>
-   <div className="range-filter-group"><b>Budget range (₹)</b><div className="range-filter-fields"><label>Minimum<input type="number" min="0" inputMode="numeric" value={f.budgetMin} onChange={e=>setF({...f,budgetMin:e.target.value})} placeholder="No minimum"/></label><label>Maximum<input type="number" min="0" inputMode="numeric" value={f.budgetMax} onChange={e=>setF({...f,budgetMax:e.target.value})} placeholder="No maximum"/></label></div></div>
-   <div className="range-filter-group"><b>Plot / property area (sq.ft.)</b><div className="range-filter-fields"><label>Minimum<input type="number" min="0" inputMode="numeric" value={f.areaMin} onChange={e=>setF({...f,areaMin:e.target.value})} placeholder="No minimum"/></label><label>Maximum<input type="number" min="0" inputMode="numeric" value={f.areaMax} onChange={e=>setF({...f,areaMax:e.target.value})} placeholder="No maximum"/></label></div></div>
    <div className="filter-actions"><button className="btn btn-primary" onClick={()=>load(f)}>Apply filters</button><button className="btn btn-ghost" onClick={clearFilters}><RotateCcw size={15}/> Clear all</button></div>
   </aside></details><div className="results">
    {activeFilters.length>0&&<div className="active-property-filters" aria-label="Active filters"><span>Filters:</span>{activeFilters.map(([key,label,value])=><button type="button" key={key} onClick={()=>setQuickFilter(key,'')}>{label}: {value} <b aria-hidden="true">×</b></button>)}<button type="button" className="clear-active-filters" onClick={clearFilters}>Clear all</button></div>}
