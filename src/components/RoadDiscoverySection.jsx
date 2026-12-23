@@ -116,11 +116,11 @@ export default function LocalityPriceDirectory() {
         <h1 id="locality-price-title">Property Price Dashboard</h1>
         <p>Explore approved properties across cities, compare prices per sq.ft., and find the right location. The list is sorted from lowest to highest price by default.</p>
       </div>
-      {!loading && !loadError && listingRows.length > 0 && (
+      {!loading && !loadError && availablePlots.length > 0 && (
         <section className="locality-count-summary" aria-labelledby="locality-count-summary-title">
           <div className="locality-count-summary-heading">
             <div>
-              <span className="locality-city-kicker">LIVE APPROVED LISTINGS</span>
+              <span className="locality-city-kicker">LIVE APPROVED AVAILABLE PLOTS</span>
               <h2 id="locality-count-summary-title">Available Plot Count by Locality &amp; City</h2>
             </div>
           </div>
@@ -145,7 +145,7 @@ export default function LocalityPriceDirectory() {
               <h3>Available Plots by City</h3>
               <div className="locality-count-table-scroll" role="region" aria-label="Available plot counts by city; scroll to view all cities" tabIndex={0}>
                 <table className="locality-count-table">
-                  <thead><tr><th scope="col">City</th><th scope="col">Property Count</th></tr></thead>
+                  <thead><tr><th scope="col">City</th><th scope="col">Available Plots</th></tr></thead>
                   <tbody>
                     {countSummaries.cities.map(item => (
                       <tr key={item.label} className={selectedPlace?.field === 'city' && selectedPlace.label === item.label ? 'locality-count-selected' : ''}><th scope="row"><button type="button" className="locality-count-filter-button" aria-pressed={selectedPlace?.field === 'city' && selectedPlace.label === item.label} onClick={() => setSelectedPlace(current => current?.field === 'city' && current.label === item.label ? null : { field: 'city', label: item.label })}>{item.label}</button></th><td>{item.count}</td></tr>
@@ -162,7 +162,8 @@ export default function LocalityPriceDirectory() {
       )}
 
       <div className="locality-table-toolbar">
-        <span><strong>Property Dashboard</strong> <small>· All cities combined</small></span>
+        <span><strong>Available Plots</strong> <small>· {selectedPlace ? `${selectedPlace.field === 'city' ? 'City' : 'Locality'}: ${selectedPlace.label}` : 'All cities and localities'}</small></span>
+        {selectedPlace && <button type="button" className="locality-clear-filter" onClick={() => setSelectedPlace(null)}>Clear filter</button>}
         <button type="button" className="locality-sort-button" onClick={() => setSortOrder(value => value === 'low' ? 'high' : 'low')}>
           <ArrowUpDown size={14}/> Price: {sortOrder === 'low' ? 'Low to high' : 'High to low'}
         </button>
@@ -170,14 +171,14 @@ export default function LocalityPriceDirectory() {
 
       {loading && <div className="locality-directory-status" role="status">Loading approved property listings…</div>}
       {!loading && loadError && <div className="locality-directory-status locality-directory-error" role="alert">{loadError}</div>}
-      {!loading && !loadError && listingRows.length === 0 && <div className="locality-directory-status">No approved available plots are currently listed.</div>}
+      {!loading && !loadError && availablePlots.length === 0 && <div className="locality-directory-status">No approved available plots are currently listed.</div>}
 
 
 
       {!loading && !loadError && listingRows.length > 0 && (
         <section className="locality-city-section" aria-labelledby="locality-all-cities-title">
           <div className="locality-city-heading">
-            <div><span className="locality-city-kicker">ALL CITIES · ONE PRICE-SORTED LIST</span><h2 id="locality-all-cities-title">{selectedPlace ? `Available Plots — ${selectedPlace.label}` : 'All Available Plots'} · Price {sortOrder === 'low' ? 'Low to High' : 'High to Low'}</h2></div>
+            <div><span className="locality-city-kicker">AVAILABLE PLOTS · PRICE-SORTED LIST</span><h2 id="locality-all-cities-title">{selectedPlace ? `Available Plots — ${selectedPlace.label}` : 'All Available Plots'} · Price {sortOrder === 'low' ? 'Low to High' : 'High to Low'}</h2></div>
             
           </div>
           <div className="locality-price-table-wrap">
