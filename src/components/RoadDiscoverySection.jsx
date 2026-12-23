@@ -6,19 +6,24 @@ import { money } from '../lib/helpers'
 import './RoadDiscoverySection.css'
 
 function getRoadClassification(property) {
-  const explicitRoad = [property.road_name, property.highway_name, property.access_road, property.main_road]
-    .find(value => typeof value === 'string' && value.trim())
-  const sourceText = [explicitRoad, property.title, property.description].filter(Boolean).join(' ')
+  const verified = property.road_verification_status === 'verified'
+  const category = property.road_category
+  const roadName = String(property.road_name || '').trim()
+  const highwayNumber = String(property.highway_number || '').trim().toUpperCase()
+  if (verified && category === 'national_highway' && highwayNumber) {
+    return { group: 'National Highways', label: highwayNumber.startsWith('NH') ? highwayNumber : `NH ${highwayNumber}`, kind: 'nh' }
+  }
+  if (verified && category === 'state_highway' && highwayNumber) {
+    return { group: 'State Highways', label: highwayNumber.startsWith('SH') ? highwayNumber : `SH ${highwayNumber}`, kind: 'sh' }
+  }
+  if (verified && roadName && ['major_road','local_road','project_road'].includes(category)) {
+    return { group: 'Major & Connecting Roads', label: roadName, kind: 'road' }
+  }
+  const sourceText = [roadName, property.title, property.description].filter(Boolean).join(' ')
   const nh = sourceText.match(/(?:national\s+highway|\bNH)\s*[-–]?\s*(\d+[A-Z]?)/i)
-  if (nh) return { group: 'National Highways', label: `NH ${nh[1].toUpperCase()}`, kind: 'nh' }
   const sh = sourceText.match(/(?:state\s+highway|\bSH)\s*[-–]?\s*(\d+[A-Z]?)/i)
-  if (sh) return { group: 'State Highways', label: `SH ${sh[1].toUpperCase()}`, kind: 'sh' }
-
-  const namedRoad = sourceText.match(/([A-Z][A-Za-z0-9.' ]{1,35}(?:–|-| to )[A-Z][A-Za-z0-9.' ]{1,35}\s+(?:Main\s+)?(?:Road|Highway))/i)
-  const highwayPhrase = sourceText.match(/([A-Z][A-Za-z0-9.' –-]{2,55}Highway)/i)
-  const roadLabel = explicitRoad || namedRoad?.[1] || highwayPhrase?.[1]
-  if (roadLabel) return { group: 'Major & Connecting Roads', label: roadLabel.trim(), kind: 'road' }
-  return { group: 'Road Details to Verify', label: 'Road not specified in listing', kind: 'pending' }
+  const hint = highwayNumber || (nh ? `NH ${nh[1].toUpperCase()}` : sh ? `SH ${sh[1].toUpperCase()}` : roadName)
+  return { group: 'Road Details to Verify', label: hint ? `Verify: ${hint}` : 'Road not specified in listing', kind: 'pending' }
 }
 
 const GROUPS = [
@@ -38,7 +43,7 @@ export default function RoadDiscoverySection() {
     const load = async () => {
       const { data, error } = await supabase
         .from('listings')
-        .select('id,title,city,locality,price,price_per_sqft,description,status')
+        .select('id,title,city,locality,price,price_per_sqft,description,status,road_category,road_name,highway_number,road_access_type,road_distance_m,maps_url,maps_lat,maps_lng,road_verification_status')
         .eq('status', 'approved')
         .order('created_at', { ascending: false })
         .limit(200)
@@ -121,12 +126,15 @@ export default function RoadDiscoverySection() {
                       </div>
                       <div className="road-discovery-projects">
                         {road.properties.slice(0, 4).map(property => (
-                          <Link to={`/property/${property.id}`} key={property.id} className="road-discovery-project">
-                            <span className="road-discovery-project-name">{property.title}</span>
+                          <div key={property.id} className="road-discovery-project">
+                            <Link to={`/property/${property.id}`} className="road-discovery-project-name">{property.title}</Link>
                             <span className="road-discovery-project-location">{[property.locality, property.city].filter(Boolean).join(', ')}</span>
                             {property.price_per_sqft != null && <span className="road-discovery-project-price">₹{Number(property.price_per_sqft).toLocaleString('en-IN')} / sq.ft.</span>}
                             {property.price != null && property.price_per_sqft == null && <span className="road-discovery-project-price">{money(property.price)}</span>}
-                          </Link>
+                            {property.road_access_type && <span className="road-discovery-project-location">Access: {property.road_access_type === 'direct_frontage' ? 'Direct frontage' : property.road_access_type === 'connected' ? 'Connected road' : 'Nearby'}</span>}
+                            {property.road_distance_m != null && <span className="road-discovery-project-location">{Number(property.road_distance_m).toLocaleString('en-IN')} m from named road</span>}
+                            {property.maps_url && <a className="road-discovery-map-link" href={property.maps_url} target="_blank" rel="noreferrer" onClick={event => event.stopPropagation()}>Open Google Maps ↗</a>}
+                          </div>
                         ))}
                         {road.properties.length > 4 && <span className="road-discovery-more">+{road.properties.length - 4} more properties</span>}
                       </div>
