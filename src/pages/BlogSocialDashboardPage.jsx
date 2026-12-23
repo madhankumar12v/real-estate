@@ -25,7 +25,8 @@ export default function BlogSocialDashboardPage() {
   },[])
   useEffect(() => { loadHistory() },[loadHistory])
   const published=posts.filter(post=>post.status==='published').length
-  const queued=posts.filter(post=>['queued','publishing'].includes(post.status)).length
+  const scheduled=posts.filter(post=>post.status==='queued').length
+  const processing=posts.filter(post=>post.status==='publishing').length
   const attention=posts.filter(post=>['failed','review_required'].includes(post.status)).length
   return <section className="section page-section blog-social-page">
     <header className="blog-social-heading">
@@ -37,7 +38,8 @@ export default function BlogSocialDashboardPage() {
     <div className="blog-social-stats">
       <article><span>Total records</span><b>{posts.length}</b></article>
       <article><span>Published</span><b>{published}</b></article>
-      <article><span>Queued / processing</span><b>{queued}</b></article>
+      <article><span>Scheduled</span><b>{scheduled}</b></article>
+      <article><span>Processing</span><b>{processing}</b></article>
       <article><span>Needs attention</span><b>{attention}</b></article>
     </div>
     <section className="blog-social-panel">
@@ -51,7 +53,10 @@ export default function BlogSocialDashboardPage() {
           <div className="blog-social-row-content">
             <b>{post.article?.title || 'Property Guide'}</b>
             <span className="blog-social-platform">{post.platform==='facebook'?'Facebook':'Instagram'}{post.article?.slug?' · /blog/'+post.article.slug:''}</span>
-            <small>Queued: {dateLabel(post.created_at)}{post.published_at?' · Published: '+dateLabel(post.published_at):''}</small>
+            <small>Added to queue: {dateLabel(post.created_at)}{post.published_at?' · Published: '+dateLabel(post.published_at):''}</small>
+            {post.status==='queued' && <small className="blog-social-scheduled">Scheduled for next attempt: {dateLabel(post.next_attempt_at)}</small>}
+            {post.status==='failed' && post.next_attempt_at && <small>Retry scheduled: {dateLabel(post.next_attempt_at)}</small>}
+            {post.status==='publishing' && <small>Publishing is currently in progress.</small>}
             {post.last_attempt_at && post.status!=='published' && <small>Last attempt: {dateLabel(post.last_attempt_at)}</small>}
             {post.last_error && <small className="blog-social-error">Issue: {post.last_error}</small>}
           </div>
@@ -67,7 +72,7 @@ export default function BlogSocialDashboardPage() {
       .blog-social-heading{display:grid;gap:10px;margin-bottom:22px}
       .blog-social-heading h1{margin:0;font-size:clamp(28px,4vw,38px);color:#243d30}
       .blog-social-heading p{margin:0;color:#718078}
-      .blog-social-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+      .blog-social-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px}
       .blog-social-stats article{display:grid;gap:8px;padding:16px;border:1px solid #e4ebe6;border-radius:13px;background:#fff}
       .blog-social-stats span{font-size:12px;color:#748078}.blog-social-stats b{font-size:27px;color:#294b38}
       .blog-social-panel{padding:20px;border:1px solid #e4ebe6;border-radius:15px;background:#fff;box-shadow:0 5px 18px rgba(25,55,39,.035)}
@@ -86,10 +91,10 @@ export default function BlogSocialDashboardPage() {
       .blog-social-badge.state-published{background:#eaf7ee;color:#217343}
       .blog-social-badge.state-failed,.blog-social-badge.state-review_required{background:#fff2e8;color:#9b5b21}
       .blog-social-badge.state-queued,.blog-social-badge.state-publishing{background:#edf4ff;color:#315f9c}
-      .blog-social-error{color:#a34e42!important}
+      .blog-social-error{color:#a34e42!important}.blog-social-scheduled{color:#315f9c!important;font-weight:700}
       .blog-social-empty{display:grid;justify-items:center;gap:8px;padding:34px 15px;text-align:center;color:#78857d;font-size:13px}
       .blog-social-empty b{color:#3a5545}.blog-social-empty span{max-width:440px;line-height:1.5}
-      @media(max-width:700px){.blog-social-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.blog-social-panel{padding:14px}.blog-social-row{align-items:flex-start;flex-wrap:wrap}.blog-social-row-content{flex-basis:calc(100% - 60px)}.blog-social-row-status{flex-direction:row;justify-items:start;flex-wrap:wrap;margin-left:55px}}
+      @media(max-width:900px){.blog-social-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}\n      @media(max-width:700px){.blog-social-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.blog-social-panel{padding:14px}.blog-social-row{align-items:flex-start;flex-wrap:wrap}.blog-social-row-content{flex-basis:calc(100% - 60px)}.blog-social-row-status{flex-direction:row;justify-items:start;flex-wrap:wrap;margin-left:55px}}
     `}</style>
   </section>
 }
