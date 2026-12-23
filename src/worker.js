@@ -221,7 +221,8 @@ async function enqueuePublishedBlogArticles(env){
 
 async function publishOneBlogSocialPost(env,platform,articleId){
   const now=new Date().toISOString();
-  const articleFilter=articleId?"&article_id=eq."+encodeURIComponent(articleId):"";\n  const due=await serviceRequest(env,"blog_social_posts?select=id,article_id,platform,caption,image_url,article_url,attempt_count&platform=eq."+platform+articleFilter+"&status=in.(queued,failed)&attempt_count=lt.5&or=(next_attempt_at.is.null,next_attempt_at.lte."+encodeURIComponent(now)+")&order=created_at.asc&limit=1");
+  const articleFilter=articleId?"&article_id=eq."+encodeURIComponent(articleId):"";
+  const due=await serviceRequest(env,"blog_social_posts?select=id,article_id,platform,caption,image_url,article_url,attempt_count&platform=eq."+platform+articleFilter+"&status=in.(queued,failed)&attempt_count=lt.5&or=(next_attempt_at.is.null,next_attempt_at.lte."+encodeURIComponent(now)+")&order=created_at.asc&limit=1");
   const selected=due?.[0];
   if(!selected)return {platform,processed:0,empty:true};
   if(selected.image_url&&selected.image_url.endsWith("/mrsa-logo.png"))selected.image_url=null;
