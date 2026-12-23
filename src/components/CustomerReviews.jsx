@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Star, ExternalLink, ShieldCheck, CheckCircle, Trash2, Quote } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
-const GOOGLE_REVIEW_URL = 'https://share.google/LQs62bpbHYI2zouj7'
+const GOOGLE_REVIEW_URL = 'https://share.google/znCE5SxMrNuhGiEl6'
 const REVIEW_PREVIEW_LENGTH = 180
 
 const EXISTING_CUSTOMER_FEEDBACK = [
