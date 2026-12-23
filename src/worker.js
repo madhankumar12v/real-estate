@@ -258,7 +258,7 @@ async function publishOneBlogSocialPost(env,platform,articleId){
 async function runBlogSocialPublishing(env){
   if(!env.SUPABASE_SERVICE_ROLE_KEY)return {enabled:false,reason:"service_role_not_configured"};
   const queued=await enqueuePublishedBlogArticles(env);
-  const all=await serviceRequest(env,"blog_social_posts?select=article_id,platform,status,published_at,created_at,attempt_count&order=created_at.asc&limit=2000")||[];
+  const all=await serviceRequest(env,"blog_social_posts?select=article_id,platform,status,published_at,last_attempt_at,created_at,attempt_count&order=created_at.asc&limit=2000")||[];
   const indiaDate=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
   const indiaDayStart=new Date(indiaDate+"T00:00:00+05:30").toISOString();
   const todays=all.filter(row=>row.published_at&&row.published_at>=indiaDayStart);
