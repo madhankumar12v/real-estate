@@ -1366,7 +1366,7 @@ function renderStaticPageSeo(assetsResponse,path){
     ]
   };
   return assetsResponse.text().then(source=>{
-    let html=source.replace(/<title>[^]*?<\\/title>/i,"<title>"+escapeHtml(page.title)+"</title>");
+    let html=source.replace(/<title>[^]*?<\/title>/i,"<title>"+escapeHtml(page.title)+"</title>");
     html=replaceMeta(html,"description",page.description);
     html=replaceMeta(html,"robots","index,follow");
     html=replaceMeta(html,"og:site_name","MrSa Properties");
@@ -1377,10 +1377,10 @@ function renderStaticPageSeo(assetsResponse,path){
     html=replaceMeta(html,"twitter:card","summary_large_image");
     html=replaceMeta(html,"twitter:title",page.title);
     html=replaceMeta(html,"twitter:description",page.description);
-    const canonicalPattern=/<link\\b(?=[^>]*\\brel\\s*=\\s*(['"])canonical\\1)[^>]*>/i;
+    const canonicalPattern=/<link\b(?=[^>]*\brel\s*=\s*(['"])canonical\1)[^>]*>/i;
     const canonicalTag='<link rel="canonical" href="'+escapeHtml(canonical)+'">';
-    html=canonicalPattern.test(html)?html.replace(canonicalPattern,canonicalTag):html.replace("</head>",canonicalTag+"\\n</head>");
-    html=html.replace("</head>",'<script id="mrsa-static-page-jsonld" type="application/ld+json">'+safeJsonLd(data)+'</script>\\n<script type="application/ld+json">'+safeJsonLd(breadcrumbs)+'</script>\\n</head>');
+    html=canonicalPattern.test(html)?html.replace(canonicalPattern,canonicalTag):html.replace("</head>",canonicalTag+"\n</head>");
+    html=html.replace("</head>",'<script id="mrsa-static-page-jsonld" type="application/ld+json">'+safeJsonLd(data)+'</script>\n<script type="application/ld+json">'+safeJsonLd(breadcrumbs)+'</script>\n</head>');
     return new Response(html,{status:200,headers:{
       "Content-Type":"text/html; charset=utf-8",
       "Cache-Control":"public, max-age=60, s-maxage=300",
