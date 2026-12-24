@@ -38,7 +38,28 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/property/*", "/blog", "/blog/*", "/videos*", "/properties-in/*", "/sitemap.xml"],
+    "run_worker_first": [
+      "/api/*",
+      "/property/*",
+      "/blog",
+      "/blog/*",
+      "/videos*",
+      "/properties-in/*",
+      "/sitemap.xml",
+      "/properties",
+      "/loan-assistance",
+      "/careers",
+      "/disclaimer",
+      "/privacy-policy",
+      "/terms-and-conditions",
+      "/pricing-policy",
+      "/refund-policy",
+      "/contact",
+      "/buyer-safety",
+      "/locality-prices",
+      "/channel-partners",
+      "/agent-network"
+    ],
     "not_found_handling": "single-page-application"
   }
 }
