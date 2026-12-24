@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Facebook, Instagram, Youtube, BookOpen, ArrowRight, ShieldCheck, RefreshCw } from 'lucide-react'
 import SocialAutomationPage from './SocialAutomationPage'
+import { supabase } from '../lib/supabase'
 
 const statusLabel = status => ({
   LIVE: 'LIVE',
@@ -27,6 +28,7 @@ export default function SocialMediaMarketingPage({user}) {
     setChecking(true)
     setConnectionError('')
     try {
+      if(!supabase) throw new Error('Supabase is not configured. Check VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.')
       const {data,error} = await supabase.auth.getSession()
       if(error) throw error
       if(!data.session?.access_token) throw new Error('Your session has expired. Please sign in again.')
