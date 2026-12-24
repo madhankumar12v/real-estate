@@ -1149,7 +1149,8 @@ const SITE_ORIGIN = "https://mrsa.mrsaproperties.workers.dev";
 const STATIC_SITEMAP_PATHS = [
   "/", "/properties", "/videos", "/loan-assistance", "/careers", "/blog", "/disclaimer",
   "/privacy-policy", "/terms-and-conditions", "/pricing-policy",
-  "/refund-policy", "/contact", "/buyer-safety"
+  "/refund-policy", "/contact", "/buyer-safety", "/locality-prices",
+  "/channel-partners", "/agent-network"
 ];
 const LOCALITY_LANDING_PAGES = {
   vellore:"Vellore",katpadi:"Katpadi",gudiyatham:"Gudiyatham",ranipet:"Ranipet",
@@ -1177,7 +1178,7 @@ async function buildDynamicSitemap(env,request){
   // Keep the sitemap within Google's 50,000-URL protocol limit, including
   // static pages, locality pages, approved properties and published guides.
   const MAX_URLS=50000;
-  const PROPERTY_LIMIT=48975; // reserves room for 13 static + 12 locality + 1,000 guides
+  const PROPERTY_LIMIT=48972; // reserves room for 16 static + 12 locality + 1,000 guides
   const rows=[];
   for(let offset=0;offset<PROPERTY_LIMIT;offset+=1000){
     const limit=Math.min(1000,PROPERTY_LIMIT-offset);
@@ -1285,6 +1286,108 @@ async function renderVideosSeo(assetsResponse){
   html=pattern.test(html)?html.replace(pattern,tag):html.replace("</head>",tag+"\n</head>");
   html=html.replace("</head>",'<script id="mrsa-blog-jsonld" type="application/ld+json">'+safeJsonLd(data)+'</script>\n</head>');
   return new Response(html,{status:200,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"public, max-age=60, s-maxage=300","X-Robots-Tag":"index, follow","X-MrSa-SEO":"videos-metadata"}});
+}
+
+const STATIC_PAGE_SEO = {
+  "/properties": {
+    title: "Plots & Properties for Sale in Vellore | MrSa Properties",
+    description: "Browse admin-approved plots, land, houses, villas, apartments and commercial properties for sale across Vellore and nearby Tamil Nadu towns. Compare locations and enquire with MrSa Properties."
+  },
+  "/loan-assistance": {
+    title: "Property Loan Assistance in Vellore | MrSa Properties",
+    description: "Explore property loan assistance and share your home or land finance requirement with MrSa Properties. Loan eligibility, terms and approval are decided by the lender."
+  },
+  "/careers": {
+    title: "Careers in Real Estate in Vellore | MrSa Properties",
+    description: "Explore career opportunities with MrSa Properties in property consulting, digital marketing, operations and customer support across the Vellore region."
+  },
+  "/disclaimer": {
+    title: "Website Disclaimer | MrSa Properties",
+    description: "Read the MrSa Properties website disclaimer covering property listing information, independent verification, third-party details and the limits of general property guidance."
+  },
+  "/privacy-policy": {
+    title: "Privacy Policy | MrSa Properties",
+    description: "Read how MrSa Properties handles website visitor information, property enquiries, account details and personal data when you use our property platform."
+  },
+  "/terms-and-conditions": {
+    title: "Terms and Conditions | MrSa Properties",
+    description: "Review the terms and conditions for browsing property listings, creating an account, submitting enquiries and using the MrSa Properties website."
+  },
+  "/pricing-policy": {
+    title: "Pricing Policy | MrSa Properties",
+    description: "Understand the MrSa Properties pricing policy and how property prices, listing details and any applicable third-party charges should be confirmed."
+  },
+  "/refund-policy": {
+    title: "Refund Policy | MrSa Properties",
+    description: "Read the MrSa Properties refund policy and the applicable terms for any eligible services or payments made through the platform."
+  },
+  "/contact": {
+    title: "Contact MrSa Properties | Vellore Property Guidance",
+    description: "Contact MrSa Properties for help exploring plots, land and homes across Vellore and nearby towns. Share your location, property type and budget to make an enquiry."
+  },
+  "/buyer-safety": {
+    title: "Property Buyer Safety Checklist | MrSa Properties",
+    description: "Use the MrSa Properties buyer safety checklist to understand title, Patta, Chitta, EC, survey, FMB, approvals and access checks before purchasing land or property."
+  },
+  "/locality-prices": {
+    title: "Property Dashboard | Locality & City Listings | MrSa Properties",
+    description: "Explore the MrSa Properties dashboard for approved property listings, locality and city information, and available plot prices across Vellore and nearby towns."
+  },
+  "/channel-partners": {
+    title: "Real Estate Channel Partner Network | MrSa Properties",
+    description: "Learn about the MrSa Properties channel partner network for builders, developers, landowners and property professionals working across Vellore and nearby towns."
+  },
+  "/agent-network": {
+    title: "Become a MrSa Property Advisor | Vellore",
+    description: "Join the MrSa Property Advisor network to connect local buyers and sellers, share approved property opportunities and support property enquiries across the Vellore region."
+  }
+};
+
+function renderStaticPageSeo(assetsResponse,path){
+  const page=STATIC_PAGE_SEO[path];
+  if(!page) return assetsResponse;
+  const canonical=SITE_ORIGIN+path;
+  const data={
+    "@context":"https://schema.org",
+    "@type":"WebPage",
+    "@id":canonical+"#webpage",
+    "url":canonical,
+    "name":page.title,
+    "description":page.description,
+    "inLanguage":"en-IN",
+    "publisher":{"@id":SITE_ORIGIN+"/#organization"}
+  };
+  const breadcrumbs={
+    "@context":"https://schema.org",
+    "@type":"BreadcrumbList",
+    "itemListElement":[
+      {"@type":"ListItem","position":1,"name":"Home","item":SITE_ORIGIN+"/"},
+      {"@type":"ListItem","position":2,"name":page.title,"item":canonical}
+    ]
+  };
+  return assetsResponse.text().then(source=>{
+    let html=source.replace(/<title>[^]*?<\\/title>/i,"<title>"+escapeHtml(page.title)+"</title>");
+    html=replaceMeta(html,"description",page.description);
+    html=replaceMeta(html,"robots","index,follow");
+    html=replaceMeta(html,"og:site_name","MrSa Properties");
+    html=replaceMeta(html,"og:url",canonical);
+    html=replaceMeta(html,"og:title",page.title);
+    html=replaceMeta(html,"og:description",page.description);
+    html=replaceMeta(html,"og:type","website");
+    html=replaceMeta(html,"twitter:card","summary_large_image");
+    html=replaceMeta(html,"twitter:title",page.title);
+    html=replaceMeta(html,"twitter:description",page.description);
+    const canonicalPattern=/<link\\b(?=[^>]*\\brel\\s*=\\s*(['"])canonical\\1)[^>]*>/i;
+    const canonicalTag='<link rel="canonical" href="'+escapeHtml(canonical)+'">';
+    html=canonicalPattern.test(html)?html.replace(canonicalPattern,canonicalTag):html.replace("</head>",canonicalTag+"\\n</head>");
+    html=html.replace("</head>",'<script id="mrsa-static-page-jsonld" type="application/ld+json">'+safeJsonLd(data)+'</script>\\n<script type="application/ld+json">'+safeJsonLd(breadcrumbs)+'</script>\\n</head>');
+    return new Response(html,{status:200,headers:{
+      "Content-Type":"text/html; charset=utf-8",
+      "Cache-Control":"public, max-age=60, s-maxage=300",
+      "X-Robots-Tag":"index, follow",
+      "X-MrSa-SEO":"static-page-metadata"
+    }});
+  });
 }
 
 async function renderPropertySeo(request,env,assetsResponse,id){
@@ -1757,6 +1860,11 @@ export default {
       }
     }
     const notFoundHeaders={"Content-Type":"text/plain; charset=utf-8","X-Robots-Tag":"noindex, nofollow"};
+    if(request.method==="GET"&&STATIC_PAGE_SEO[url.pathname]){
+      const assetsResponse=await env.ASSETS.fetch(request);
+      if(!assetsResponse.ok) return assetsResponse;
+      return renderStaticPageSeo(assetsResponse,url.pathname);
+    }
     if(request.method==="GET"&&url.pathname==="/videos"){
       const assetsResponse=await env.ASSETS.fetch(request);
       if(!assetsResponse.ok) return assetsResponse;
