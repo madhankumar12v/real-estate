@@ -488,7 +488,7 @@ export default function App(){
   }
   const page=pages[location.pathname]
   if(!page)return
-  const canonical=window.location.origin+(location.pathname==="/"?"":location.pathname)
+  const canonical=window.location.origin+(location.pathname==="/"?"/":location.pathname)
   document.title=page.title
   const setMeta=(selector,attribute,key,value)=>{
    let node=document.head.querySelector(selector)
