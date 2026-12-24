@@ -469,6 +469,47 @@ export default function App(){
  const [user,setUser]=useState(null),[profile,setProfile]=useState(null),[ready,setReady]=useState(false)
  const navigate=useNavigate()
  const location=useLocation()
+ useEffect(()=>{
+  const pages={
+   "/":{title:"Plots & Properties for Sale in Vellore | MrSa Properties",description:"Find plots and properties for sale in Vellore, Katpadi, Gudiyatham, Ranipet and nearby Tamil Nadu towns. Browse reviewed land, homes and commercial listings with MrSa Properties, Your Local Property Guide."},
+   "/properties":{title:"Available Plots & Properties in Vellore | MrSa Properties",description:"Browse admin-approved plots, land, houses, villas, apartments and commercial properties for sale across Vellore and nearby Tamil Nadu towns. Compare locations and enquire with MrSa Properties."},
+   "/videos":{title:"Property Videos | MrSa Properties",description:"Watch property walkthroughs, plot updates and real-estate videos from MrSa Properties, Your Local Property Guide, across Vellore and nearby towns."},
+   "/loan-assistance":{title:"Property Loan Assistance in Vellore | MrSa Properties",description:"Explore property loan assistance and share your home or land finance requirement with MrSa Properties. Loan eligibility, terms and approval are decided by the lender."},
+   "/careers":{title:"Careers in Real Estate in Vellore | MrSa Properties",description:"Explore career opportunities with MrSa Properties in property consulting, digital marketing, operations and customer support across the Vellore region."},
+   "/disclaimer":{title:"Website Disclaimer | MrSa Properties",description:"Read the MrSa Properties website disclaimer covering property listing information, independent verification, third-party details and the limits of general property guidance."},
+   "/privacy-policy":{title:"Privacy Policy | MrSa Properties",description:"Read how MrSa Properties handles website visitor information, property enquiries, account details and personal data when you use our property platform."},
+   "/terms-and-conditions":{title:"Terms and Conditions | MrSa Properties",description:"Review the terms and conditions for browsing property listings, creating an account, submitting enquiries and using the MrSa Properties website."},
+   "/pricing-policy":{title:"Pricing Policy | MrSa Properties",description:"Understand the MrSa Properties pricing policy and how property prices, listing details and any applicable third-party charges should be confirmed."},
+   "/refund-policy":{title:"Refund Policy | MrSa Properties",description:"Read the MrSa Properties refund policy and the applicable terms for any eligible services or payments made through the platform."},
+   "/contact":{title:"Contact MrSa Properties | Vellore Property Guidance",description:"Contact MrSa Properties for help exploring plots, land and homes across Vellore and nearby towns. Share your location, property type and budget to make an enquiry."},
+   "/buyer-safety":{title:"Property Buyer Safety Checklist | MrSa Properties",description:"Use the MrSa Properties buyer safety checklist to understand title, Patta, Chitta, EC, survey, FMB, approvals and access checks before purchasing land or property."},
+   "/locality-prices":{title:"Property Dashboard | Locality & City Listings | MrSa Properties",description:"Explore the MrSa Properties dashboard for approved property listings, locality and city information, and available plot prices across Vellore and nearby towns."},
+   "/channel-partners":{title:"Real Estate Channel Partner Network | MrSa Properties",description:"Learn about the MrSa Properties channel partner network for builders, developers, landowners and property professionals working across Vellore and nearby towns."},
+   "/agent-network":{title:"Become a MrSa Property Advisor | Vellore",description:"Join the MrSa Property Advisor network to connect local buyers and sellers, share approved property opportunities and support property enquiries across the Vellore region."}
+  }
+  const page=pages[location.pathname]
+  if(!page)return
+  const canonical=window.location.origin+(location.pathname==="/"?"/":location.pathname)
+  document.title=page.title
+  const setMeta=(selector,attribute,key,value)=>{
+   let node=document.head.querySelector(selector)
+   if(!node){node=document.createElement("meta");node.setAttribute(attribute,key);document.head.appendChild(node)}
+   node.setAttribute("content",value)
+  }
+  setMeta('meta[name="description"]',"name","description",page.description)
+  setMeta('meta[name="robots"]',"name","robots","index,follow")
+  setMeta('meta[property="og:site_name"]',"property","og:site_name","MrSa Properties")
+  setMeta('meta[property="og:url"]',"property","og:url",canonical)
+  setMeta('meta[property="og:title"]',"property","og:title",page.title)
+  setMeta('meta[property="og:description"]',"property","og:description",page.description)
+  setMeta('meta[property="og:type"]',"property","og:type","website")
+  setMeta('meta[name="twitter:card"]',"name","twitter:card","summary_large_image")
+  setMeta('meta[name="twitter:title"]',"name","twitter:title",page.title)
+  setMeta('meta[name="twitter:description"]',"name","twitter:description",page.description)
+  let canonicalNode=document.head.querySelector('link[rel="canonical"]')
+  if(!canonicalNode){canonicalNode=document.createElement("link");canonicalNode.rel="canonical";document.head.appendChild(canonicalNode)}
+  canonicalNode.href=canonical
+ },[location.pathname])
  const refresh=async(session)=>{setReady(false);const u=session?.user||null;setUser(u);if(u&&supabase){const {data}=await supabase.from('profiles').select('*').eq('id',u.id).single();setProfile(data||null)}else setProfile(null);setReady(true)}
  useEffect(()=>{if(!supabase){setReady(true);return}supabase.auth.getSession().then(({data})=>refresh(data.session));const {data:{subscription}}=supabase.auth.onAuthStateChange((_e,s)=>{setTimeout(()=>refresh(s),0)});return()=>subscription.unsubscribe()},[])
  useEffect(()=>{
