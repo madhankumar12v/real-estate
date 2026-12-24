@@ -1290,7 +1290,7 @@ async function renderVideosSeo(assetsResponse){
 
 const STATIC_PAGE_SEO = {
   "/properties": {
-    title: "Plots & Properties for Sale in Vellore | MrSa Properties",
+    title: "Available Plots & Properties in Vellore | MrSa Properties",
     description: "Browse admin-approved plots, land, houses, villas, apartments and commercial properties for sale across Vellore and nearby Tamil Nadu towns. Compare locations and enquire with MrSa Properties."
   },
   "/loan-assistance": {
