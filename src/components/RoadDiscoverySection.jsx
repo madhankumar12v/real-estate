@@ -23,7 +23,7 @@ export default function LocalityPriceDirectory() {
   ), [listingRows])
 
   useEffect(() => {
-    document.title = 'Property Price Dashboard | MrSa Properties'
+    document.title = 'Property Dashboard | MrSa Properties'
     const description = 'Explore approved properties across Vellore and nearby cities. Compare prices per sq.ft., locations and property details in the MrSa Properties dashboard.'
     let meta = document.querySelector('meta[name="description"]')
     if (!meta) { meta = document.createElement('meta'); meta.name = 'description'; document.head.appendChild(meta) }
@@ -109,11 +109,11 @@ export default function LocalityPriceDirectory() {
   return (
     <section className="section page-section locality-price-directory" aria-labelledby="locality-price-title">
       <nav className="locality-breadcrumb" aria-label="Breadcrumb">
-        <Link to="/">Home</Link><span aria-hidden="true">/</span><span aria-current="page">Property Prices</span>
+        <Link to="/">Home</Link><span aria-hidden="true">/</span><span aria-current="page">Property Dashboard</span>
       </nav>
       <div className="locality-price-intro">
         <span className="eyebrow"><MapPin size={14}/> MRSA PROPERTIES · YOUR LOCAL PROPERTY GUIDE</span>
-        <h1 id="locality-price-title">Property Price Dashboard</h1>
+        <h1 id="locality-price-title">Property Dashboard</h1>
         <p>Explore approved properties across cities, compare prices per sq.ft., and find the right location. The list is sorted from lowest to highest price by default.</p>
       </div>
       {!loading && !loadError && availablePlots.length > 0 && (

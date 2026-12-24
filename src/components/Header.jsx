@@ -18,7 +18,7 @@ export default function Header({user, profile, onSignOut}) {
   </button>
   <nav id="site-navigation" className={open?'nav-open':''}>
    <NavLink to="/properties" onClick={closeMenu}><House size={16}/> Properties</NavLink>
-   <NavLink to="/locality-prices" onClick={closeMenu}><MapPin size={16}/> Property Prices</NavLink>
+   <NavLink to="/locality-prices" onClick={closeMenu}><MapPin size={16}/> Property Dashboard</NavLink>
    <NavLink to="/saved" onClick={closeMenu}><Heart size={16}/> Saved</NavLink>
    <NavLink to="/videos" onClick={closeMenu}><Youtube size={16}/> Videos</NavLink>
    <NavLink to="/loan-assistance" onClick={closeMenu}><Banknote size={16}/> Loan Assistance</NavLink>
