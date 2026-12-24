@@ -472,7 +472,7 @@ export default function App(){
  useEffect(()=>{
   const pages={
    "/":{title:"Plots & Properties for Sale in Vellore | MrSa Properties",description:"Find plots and properties for sale in Vellore, Katpadi, Gudiyatham, Ranipet and nearby Tamil Nadu towns. Browse reviewed land, homes and commercial listings with MrSa Properties, Your Local Property Guide."},
-   "/properties":{title:"Plots & Properties for Sale in Vellore | MrSa Properties",description:"Browse admin-approved plots, land, houses, villas, apartments and commercial properties for sale across Vellore and nearby Tamil Nadu towns. Compare locations and enquire with MrSa Properties."},
+   "/properties":{title:"Available Plots & Properties in Vellore | MrSa Properties",description:"Browse admin-approved plots, land, houses, villas, apartments and commercial properties for sale across Vellore and nearby Tamil Nadu towns. Compare locations and enquire with MrSa Properties."},
    "/videos":{title:"Property Videos | MrSa Properties",description:"Watch property walkthroughs, plot updates and real-estate videos from MrSa Properties, Your Local Property Guide, across Vellore and nearby towns."},
    "/loan-assistance":{title:"Property Loan Assistance in Vellore | MrSa Properties",description:"Explore property loan assistance and share your home or land finance requirement with MrSa Properties. Loan eligibility, terms and approval are decided by the lender."},
    "/careers":{title:"Careers in Real Estate in Vellore | MrSa Properties",description:"Explore career opportunities with MrSa Properties in property consulting, digital marketing, operations and customer support across the Vellore region."},
