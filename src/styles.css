@@ -2707,7 +2707,7 @@ footer{
   grid-template-areas:
     "brand disclaimer"
     "tagline disclaimer"
-    "social social"
+    "channel channel"\n    "social social"
     "policies policies"
     "copyright copyright"!important;
   column-gap:32px!important;
