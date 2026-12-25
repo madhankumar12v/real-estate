@@ -9,16 +9,17 @@ export default function Header({user, profile, onSignOut}) {
  const isAgent=['admin','agent'].includes(profile?.role)
  const isPartner=['admin','partner'].includes(profile?.role)
  const [announcementVisible,setAnnouncementVisible]=useState(()=>{try{return window.sessionStorage.getItem('mrsa_promo_dismissed')!=='1'}catch{return true}});
- return <>{announcementVisible&&<aside className="promo-announcement" aria-label="Limited-period property offer">
+ return <>{announcementVisible&&<aside className="promo-announcement" aria-label="Property offers">
   <div className="promo-announcement-inner">
-   <p><strong>🔥 Limited-Period Property Offers</strong><span>EMI assistance available*</span></p>
-   <div className="promo-announcement-actions">
-    <a className="promo-call" href="tel:8838037689">Call Now · 88380 37689</a>
-    <a className="promo-whatsapp" href="https://wa.me/918838037689?text=Hello%20MrSa%20Properties%2C%20I%20would%20like%20to%20know%20about%20the%20limited-period%20property%20offers%20and%20EMI%20assistance." target="_blank" rel="noopener noreferrer">WhatsApp Enquiry</a>
+   <div className="promo-marquee">
+    <div className="promo-marquee-track">
+     <p className="promo-marquee-copy">🔥 Plots starting at ₹3 Lakhs! <span>|</span> 🏡 Limited-period property offers <span>|</span> 💰 EMI assistance available* <span>|</span> 📞 <a href="tel:8838037689">Call: 88380 37689</a> <span>|</span> 💬 <a href="https://wa.me/918838037689?text=Hello%20MrSa%20Properties%2C%20I%20would%20like%20to%20know%20about%20plots%20starting%20at%203%20lakhs." target="_blank" rel="noopener noreferrer">WhatsApp now →</a></p>
+     <p className="promo-marquee-copy" aria-hidden="true">🔥 Plots starting at ₹3 Lakhs! <span>|</span> 🏡 Limited-period property offers <span>|</span> 💰 EMI assistance available* <span>|</span> 📞 Call: 88380 37689 <span>|</span> 💬 WhatsApp now →</p>
+    </div>
    </div>
    <button className="promo-dismiss" type="button" aria-label="Dismiss promotion" onClick={()=>{setAnnouncementVisible(false);try{window.sessionStorage.setItem('mrsa_promo_dismissed','1')}catch{}}}>×</button>
   </div>
-  <small>*EMI eligibility and terms are subject to lender approval. Price and availability vary by property.</small>
+  <small>*Prices and availability vary by property. EMI subject to lender approval.</small>
  </aside>}<header className="topbar">
   <Link className="brand" to="/" onClick={closeMenu}>
    <img className="brand-logo" src="/mrsa-logo.png" alt="MrSa Properties" />

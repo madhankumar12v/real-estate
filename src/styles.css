@@ -3051,3 +3051,28 @@ footer>span{grid-area:copyright!important;justify-self:stretch!important;margin:
  .promo-announcement-actions{width:100%}
  .promo-announcement-actions a{flex:1}
 }
+
+/* Updated single-line promotional announcement with static mobile layout. */
+.promo-announcement{padding:7px max(calc((100% - 1240px)/2),5%)}
+.promo-announcement-inner{display:flex;align-items:center;gap:12px;min-width:0}
+.promo-marquee{flex:1;min-width:0;overflow:hidden}
+.promo-marquee-track{display:flex;align-items:center;width:max-content;animation:mrsa-promo-scroll 32s linear infinite}
+.promo-marquee-copy{display:flex;align-items:center;gap:13px;flex:0 0 auto;margin:0;padding-right:48px;color:#fff;font-size:12px;line-height:1.5;white-space:nowrap}
+.promo-marquee-copy span{color:#d9bd7a}
+.promo-marquee-copy a{color:#f2d48d;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.promo-marquee-copy a:hover{color:#fff}
+.promo-announcement-inner:hover .promo-marquee-track{animation-play-state:paused}
+@keyframes mrsa-promo-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(max-width:760px){
+ .promo-announcement{padding:8px 12px}
+ .promo-announcement-inner{gap:7px;align-items:flex-start;padding-right:24px}
+ .promo-marquee{overflow:visible}
+ .promo-marquee-track{display:block;width:auto;animation:none}
+ .promo-marquee-copy{display:block;padding:0;white-space:normal;font-size:11px;line-height:1.55}
+ .promo-marquee-copy[aria-hidden="true"]{display:none}
+ .promo-marquee-copy span{padding:0 3px}
+ .promo-announcement-inner:hover .promo-marquee-track{animation:none}
+ .promo-dismiss{position:absolute;right:7px;top:6px}
+ .promo-announcement>small{font-size:9px;line-height:1.3}
+}
+@media(prefers-reduced-motion:reduce){.promo-marquee-track{animation:none}}
