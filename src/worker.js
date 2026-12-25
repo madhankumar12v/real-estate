@@ -846,7 +846,7 @@ async function runDailyContentAutomation(env){
 
 async function getPublicYouTubeVideos(env,pageToken=""){
   const accessToken=await youtubeAccessToken(env);
-  const channelData=await youtubeApi(accessToken,"channels",{part:"snippet,contentDetails",mine:"true"});
+  const channelData=await youtubeApi(accessToken,"channels",{part:"snippet,contentDetails",forHandle:"@mrsa_wealth_properties"});
   const channel=channelData.items?.[0];
   if(!channel) throw new Error("The connected Google account does not have an accessible YouTube channel.");
   const configuredChannel=String(env.YOUTUBE_CHANNEL_ID||"").trim();
