@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
-import { MapPin, Activity, Youtube, PlusCircle, LayoutDashboard, LogIn, LogOut, Menu, X, Heart, Users, Handshake, Banknote, House, Briefcase, Share2, BookOpen, ChevronDown } from 'lucide-react'
+import { MapPin, Activity, Youtube, PlusCircle, LayoutDashboard, LogIn, LogOut, Menu, X, Heart, Users, Handshake, Banknote, House, Briefcase, Share2, BookOpen, ChevronDown, MessageCircle } from 'lucide-react'
 import { useState } from 'react'
 
 export default function Header({user, profile, onSignOut}) {
@@ -66,7 +66,7 @@ export default function Header({user, profile, onSignOut}) {
     </div>
    </details>}
   </nav>
-  <div className="nav-actions">
+  <div className="nav-actions">\n   <a className="nav-channel-cta" href="https://whatsapp.com/channel/0029VbAHssg1Hsq3SeGz9Q04" target="_blank" rel="noopener noreferrer" aria-label="Follow MrSa Properties Updates on WhatsApp"><MessageCircle size={16}/> <span>WhatsApp Channel</span></a>
    {user?<><span className="userlabel">{user.email}</span><button className="btn btn-ghost" onClick={onSignOut}><LogOut size={16}/> Logout</button></>:<Link className="btn btn-primary" to="/login"><LogIn size={16}/> Login / Register</Link>}
   </div>
  </header></>
