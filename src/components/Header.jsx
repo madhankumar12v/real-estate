@@ -67,7 +67,6 @@ export default function Header({user, profile, onSignOut}) {
    </details>}
   </nav>
   <div className="nav-actions">
-   <a className="nav-channel-cta" href="https://whatsapp.com/channel/0029VbAHssg1Hsq3SeGz9Q04" target="_blank" rel="noopener noreferrer" aria-label="Follow MrSa Properties Updates on WhatsApp"><MessageCircle size={16}/> <span>WhatsApp Channel</span></a>
    {user?<><span className="userlabel">{user.email}</span><button className="btn btn-ghost" onClick={onSignOut}><LogOut size={16}/> Logout</button></>:<Link className="btn btn-primary" to="/login"><LogIn size={16}/> Login / Register</Link>}
   </div>
  </header></>
