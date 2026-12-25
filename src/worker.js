@@ -853,7 +853,9 @@ async function getPublicYouTubeVideos(env,pageToken=""){
   if(configuredChannel&&configuredChannel!==channel.id) throw new Error("The connected YouTube channel does not match the configured MrSa channel.");
   const uploadsPlaylist=channel.contentDetails?.relatedPlaylists?.uploads;
   if(!uploadsPlaylist) throw new Error("The MrSa YouTube uploads playlist could not be found.");
-  const playlistParams={part:"snippet,contentDetails",playlistId:uploadsPlaylist,maxResults:24};
+  // Scan the maximum first page so recent private/unlisted uploads do not
+  // hide the newest public videos from the website.
+  const playlistParams={part:"snippet,contentDetails",playlistId:uploadsPlaylist,maxResults:50};
   if(pageToken) playlistParams.pageToken=pageToken;
   const playlist=await youtubeApi(accessToken,"playlistItems",playlistParams);
   const ids=(playlist.items||[]).map(item=>item.contentDetails?.videoId||item.snippet?.resourceId?.videoId).filter(Boolean);
@@ -866,7 +868,9 @@ async function getPublicYouTubeVideos(env,pageToken=""){
     description:item.snippet?.description||"",
     publishedAt:item.snippet?.publishedAt||null,
     thumbnailUrl:item.snippet?.thumbnails?.maxres?.url||item.snippet?.thumbnails?.standard?.url||item.snippet?.thumbnails?.high?.url||item.snippet?.thumbnails?.medium?.url||""
-  })).filter(item=>item.thumbnailUrl);
+  })).filter(item=>item.thumbnailUrl)
+    // Always present the most recently published public video first.
+    .sort((a,b)=>Date.parse(b.publishedAt||0)-Date.parse(a.publishedAt||0));
   return {channel:{id:channel.id,title:channel.snippet?.title||"MrSa Wealth Properties"},videos,nextPageToken:playlist.nextPageToken||null};
 }
 
@@ -1827,7 +1831,7 @@ export default {
       try{
         const pageToken=String(url.searchParams.get("pageToken")||"").slice(0,512);
         const data=await getPublicYouTubeVideos(env,pageToken);
-        return new Response(JSON.stringify(data),{headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"public, max-age=300","X-Content-Type-Options":"nosniff"}});
+        return new Response(JSON.stringify(data),{headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"public, max-age=60","X-Content-Type-Options":"nosniff"}});
       }catch(error){
         return new Response(JSON.stringify({error:error?.message||"YouTube videos are temporarily unavailable."}),{status:503,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
       }
