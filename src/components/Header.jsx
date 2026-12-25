@@ -13,8 +13,8 @@ export default function Header({user, profile, onSignOut}) {
   <div className="promo-announcement-inner">
    <div className="promo-marquee">
     <div className="promo-marquee-track">
-     <p className="promo-marquee-copy">🔥 Plots starting at ₹3 Lakhs! <span>|</span> 🏡 Limited-period property offers <span>|</span> 💰 EMI assistance available* <span>|</span> 📞 <a href="tel:8838037689">Call: 88380 37689</a> <span>|</span> 💬 <a href="https://wa.me/918838037689?text=Hello%20MrSa%20Properties%2C%20I%20would%20like%20to%20know%20about%20plots%20starting%20at%203%20lakhs." target="_blank" rel="noopener noreferrer">WhatsApp now →</a></p>
-     <p className="promo-marquee-copy" aria-hidden="true">🔥 Plots starting at ₹3 Lakhs! <span>|</span> 🏡 Limited-period property offers <span>|</span> 💰 EMI assistance available* <span>|</span> 📞 Call: 88380 37689 <span>|</span> 💬 WhatsApp now →</p>
+     <p className="promo-marquee-copy">🔥 Plots starting at ₹3 Lakhs! <span>|</span> 🏡 Limited-period property offers <span>|</span> 💰 EMI assistance available* <span>|</span> 📞 <a href="tel:8838037689">Call: 88380 37689</a> <span>|</span> 💬 <a href="https://wa.me/918838037689?text=Hello%20MrSa%20Properties%2C%20I%20would%20like%20to%20know%20about%20plots%20starting%20at%203%20lakhs." target="_blank" rel="noopener noreferrer">WhatsApp Enquiry →</a> <span>|</span> <a href="https://whatsapp.com/channel/0029VbAHssg1Hsq3SeGz9Q04" target="_blank" rel="noopener noreferrer" aria-label="Follow MrSa Properties Updates WhatsApp Channel">Follow our WhatsApp Channel →</a></p>
+     <p className="promo-marquee-copy" aria-hidden="true">🔥 Plots starting at ₹3 Lakhs! <span>|</span> 🏡 Limited-period property offers <span>|</span> 💰 EMI assistance available* <span>|</span> 📞 Call: 88380 37689 <span>|</span> 💬 WhatsApp Enquiry → <span>|</span> Follow our WhatsApp Channel →</p>
     </div>
    </div>
    <button className="promo-dismiss" type="button" aria-label="Dismiss promotion" onClick={()=>{setAnnouncementVisible(false);try{window.sessionStorage.setItem('mrsa_promo_dismissed','1')}catch{}}}>×</button>
