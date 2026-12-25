@@ -3021,3 +3021,33 @@ footer>span{grid-area:copyright!important;justify-self:stretch!important;margin:
   .customer-feedback-grid{grid-template-columns:1fr!important;gap:10px!important}
   .customer-feedback-card{min-height:0!important;height:auto;padding:14px!important}
 }
+
+
+/* Compact MrSa promotional announcement bar */
+.promo-announcement{position:relative;z-index:11;background:#173f32;color:#fff;padding:8px max(calc((100% - 1240px)/2),5%);border-bottom:1px solid #d2ad5c}
+.promo-announcement-inner{display:flex;align-items:center;justify-content:center;gap:14px;min-width:0}
+.promo-announcement-inner>p{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:0;min-width:0;font-size:12px;line-height:1.35}
+.promo-announcement-inner>p strong{color:#f2d48d;font-weight:700}
+.promo-announcement-inner>p span{color:#fff}
+.promo-announcement-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.promo-announcement-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:6px 11px;border-radius:7px;font-size:11px;font-weight:700;white-space:nowrap}
+.promo-call{background:#f0d18a;color:#18372c}
+.promo-whatsapp{background:#fff;color:#176b4a}
+.promo-dismiss{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;padding:0;border:1px solid #ffffff55;border-radius:50%;background:transparent;color:#fff;font-size:21px;line-height:1}
+.promo-dismiss:hover{background:#ffffff18}
+.promo-dismiss:focus-visible,.promo-announcement-actions a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.promo-announcement>small{display:block;margin:3px auto 0;text-align:center;color:#e4e9e5;font-size:9px;line-height:1.25}
+@media(max-width:760px){
+ .promo-announcement{padding:8px 12px}
+ .promo-announcement-inner{gap:8px;flex-wrap:wrap;padding-right:25px}
+ .promo-announcement-inner>p{width:100%;gap:5px 9px;font-size:11px}
+ .promo-announcement-actions{gap:7px}
+ .promo-announcement-actions a{min-height:34px;padding:7px 10px;font-size:10px}
+ .promo-dismiss{position:absolute;right:8px;top:7px}
+ .promo-announcement>small{font-size:9px}
+}
+@media(max-width:360px){
+ .promo-announcement-inner>p{font-size:10px}
+ .promo-announcement-actions{width:100%}
+ .promo-announcement-actions a{flex:1}
+}
