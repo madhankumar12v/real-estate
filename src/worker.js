@@ -199,7 +199,17 @@ async function getEligibleAutoPropertyIds(env,listingIds){
 }
 
 async function ensureBlogSocialImage(env,post){
-  if(post.image_url&&/^https:\/\//i.test(post.image_url))return post.image_url;
+  if(post.image_url&&/^https:\/\//i.test(post.image_url)){
+    try{
+      const existingUrl=new URL(post.image_url);
+      const supabaseHost=new URL(env.SUPABASE_URL).hostname;
+      const publicSiteHost=new URL(SITE_ORIGIN).hostname;
+      if(existingUrl.protocol==="https:"&&(existingUrl.hostname===supabaseHost||existingUrl.hostname===publicSiteHost)){
+        const existingCheck=await fetch(existingUrl.toString(),{method:"HEAD"});
+        if(existingCheck.ok&&(existingCheck.headers.get("content-type")||"").toLowerCase().startsWith("image/"))return existingUrl.toString();
+      }
+    }catch{}
+  }
   if(!env.AI||typeof env.AI.run!=="function")throw new Error("Cloudflare Workers AI is not available to generate the Instagram guide image. Check the AI binding and redeploy.");
   const articleRows=await serviceRequest(env,"blog_articles?select=title,slug,category,excerpt&id=eq."+encodeURIComponent(post.article_id)+"&limit=1");
   const article=articleRows?.[0];
@@ -924,8 +934,8 @@ async function handleApi(request,env){
   }
   if(request.method==="POST"&&path==="/api/social-automation/sync-published-guides"){
     if(!env.SUPABASE_SERVICE_ROLE_KEY) throw new HttpError("Blog publishing service role is not configured.",503);
-    // Reconcile missing Facebook queue rows only. This endpoint never publishes,
-    // retries failed records, or changes existing publishing history.
+    // Reconcile missing Facebook and Instagram queue rows. This endpoint never
+    // publishes immediately; successful posts and historical archive rows are preserved.
     const sync=await enqueuePublishedBlogArticles(env);
     return json({success:true,scanned:sync.scanned,queued:sync.queued,queuedOnly:true,historyPreserved:true});
   }
