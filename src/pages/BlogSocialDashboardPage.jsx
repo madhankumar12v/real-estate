@@ -12,17 +12,19 @@ export default function BlogSocialDashboardPage() {
   const [error,setError] = useState('')
   const [syncing,setSyncing] = useState(false)
   const [syncMessage,setSyncMessage] = useState('')
+  const [refreshMessage,setRefreshMessage] = useState('')
   const loadHistory = useCallback(async () => {
-    setLoading(true); setError('')
+    setLoading(true); setError(''); setRefreshMessage('')
     try {
       const {data,error:sessionError} = await supabase.auth.getSession()
       if(sessionError) throw sessionError
       if(!data.session?.access_token) throw new Error('Your login session has expired. Please sign in again.')
-      const response = await fetch('/api/social-automation/blog-history',{headers:{Authorization:'Bearer '+data.session.access_token}})
+      const response = await fetch('/api/social-automation/blog-history',{headers:{Authorization:'Bearer '+data.session.access_token},cache:'no-store'})
       const result = await response.json().catch(()=>({}))
       if(!response.ok) throw new Error(result.error || 'Unable to load blog publishing history.')
       setPosts(Array.isArray(result.posts)?result.posts:[])
-    } catch (err) { setError(err.message || 'Unable to load blog publishing history.') }
+      setRefreshMessage(`History refreshed successfully · ${new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata'})} IST`)
+    } catch (err) { setError(err.message || 'Unable to load blog publishing history.'); setRefreshMessage('') }
     finally { setLoading(false) }
   },[])
   const syncPublishedGuides = useCallback(async () => {
@@ -64,10 +66,11 @@ export default function BlogSocialDashboardPage() {
       <div className="blog-social-panel-heading"><div><span className="eyebrow">FACEBOOK & INSTAGRAM</span><h2>Publishing history</h2><p>Every social publishing record for blog articles, including status and timestamps.</p></div>
         <div className="blog-social-actions">
           <button className="btn btn-outline" onClick={syncPublishedGuides} disabled={syncing||loading}><BookOpen size={15}/>{syncing?'Syncing…':'Sync Published Guides'}</button>
-          <button className="btn btn-outline" onClick={loadHistory} disabled={loading||syncing}><RefreshCw size={15}/>{loading?'Refreshing…':'Refresh history'}</button>
+          <button type="button" className="btn btn-outline" onClick={() => { void loadHistory() }} disabled={loading||syncing} aria-label="Refresh publishing history"><RefreshCw size={15}/><span>{loading?'Refreshing…':'Refresh history'}</span></button>
         </div>
       </div>
       {syncMessage && <div className="blog-social-sync-message" role="status">{syncMessage}</div>}
+      {refreshMessage && <div className="blog-social-refresh-message" role="status">{refreshMessage}</div>}
       {error && <div className="instagram-publishing-error" role="alert">{error}</div>}
       {loading && posts.length===0 ? <p className="blog-social-empty">Loading publishing history…</p> : posts.length===0 && !error ? <div className="blog-social-empty"><BookOpen size={28}/><b>No blog publishing records yet</b><span>Newly published Property Guides will appear here when added to the social publishing queue.</span></div> : <div className="blog-social-list">
         {posts.map(post=><article className="blog-social-row" key={post.id}>
@@ -101,6 +104,7 @@ export default function BlogSocialDashboardPage() {
       .blog-social-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:15px}
       .blog-social-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
       .blog-social-sync-message{margin:0 0 14px;padding:11px 13px;border:1px solid #dcebe0;border-radius:10px;background:#f5faf6;color:#315f48;font-size:13px;line-height:1.5}
+      .blog-social-refresh-message{margin:0 0 14px;color:#52715d;font-size:12px;line-height:1.5}
       .blog-social-panel-heading h2{margin:5px 0;font-size:21px;color:#263d30}
       .blog-social-panel-heading p{margin:0;font-size:13px;color:#718078}
       .blog-social-list{display:grid;gap:10px}
