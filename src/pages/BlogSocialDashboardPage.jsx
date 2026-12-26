@@ -8,6 +8,7 @@ const statusLabel = value => String(value || 'unknown').replaceAll('_',' ')
 
 export default function BlogSocialDashboardPage() {
   const [posts,setPosts] = useState([])
+  const [articles,setArticles] = useState([])
   const [loading,setLoading] = useState(true)
   const [error,setError] = useState('')
   const [syncing,setSyncing] = useState(false)
@@ -23,6 +24,7 @@ export default function BlogSocialDashboardPage() {
       const result = await response.json().catch(()=>({}))
       if(!response.ok) throw new Error(result.error || 'Unable to load blog publishing history.')
       setPosts(Array.isArray(result.posts)?result.posts:[])
+      setArticles(Array.isArray(result.articles)?result.articles:[])
       setRefreshMessage(`History refreshed successfully · ${new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata'})} IST`)
     } catch (err) { setError(err.message || 'Unable to load blog publishing history.'); setRefreshMessage('') }
     finally { setLoading(false) }
@@ -62,6 +64,30 @@ export default function BlogSocialDashboardPage() {
       <article><span>Processing</span><b>{processing}</b></article>
       <article><span>Needs attention</span><b>{attention}</b></article>
     </div>
+    <section className="blog-social-panel blog-social-guides-panel">
+      <div className="blog-social-panel-heading"><div><span className="eyebrow">PUBLISHED PROPERTY GUIDES</span><h2>All published guides ({articles.length})</h2><p>Every published website guide appears here, with its latest Facebook and Instagram status shown separately.</p></div></div>
+      {loading && articles.length===0 ? <p className="blog-social-empty">Loading published guides…</p> : articles.length===0 && !error ? <div className="blog-social-empty"><BookOpen size={28}/><b>No published guides returned</b><span>Refresh the history to load published Property Guides.</span></div> : <div className="blog-social-guide-list">
+        {articles.map(article=>{
+          const articlePosts=posts.filter(post=>post.article_id===article.id);
+          const latestFor=platform=>articlePosts.filter(post=>post.platform===platform).sort((a,b)=>Date.parse(b.created_at||0)-Date.parse(a.created_at||0))[0];
+          const facebook=latestFor('facebook');
+          const instagram=latestFor('instagram');
+          const guideUrl='/blog/'+article.slug;
+          return <article className="blog-social-guide-row" key={article.id}>
+            <div className="blog-social-guide-title"><b>{article.title}</b><a href={guideUrl} target="_blank" rel="noreferrer">Open guide <ArrowRight size={13}/></a></div>
+            <div className="blog-social-guide-platforms">
+              {[{name:'Facebook',record:facebook,Icon:Facebook},{name:'Instagram',record:instagram,Icon:Instagram}].map(item=><div className="blog-social-guide-platform" key={item.name}>
+                <span className="blog-social-guide-platform-name"><item.Icon size={15}/>{item.name}</span>
+                <span className={'blog-social-badge state-'+String(item.record?.status||'not_queued').replace(/[^a-z_]/g,'')}>{item.record?statusLabel(item.record.status):'Not queued'}</span>
+                {item.record?.published_at && <small>Published: {dateLabel(item.record.published_at)}</small>}
+                {item.record?.last_error && <small className="blog-social-error">Issue: {item.record.last_error}</small>}
+                {!item.record && <small>No social record found</small>}
+              </div>)}
+            </div>
+          </article>
+        })}
+      </div>}
+    </section>
     <section className="blog-social-panel">
       <div className="blog-social-panel-heading"><div><span className="eyebrow">FACEBOOK & INSTAGRAM</span><h2>Publishing history</h2><p>Every social publishing record for blog articles, including status and timestamps.</p></div>
         <div className="blog-social-actions">
@@ -107,6 +133,17 @@ export default function BlogSocialDashboardPage() {
       .blog-social-refresh-message{margin:0 0 14px;color:#52715d;font-size:12px;line-height:1.5}
       .blog-social-panel-heading h2{margin:5px 0;font-size:21px;color:#263d30}
       .blog-social-panel-heading p{margin:0;font-size:13px;color:#718078}
+      .blog-social-guides-panel{margin-bottom:16px}
+      .blog-social-guide-list{display:grid;gap:9px}
+      .blog-social-guide-row{display:grid;gap:10px;padding:13px;border:1px solid #e8eee9;border-radius:11px;min-width:0}
+      .blog-social-guide-title{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+      .blog-social-guide-title>b{font-size:13px;line-height:1.45;color:#263d30;overflow-wrap:anywhere}
+      .blog-social-guide-title>a{display:flex;align-items:center;gap:4px;flex:0 0 auto;color:#315f48;text-decoration:none;font-size:11px;font-weight:650}
+      .blog-social-guide-platforms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+      .blog-social-guide-platform{display:grid;justify-items:start;align-content:start;gap:6px;padding:10px;border-radius:9px;background:#f8faf8;min-width:0}
+      .blog-social-guide-platform-name{display:flex;align-items:center;gap:6px;color:#52665a;font-size:11px;font-weight:700}
+      .blog-social-guide-platform small{font-size:10px;color:#77837b;overflow-wrap:anywhere}
+      .blog-social-badge.state-not_queued{background:#f1f3f2;color:#65736a}
       .blog-social-list{display:grid;gap:10px}
       .blog-social-row{display:flex;align-items:center;gap:13px;padding:14px;border:1px solid #e8eee9;border-radius:12px;min-width:0}
       .blog-social-row-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:11px;background:#f0f5f2;color:#315f48}
@@ -122,7 +159,7 @@ export default function BlogSocialDashboardPage() {
       .blog-social-error{color:#a34e42!important}.blog-social-scheduled{color:#315f9c!important;font-weight:700}
       .blog-social-empty{display:grid;justify-items:center;gap:8px;padding:34px 15px;text-align:center;color:#78857d;font-size:13px}
       .blog-social-empty b{color:#3a5545}.blog-social-empty span{max-width:440px;line-height:1.5}
-      @media(max-width:900px){.blog-social-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}\n      @media(max-width:700px){.blog-social-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.blog-social-panel{padding:14px}.blog-social-row{align-items:flex-start;flex-wrap:wrap}.blog-social-row-content{flex-basis:calc(100% - 60px)}.blog-social-row-status{flex-direction:row;justify-items:start;flex-wrap:wrap;margin-left:55px}}
+      @media(max-width:900px){.blog-social-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}\n      @media(max-width:700px){.blog-social-guide-platforms{grid-template-columns:1fr 1fr}.blog-social-guide-title{flex-wrap:wrap}.blog-social-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.blog-social-panel{padding:14px}.blog-social-row{align-items:flex-start;flex-wrap:wrap}.blog-social-row-content{flex-basis:calc(100% - 60px)}.blog-social-row-status{flex-direction:row;justify-items:start;flex-wrap:wrap;margin-left:55px}}
     `}</style>
   </section>
 }
