@@ -198,27 +198,77 @@ async function getEligibleAutoPropertyIds(env,listingIds){
   return new Set(approvedIds.filter(id=>photoIds.has(id)));
 }
 
+async function ensureBlogSocialImage(env,post){
+  if(post.image_url&&/^https:\/\//i.test(post.image_url))return post.image_url;
+  if(!env.AI||typeof env.AI.run!=="function")throw new Error("Cloudflare Workers AI is not available to generate the Instagram guide image. Check the AI binding and redeploy.");
+  const articleRows=await serviceRequest(env,"blog_articles?select=title,slug,category,excerpt&id=eq."+encodeURIComponent(post.article_id)+"&limit=1");
+  const article=articleRows?.[0];
+  if(!article)throw new Error("The published Property Guide could not be found for image generation.");
+  const title=String(article.title||"MrSa Property Guide").replace(/\s+/g," ").trim().slice(0,180);
+  const category=String(article.category||"Property Knowledge").replace(/\s+/g," ").trim().slice(0,80);
+  const prompt="Create a premium square 1:1 real-estate editorial social media graphic for MrSa Properties, a trusted local property guidance brand in Vellore, Tamil Nadu, India. Topic: "+title+". Category: "+category+". Use a sophisticated forest-green, warm-gold and ivory brand palette, polished realistic architectural/property photography, clean editorial composition, subtle gold framing and generous readable negative space. Include the exact brand wording 'MrSa Properties' and 'Your Local Property Guide' as a tasteful footer if legible. The image should visually explain the guide topic, look authentic to Tamil Nadu real estate, and must not contain fake logos, watermarks, phone numbers, invented property prices, or garbled small text.";
+  const generated=await env.AI.run("@cf/black-forest-labs/flux-1-schnell",{prompt,steps:4});
+  if(!generated||typeof generated.image!=="string"||!generated.image)throw new Error("Cloudflare AI did not return a generated image for this Property Guide.");
+  const binary=atob(generated.image);
+  const bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  if(bytes.length<1000||bytes[0]!==0xff||bytes[1]!==0xd8||bytes[2]!==0xff)throw new Error("Cloudflare AI returned an image that is not a valid JPEG.");
+  const serviceKey=String(env.SUPABASE_SERVICE_ROLE_KEY||"").trim();
+  if(!serviceKey)throw new Error("SUPABASE_SERVICE_ROLE_KEY is required to store the generated Instagram image.");
+  const storagePath="blog-social/"+encodeURIComponent(post.article_id)+".jpg";
+  const storageBase=env.SUPABASE_URL.replace(/\/$/,"");
+  const upload=await fetch(storageBase+"/storage/v1/object/property-images/"+storagePath,{
+    method:"POST",
+    headers:{"apikey":serviceKey,"Authorization":"Bearer "+serviceKey,"Content-Type":"image/jpeg","Cache-Control":"public, max-age=31536000","x-upsert":"true"},
+    body:bytes
+  });
+  if(!upload.ok){
+    const detail=await upload.text().catch(()=>"");
+    throw new Error("Could not save the generated guide image to Supabase Storage. Check that the public property-images bucket exists and permits service-role uploads. "+detail.slice(0,240));
+  }
+  const imageUrl=storageBase+"/storage/v1/object/public/property-images/"+storagePath;
+  const verify=await fetch(imageUrl,{method:"HEAD"});
+  const contentType=(verify.headers.get("content-type")||"").toLowerCase();
+  if(!verify.ok||!contentType.startsWith("image/jpeg"))throw new Error("The generated guide image was stored but its public HTTPS URL could not be verified.");
+  const saved=await serviceRequest(env,"blog_social_posts?id=eq."+encodeURIComponent(post.id)+"&status=eq.publishing",{method:"PATCH",prefer:"return=representation",body:{image_url:imageUrl}});
+  if(!saved?.length)throw new Error("The generated image URL could not be saved to the Instagram publishing record.");
+  return imageUrl;
+}
+
 async function enqueuePublishedBlogArticles(env){
   const articles=await serviceRequest(env,"blog_articles?select=id,title,slug,category,excerpt,status,published_at&status=eq.published&order=published_at.asc&limit=1000");
-  if(!articles?.length)return {scanned:0,queued:0};
+  if(!articles?.length)return {scanned:0,queued:0,reactivated:0};
   const ids=articles.map(article=>article.id);
-  const existing=await serviceRequest(env,"blog_social_posts?select=article_id,platform&article_id=in.("+ids.map(id=>encodeURIComponent(id)).join(",")+")");
-  const known=new Set((existing||[]).map(row=>row.article_id+"|"+row.platform));
-  // The database column is NOT NULL. An empty string represents a text-only guide
-  // and remains falsy in the publisher, so no logo or unrelated image is substituted.
+  const existing=await serviceRequest(env,"blog_social_posts?select=id,article_id,platform,status,last_error&article_id=in.("+ids.map(id=>encodeURIComponent(id)).join(",")+")");
+  const byKey=new Map((existing||[]).map(row=>[row.article_id+"|"+row.platform,row]));
+  // image_url is NOT NULL in some existing deployments; an empty value is replaced
+  // with a generated public JPEG immediately before Instagram publication.
   const imageUrl="";
   const rows=[];
+  let reactivated=0;
   for(const article of articles){
     const articleUrl=SITE_ORIGIN+"/blog/"+encodeURIComponent(article.slug);
     const summary=String(article.excerpt||"").trim();
     const caption=withMrSaBrandSignature([String(article.title||"MrSa Property Guide").trim(),summary,"Read the complete guide: "+articleUrl,"#MrSaProperties #PropertyGuides #VelloreRealEstate #TamilNadu"].filter(Boolean).join("\n\n"),2200);
-    for(const platform of ["facebook"]){
-      if(known.has(article.id+"|"+platform))continue;
+    for(const platform of ["facebook","instagram"]){
+      const key=article.id+"|"+platform;
+      const prior=byKey.get(key);
+      if(prior){
+        // Only reopen records explicitly closed by the old cross-platform rule.
+        // Historical skipped_existing records and successful posts are untouched.
+        if(prior.status==="skipped_single_publication"||prior.status==="skipped_no_media"){
+          await serviceRequest(env,"blog_social_posts?id=eq."+encodeURIComponent(prior.id)+"&status=eq."+prior.status,{
+            method:"PATCH",body:{status:"queued",image_url:imageUrl,next_attempt_at:new Date().toISOString(),attempt_count:0,last_error:null,processing_started_at:null}
+          });
+          reactivated++;
+        }
+        continue;
+      }
       rows.push({article_id:article.id,platform,caption,image_url:imageUrl,article_url:articleUrl,status:"queued",attempt_count:0,next_attempt_at:new Date().toISOString()});
     }
   }
   if(rows.length)await serviceRequest(env,"blog_social_posts",{method:"POST",prefer:"resolution=ignore-duplicates,return=minimal",body:rows});
-  return {scanned:articles.length,queued:rows.length};
+  return {scanned:articles.length,queued:rows.length+reactivated,created:rows.length,reactivated};
 }
 
 async function publishOneBlogSocialPost(env,platform,articleId){
@@ -231,13 +281,9 @@ async function publishOneBlogSocialPost(env,platform,articleId){
   const attempt=(Number(selected.attempt_count)||0)+1;
   const claimed=await serviceRequest(env,"blog_social_posts?id=eq."+encodeURIComponent(selected.id)+"&status=in.(queued,failed)",{method:"PATCH",prefer:"return=representation",body:{status:"publishing",attempt_count:attempt,last_attempt_at:now,processing_started_at:now,last_error:null}});
   if(!claimed?.length)return {platform,processed:0,claimed:false};
-  if(platform==="instagram"&&!selected.image_url){
-    const message="Skipped: Instagram feed publishing requires a media asset. This article is text-only; no logo or unrelated image was substituted. Add a branded article-share graphic to publish it on Instagram.";
-    await serviceRequest(env,"blog_social_posts?id=eq."+encodeURIComponent(selected.id)+"&status=eq.publishing",{method:"PATCH",body:{status:"skipped_no_media",last_error:message,processing_started_at:null}});
-    return {platform,processed:1,status:"skipped_no_media",reason:"text_only_article"};
-  }
   let result;
   try{
+    if(platform==="instagram")selected.image_url=await ensureBlogSocialImage(env,selected);
     result=platform==="facebook"?await publishFacebook(env,selected):await publishInstagram(env,selected,async containerId=>{
       const saved=await serviceRequest(env,"blog_social_posts?id=eq."+encodeURIComponent(selected.id)+"&status=eq.publishing",{method:"PATCH",prefer:"return=representation",body:{ig_container_id:containerId}});
       if(!saved?.length)throw new Error("Instagram container ID could not be saved to the blog publishing record.");
@@ -255,12 +301,6 @@ async function publishOneBlogSocialPost(env,platform,articleId){
     await serviceRequest(env,"blog_social_posts?id=eq."+encodeURIComponent(selected.id)+"&status=eq.publishing",{method:"PATCH",body:{status:"review_required",last_error:"Meta accepted the blog post, but MrSa could not confirm its saved post ID. Verify Meta before retrying.",processing_started_at:null}}).catch(()=>{});
     return {platform,processed:1,published:true,reviewRequired:true,articleId:selected.article_id};
   }
-  // Immediately close every other platform row for this article. The
-  // successful publication is the article's only lifetime social share.
-  await serviceRequest(env,"blog_social_posts?article_id=eq."+encodeURIComponent(selected.article_id)+"&platform=neq."+platform+"&status=in.(queued,failed,review_required)",{
-    method:"PATCH",
-    body:{status:"skipped_single_publication",last_error:"This article has already been published once. Cross-platform reposting is disabled.",processing_started_at:null}
-  }).catch(()=>{});
   return {platform,processed:1,published:true,articleId:selected.article_id,permalink:result.permalink||null};
 }
 
@@ -270,32 +310,25 @@ async function runBlogSocialPublishing(env){
   const all=await serviceRequest(env,"blog_social_posts?select=id,article_id,platform,status,published_at,last_attempt_at,created_at,attempt_count&order=created_at.asc&limit=5000")||[];
   const indiaDate=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
   const indiaDayStart=new Date(indiaDate+"T00:00:00+05:30").toISOString();
-  const publishedIds=new Set(all.filter(row=>row.status==="published"&&row.article_id).map(row=>row.article_id));
-  // A successful post on either network permanently consumes the article.
-  // Close any pending cross-platform sibling rows so it cannot be shared again.
-  for(const row of all){
-    if(publishedIds.has(row.article_id)&&row.status!=="published"&&["queued","failed","review_required"].includes(row.status)){
-      await serviceRequest(env,"blog_social_posts?id=eq."+encodeURIComponent(row.id)+"&status=eq."+row.status,{
-        method:"PATCH",body:{status:"skipped_single_publication",last_error:"This article has already been published once on another platform. Cross-platform reposting is disabled."}
-      }).catch(()=>{});
-      row.status="skipped_single_publication";
-    }
-  }
   const attemptedToday=all.filter(row=>row.article_id&&((row.published_at&&row.published_at>=indiaDayStart)||(row.last_attempt_at&&row.last_attempt_at>=indiaDayStart)));
   const todayArticle=attemptedToday[0]?.article_id||null;
-  const unresolvedReview=all.find(row=>row.status==="review_required"&&!publishedIds.has(row.article_id));
-  if(unresolvedReview)return {enabled:true,queued,reason:"manual_review_required",articleId:unresolvedReview.article_id};
-  const eligible=(row)=>row.platform==="facebook"&&["queued","failed"].includes(row.status)&&Number(row.attempt_count||0)<5;
+  const eligible=(row)=>["facebook","instagram"].includes(row.platform)&&["queued","failed"].includes(row.status)&&Number(row.attempt_count||0)<5;
   const unfinished=(id)=>all.some(row=>row.article_id===id&&eligible(row));
-  const partiallyAttempted=all.find(row=>row.last_attempt_at&&unfinished(row.article_id)&&!publishedIds.has(row.article_id))?.article_id||null;
-  const nextQueued=all.find(row=>eligible(row)&&!publishedIds.has(row.article_id))?.article_id||null;
+  const partiallyAttempted=all.find(row=>row.last_attempt_at&&unfinished(row.article_id))?.article_id||null;
+  const nextQueued=all.find(row=>eligible(row))?.article_id||null;
   const articleId=todayArticle||partiallyAttempted||nextQueued;
   if(!articleId)return {enabled:true,queued,published:[],reason:"no_eligible_article"};
-  if(publishedIds.has(articleId))return {enabled:true,queued,articleId,published:[],reason:"article_already_published_once"};
-  // One article total per India calendar day. A failed attempt is retried on
-  // the same article; another article cannot start until the next day.
-  const facebook=await publishOneBlogSocialPost(env,"facebook",articleId);
-  return {enabled:true,queued,articleId,published:[facebook],rule:"one article total per India calendar day; one successful publication total per article across all platforms; Facebook is the single publishing destination; successful articles are never reposted"};
+  // One guide per India calendar day; that guide may publish once on each network.
+  // A successful Facebook post never blocks its Instagram sibling, and vice versa.
+  const published=[];
+  for(const platform of ["facebook","instagram"]){
+    const row=all.find(item=>item.article_id===articleId&&item.platform===platform);
+    if(row&&row.status==="published")continue;
+    if(row&&!eligible(row))continue;
+    const result=await publishOneBlogSocialPost(env,platform,articleId);
+    published.push(result);
+  }
+  return {enabled:true,queued,articleId,published,rule:"one guide per India calendar day; each guide may publish once on Facebook and once on Instagram; duplicate publication on the same platform is prevented"};
 }
 
 async function publishOneForPlatform(env,table,platform,{force=false}={}){
