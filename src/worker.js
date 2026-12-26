@@ -204,7 +204,8 @@ async function enqueuePublishedBlogArticles(env){
   const ids=articles.map(article=>article.id);
   const existing=await serviceRequest(env,"blog_social_posts?select=article_id,platform&article_id=in.("+ids.map(id=>encodeURIComponent(id)).join(",")+")");
   const known=new Set((existing||[]).map(row=>row.article_id+"|"+row.platform));
-  // Text-only guides have no article image; never substitute the MrSa logo.\n  const imageUrl=null;
+  // Text-only guides have no article image; never substitute the MrSa logo.
+  const imageUrl=null;
   const rows=[];
   for(const article of articles){
     const articleUrl=SITE_ORIGIN+"/blog/"+encodeURIComponent(article.slug);
