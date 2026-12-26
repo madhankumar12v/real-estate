@@ -204,8 +204,9 @@ async function enqueuePublishedBlogArticles(env){
   const ids=articles.map(article=>article.id);
   const existing=await serviceRequest(env,"blog_social_posts?select=article_id,platform&article_id=in.("+ids.map(id=>encodeURIComponent(id)).join(",")+")");
   const known=new Set((existing||[]).map(row=>row.article_id+"|"+row.platform));
-  // Text-only guides have no article image; never substitute the MrSa logo.
-  const imageUrl=null;
+  // The database column is NOT NULL. An empty string represents a text-only guide
+  // and remains falsy in the publisher, so no logo or unrelated image is substituted.
+  const imageUrl="";
   const rows=[];
   for(const article of articles){
     const articleUrl=SITE_ORIGIN+"/blog/"+encodeURIComponent(article.slug);
