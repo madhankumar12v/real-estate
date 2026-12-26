@@ -887,6 +887,13 @@ async function handleApi(request,env){
     const articleById=new Map((articles||[]).map(article=>[article.id,article]));
     return json({posts:(posts||[]).map(post=>({...post,article:articleById.get(post.article_id)||null}))});
   }
+  if(request.method==="POST"&&path==="/api/social-automation/sync-published-guides"){
+    if(!env.SUPABASE_SERVICE_ROLE_KEY) throw new HttpError("Blog publishing service role is not configured.",503);
+    // Reconcile missing Facebook queue rows only. This endpoint never publishes,
+    // retries failed records, or changes existing publishing history.
+    const sync=await enqueuePublishedBlogArticles(env);
+    return json({success:true,scanned:sync.scanned,queued:sync.queued,queuedOnly:true,historyPreserved:true});
+  }
   if(request.method==="POST"&&path==="/api/social-automation/run-now"){
     if(!env.SUPABASE_SERVICE_ROLE_KEY) throw new HttpError("Social automation service role is not configured.",503);
     // This admin action only reconciles missing drafts. It must never trigger

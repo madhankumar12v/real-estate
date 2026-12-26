@@ -10,6 +10,8 @@ export default function BlogSocialDashboardPage() {
   const [posts,setPosts] = useState([])
   const [loading,setLoading] = useState(true)
   const [error,setError] = useState('')
+  const [syncing,setSyncing] = useState(false)
+  const [syncMessage,setSyncMessage] = useState('')
   const loadHistory = useCallback(async () => {
     setLoading(true); setError('')
     try {
@@ -23,6 +25,22 @@ export default function BlogSocialDashboardPage() {
     } catch (err) { setError(err.message || 'Unable to load blog publishing history.') }
     finally { setLoading(false) }
   },[])
+  const syncPublishedGuides = useCallback(async () => {
+    setSyncing(true); setSyncMessage(''); setError('')
+    try {
+      const {data,error:sessionError} = await supabase.auth.getSession()
+      if(sessionError) throw sessionError
+      if(!data.session?.access_token) throw new Error('Your login session has expired. Please sign in again.')
+      const response = await fetch('/api/social-automation/sync-published-guides',{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token}})
+      const result = await response.json().catch(()=>({}))
+      if(!response.ok) throw new Error(result.error || 'Unable to sync published guides.')
+      setSyncMessage(result.queued>0
+        ? `Sync complete: ${result.queued} missing Facebook record(s) added from ${result.scanned} published guide(s). Nothing was published immediately.`
+        : `Sync complete: all ${result.scanned} published guide(s) already have social records. No duplicates added.`)
+      await loadHistory()
+    } catch (err) { setError(err.message || 'Unable to sync published guides.') }
+    finally { setSyncing(false) }
+  },[loadHistory])
   useEffect(() => { loadHistory() },[loadHistory])
   const published=posts.filter(post=>post.status==='published').length
   const scheduled=posts.filter(post=>post.status==='queued').length
@@ -33,7 +51,7 @@ export default function BlogSocialDashboardPage() {
       <Link className="text-link" to="/admin"><ArrowLeft size={15}/> Back to Admin Dashboard</Link>
       <span className="eyebrow">MRSA PROPERTIES · PROPERTY GUIDES</span>
       <h1>Blog Social Dashboard</h1>
-      <p>Dedicated monitoring for automatic Facebook and Instagram publishing of published Property Guides.</p>
+      <p>Monitor social publishing records for published Property Guides. “Published” counts social posts, not website articles.</p>
     </header>
     <div className="blog-social-stats">
       <article><span>Total records</span><b>{posts.length}</b></article>
@@ -44,8 +62,12 @@ export default function BlogSocialDashboardPage() {
     </div>
     <section className="blog-social-panel">
       <div className="blog-social-panel-heading"><div><span className="eyebrow">FACEBOOK & INSTAGRAM</span><h2>Publishing history</h2><p>Every social publishing record for blog articles, including status and timestamps.</p></div>
-        <button className="btn btn-outline" onClick={loadHistory} disabled={loading}><RefreshCw size={15}/>{loading?'Refreshing…':'Refresh history'}</button>
+        <div className="blog-social-actions">
+          <button className="btn btn-outline" onClick={syncPublishedGuides} disabled={syncing||loading}><BookOpen size={15}/>{syncing?'Syncing…':'Sync Published Guides'}</button>
+          <button className="btn btn-outline" onClick={loadHistory} disabled={loading||syncing}><RefreshCw size={15}/>{loading?'Refreshing…':'Refresh history'}</button>
+        </div>
       </div>
+      {syncMessage && <div className="blog-social-sync-message" role="status">{syncMessage}</div>}
       {error && <div className="instagram-publishing-error" role="alert">{error}</div>}
       {loading && posts.length===0 ? <p className="blog-social-empty">Loading publishing history…</p> : posts.length===0 && !error ? <div className="blog-social-empty"><BookOpen size={28}/><b>No blog publishing records yet</b><span>Newly published Property Guides will appear here when added to the social publishing queue.</span></div> : <div className="blog-social-list">
         {posts.map(post=><article className="blog-social-row" key={post.id}>
@@ -77,6 +99,8 @@ export default function BlogSocialDashboardPage() {
       .blog-social-stats span{font-size:12px;color:#748078}.blog-social-stats b{font-size:27px;color:#294b38}
       .blog-social-panel{padding:20px;border:1px solid #e4ebe6;border-radius:15px;background:#fff;box-shadow:0 5px 18px rgba(25,55,39,.035)}
       .blog-social-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:15px}
+      .blog-social-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+      .blog-social-sync-message{margin:0 0 14px;padding:11px 13px;border:1px solid #dcebe0;border-radius:10px;background:#f5faf6;color:#315f48;font-size:13px;line-height:1.5}
       .blog-social-panel-heading h2{margin:5px 0;font-size:21px;color:#263d30}
       .blog-social-panel-heading p{margin:0;font-size:13px;color:#718078}
       .blog-social-list{display:grid;gap:10px}
