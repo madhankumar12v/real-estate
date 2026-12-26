@@ -50,6 +50,10 @@ export default function BlogSocialDashboardPage() {
   const scheduled=posts.filter(post=>post.status==='queued').length
   const processing=posts.filter(post=>post.status==='publishing').length
   const attention=posts.filter(post=>['failed','review_required'].includes(post.status)).length
+  const expectedSocialSlots=articles.length*2
+  const socialRecordKeys=new Set(posts.filter(post=>post.article_id&&['facebook','instagram'].includes(post.platform)).map(post=>post.article_id+'|'+post.platform))
+  const socialRecordCount=socialRecordKeys.size
+  const missingSocialRecords=Math.max(0,expectedSocialSlots-socialRecordCount)
   return <section className="section page-section blog-social-page">
     <header className="blog-social-heading">
       <Link className="text-link" to="/admin"><ArrowLeft size={15}/> Back to Admin Dashboard</Link>
@@ -57,9 +61,13 @@ export default function BlogSocialDashboardPage() {
       <h1>Blog Social Dashboard</h1>
       <p>Monitor social publishing records for published Property Guides. “Published” counts social posts, not website articles.</p>
     </header>
-    <div className="blog-social-stats">
-      <article><span>Total records</span><b>{posts.length}</b></article>
-      <article><span>Published</span><b>{published}</b></article>
+    <div className="blog-social-stats blog-social-overview-stats">
+      <article><span>Published Guides</span><b>{articles.length}</b><small>Published on the MrSa website</small></article>
+      <article><span>Social Records</span><b>{socialRecordCount}/{expectedSocialSlots}</b><small>Facebook + Instagram records</small></article>
+      <article><span>Missing Platform Records</span><b>{missingSocialRecords}</b><small>Guides without a platform record</small></article>
+    </div>
+    <div className="blog-social-stats blog-social-status-stats">
+      <article><span>Social posts published</span><b>{published}</b></article>
       <article><span>Scheduled</span><b>{scheduled}</b></article>
       <article><span>Processing</span><b>{processing}</b></article>
       <article><span>Needs attention</span><b>{attention}</b></article>
@@ -123,9 +131,12 @@ export default function BlogSocialDashboardPage() {
       .blog-social-heading{display:grid;gap:10px;margin-bottom:22px}
       .blog-social-heading h1{margin:0;font-size:clamp(28px,4vw,38px);color:#243d30}
       .blog-social-heading p{margin:0;color:#718078}
-      .blog-social-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px}
-      .blog-social-stats article{display:grid;gap:8px;padding:16px;border:1px solid #e4ebe6;border-radius:13px;background:#fff}
+      .blog-social-stats{display:grid;gap:12px;margin-bottom:12px}
+      .blog-social-overview-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .blog-social-status-stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}
+      .blog-social-stats article{display:grid;gap:7px;padding:15px;border:1px solid #e4ebe6;border-radius:13px;background:#fff;min-width:0}
       .blog-social-stats span{font-size:12px;color:#748078}.blog-social-stats b{font-size:27px;color:#294b38}
+      .blog-social-stats small{font-size:11px;color:#7b877f;line-height:1.4}
       .blog-social-panel{padding:20px;border:1px solid #e4ebe6;border-radius:15px;background:#fff;box-shadow:0 5px 18px rgba(25,55,39,.035)}
       .blog-social-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:15px}
       .blog-social-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -159,7 +170,7 @@ export default function BlogSocialDashboardPage() {
       .blog-social-error{color:#a34e42!important}.blog-social-scheduled{color:#315f9c!important;font-weight:700}
       .blog-social-empty{display:grid;justify-items:center;gap:8px;padding:34px 15px;text-align:center;color:#78857d;font-size:13px}
       .blog-social-empty b{color:#3a5545}.blog-social-empty span{max-width:440px;line-height:1.5}
-      @media(max-width:900px){.blog-social-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}\n      @media(max-width:700px){.blog-social-guide-platforms{grid-template-columns:1fr 1fr}.blog-social-guide-title{flex-wrap:wrap}.blog-social-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.blog-social-panel{padding:14px}.blog-social-row{align-items:flex-start;flex-wrap:wrap}.blog-social-row-content{flex-basis:calc(100% - 60px)}.blog-social-row-status{flex-direction:row;justify-items:start;flex-wrap:wrap;margin-left:55px}}
+      @media(max-width:900px){.blog-social-status-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}\n      @media(max-width:700px){.blog-social-overview-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.blog-social-overview-stats article{padding:11px 9px}.blog-social-overview-stats b{font-size:22px}.blog-social-guide-platforms{grid-template-columns:1fr 1fr}.blog-social-guide-title{flex-wrap:wrap}.blog-social-panel{padding:14px}.blog-social-row{align-items:flex-start;flex-wrap:wrap}.blog-social-row-content{flex-basis:calc(100% - 60px)}.blog-social-row-status{flex-direction:row;justify-items:start;flex-wrap:wrap;margin-left:55px}}
     `}</style>
   </section>
 }
