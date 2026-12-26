@@ -39,8 +39,8 @@ export default function BlogSocialDashboardPage() {
       const result = await response.json().catch(()=>({}))
       if(!response.ok) throw new Error(result.error || 'Unable to sync published guides.')
       setSyncMessage(result.queued>0
-        ? `Sync complete: ${result.queued} missing Facebook record(s) added from ${result.scanned} published guide(s). Nothing was published immediately.`
-        : `Sync complete: all ${result.scanned} published guide(s) already have social records. No duplicates added.`)
+        ? `Sync complete: ${result.queued} missing Facebook/Instagram record(s) added from ${result.scanned} published guide(s). Nothing was published immediately.`
+        : `Sync complete: all ${result.scanned} published guide(s) already have platform records. No duplicates added.`)
       await loadHistory()
     } catch (err) { setError(err.message || 'Unable to sync published guides.') }
     finally { setSyncing(false) }
