@@ -884,10 +884,10 @@ async function handleApi(request,env){
     if(!env.SUPABASE_SERVICE_ROLE_KEY) throw new HttpError("Blog publishing history is unavailable because the Worker service role is not configured.",503);
     const [posts,articles]=await Promise.all([
       serviceRequest(env,"blog_social_posts?select=id,article_id,platform,article_url,status,attempt_count,next_attempt_at,last_attempt_at,last_error,permalink,created_at,published_at&order=created_at.desc&limit=1000"),
-      serviceRequest(env,"blog_articles?select=id,title,slug&limit=2000")
+      serviceRequest(env,"blog_articles?select=id,title,slug,status,published_at&status=eq.published&order=published_at.desc&limit=2000")
     ]);
     const articleById=new Map((articles||[]).map(article=>[article.id,article]));
-    return json({posts:(posts||[]).map(post=>({...post,article:articleById.get(post.article_id)||null}))});
+    return json({articles:articles||[],posts:(posts||[]).map(post=>({...post,article:articleById.get(post.article_id)||null}))});
   }
   if(request.method==="POST"&&path==="/api/social-automation/sync-published-guides"){
     if(!env.SUPABASE_SERVICE_ROLE_KEY) throw new HttpError("Blog publishing service role is not configured.",503);
