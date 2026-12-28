@@ -1,5 +1,5 @@
 -- Update MrSa Facebook and Instagram automatic publishing to a 15-day per-platform cooldown.
- -- Preserve all existing queue and publishing history rows.
+-- Preserve all existing queue and publishing history rows.
 -- Only public HTTPS photos are required. No plot inventory dependency.
 -- Existing queue and publishing history rows are never updated or deleted.
 
