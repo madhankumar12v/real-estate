@@ -72,7 +72,7 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
   const formatPostedDate=value=>value?new Date(value).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})+' IST':'Not posted yet'
   const formatNextEligible=value=>{
     if(!value)return 'Eligible now'
-    const eligibleAt=new Date(value).getTime()+7*24*60*60*1000
+    const eligibleAt=new Date(value).getTime()+15*24*60*60*1000
     if(eligibleAt<=Date.now())return 'Eligible now'
     return new Date(eligibleAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})+' IST'
   }
@@ -149,7 +149,7 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
       const {data,error}=await supabase.from('social_automation_settings').update({enabled,updated_by:user?.id||null,updated_at:new Date().toISOString()}).eq('id',1).select('enabled,updated_at').single()
       if(error)throw error
       setSettings(data)
-      setNotice(enabled?'Automatic publishing enabled. Admin-approved properties will be queued and published on the 7-day cycle without separate social approval.':'Automatic publishing paused. No queued posts will be sent until you resume.')
+      setNotice(enabled?'Automatic publishing enabled. Admin-approved properties will be queued and published on the 15-day cycle without separate social approval.':'Automatic publishing paused. No queued posts will be sent until you resume.')
     }catch(err){setError(err.message||'Could not update the automation setting.')}
     finally{setSaving(false)}
   }
@@ -165,7 +165,7 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
     {error&&<div className="instagram-publishing-error" role="alert">{error}</div>}
     {!propertyManagerOnly&&!platformFilter&&!overviewOnly&&!historyOnly&&<>
     <div className="instagram-publishing-heading">
-      <div><span className="eyebrow">MRSA PROPERTIES · ADMIN</span><h1>Auto Marketing 3.0</h1><p className="muted">All currently admin-approved properties are automatically queued for Facebook and Instagram. The scheduler publishes every 15 minutes during 10:00 AM–10:00 PM IST, with a rolling 7-day property cycle.</p></div>
+      <div><span className="eyebrow">MRSA PROPERTIES · ADMIN</span><h1>Auto Marketing 3.0</h1><p className="muted">All currently admin-approved properties are automatically queued for Facebook and Instagram. The scheduler publishes every 15 minutes during 10:00 AM–10:00 PM IST, with a rolling 15-day property cycle.</p></div>
       <div className="instagram-publishing-actions"><button className="btn btn-outline" onClick={load} disabled={loading}><RefreshCw size={15}/> Refresh</button><Link className="btn btn-outline" to="/admin">← Admin dashboard</Link></div>
     </div>
     <article className="instagram-publishing-panel" style={{maxWidth:760,margin:'0 auto'}}>
@@ -176,7 +176,7 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
       <button className={'btn '+(settings?.enabled?'btn-outline':'btn-primary')} style={{marginTop:18}} disabled={loading||saving||!settings||(!settings.enabled&&(!runtime?.serviceRoleConfigured||!runtime?.facebookConfigured||!runtime?.instagramConfigured))} onClick={toggle}>
         {settings?.enabled?<><PauseCircle size={17}/>{saving?'Pausing…':'Pause automation'}</>:<><PlayCircle size={17}/>{saving?'Resuming…':'Resume automation'}</>}
       </button>
-      <div className="instagram-setup-note" style={{marginTop:20}}><b><ShieldCheck size={14} style={{verticalAlign:'-3px'}}/> Publishing rules</b><br/>Only website listings approved by an administrator are eligible. The daily 10:00 AM IST job checks all available listings and queues properties when their 7-day cooldown expires. Facebook and Instagram publish automatically every 15 minutes from 10:00 AM to 10:00 PM IST, rotating toward the least recently published property. No separate social-post approval is required. Temporary failures retry automatically; uncertain outcomes are locked for verification to prevent duplicate posts. Pausing stops new publishing.</div>
+      <div className="instagram-setup-note" style={{marginTop:20}}><b><ShieldCheck size={14} style={{verticalAlign:'-3px'}}/> Publishing rules</b><br/>Only website listings approved by an administrator are eligible. The daily 10:00 AM IST job checks all available listings and queues properties when their 15-day cooldown expires. Facebook and Instagram publish automatically every 15 minutes from 10:00 AM to 10:00 PM IST, rotating toward the least recently published property. No separate social-post approval is required. Temporary failures retry automatically; uncertain outcomes are locked for verification to prevent duplicate posts. Pausing stops new publishing.</div>
       <div style={{display:'grid',gap:8,marginTop:16}}>
         <b>Cloudflare connection checks</b>
         <div className="instagram-post-meta">Supabase service-role secret: {runtime?.serviceRoleConfigured?'Configured':'Missing'}</div>
@@ -344,9 +344,9 @@ export default function SocialAutomationPage({user, platformFilter = null, overv
                   const failed=platformPosts.find(post=>post.status==='failed');
                   const hasPhoto=(row.images||[]).some(photo=>/^https:\/\//i.test(String(photo.url||'')));
                   const lastPublished=platformPosts.filter(post=>post.status==='published'&&post.published_at).sort((a,b)=>new Date(b.published_at)-new Date(a.published_at))[0];
-                  const nextEligible=lastPublished?new Date(lastPublished.published_at).getTime()+7*24*60*60*1000:0;
+                  const nextEligible=lastPublished?new Date(lastPublished.published_at).getTime()+15*24*60*60*1000:0;
                   const state=active?(active.status==='review_required'?'Verify in Meta':active.status==='publishing'?'Publishing now':active.status==='approved'?'Queued · automatic':active.auto_generated?'Scheduled · automatic':'Draft · manual approval needed')
-                    :failed?'Failed · inspect history':!hasPhoto?'Photo missing':nextEligible>Date.now()?'Waiting for 7-day rotation':'Ready · queue missing';
+                    :failed?'Failed · inspect history':!hasPhoto?'Photo missing':nextEligible>Date.now()?'Waiting for 15-day rotation':'Ready · queue missing';
                   return <div key={platform} className="instagram-post-meta" style={{marginBottom:5}}><b>{platform==='facebook'?'Facebook':'Instagram'}:</b> {state}</div>
                 })}
               </td>
