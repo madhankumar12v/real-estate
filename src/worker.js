@@ -835,7 +835,7 @@ async function publishDailyContentForPlatform(env,platform){
   const lastAttemptField=platform+"_last_attempt_at";
   const errorField=platform+"_last_error";
   const now=new Date().toISOString();
-  const due=await serviceRequest(env,"daily_content_posts?select=id,listing_id,caption,image_url,"+attemptField+"&"+statusField+"=eq.queued&scheduled_at=lte."+encodeURIComponent(now)+"&order=scheduled_at.asc&limit=100");
+  const due=await serviceRequest(env,"daily_content_posts?select=id,listing_id,caption,image_url,website_url,"+attemptField+"&"+statusField+"=eq.queued&scheduled_at=lte."+encodeURIComponent(now)+"&order=scheduled_at.asc&limit=100");
   if(!due?.length)return {platform,processed:0,empty:true};
   // A listing can become sold after a daily post was queued. Only select records whose
   // current database status is approved AND whose availability is still available.
@@ -859,7 +859,7 @@ async function publishDailyContentForPlatform(env,platform){
       }});
       return {platform,processed:0,cancelled:true,reason:"property_sold_or_not_approved",id:selected.id};
     }
-    const result=platform==="facebook"?await publishFacebook(env,selected):await publishInstagram(env,selected);
+    // Daily content stores its destination in website_url; the shared Facebook publisher expects article_url.\n    const publishPayload=platform==="facebook"?{...selected,article_url:selected.website_url}:selected;\n    const result=platform==="facebook"?await publishFacebook(env,publishPayload):await publishInstagram(env,selected);
     externalAccepted=true;
     const publishedAt=new Date().toISOString();
     const patch=platform==="facebook"
