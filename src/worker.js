@@ -859,7 +859,9 @@ async function publishDailyContentForPlatform(env,platform){
       }});
       return {platform,processed:0,cancelled:true,reason:"property_sold_or_not_approved",id:selected.id};
     }
-    // Daily content stores its destination in website_url; the shared Facebook publisher expects article_url.\n    const publishPayload=platform==="facebook"?{...selected,article_url:selected.website_url}:selected;\n    const result=platform==="facebook"?await publishFacebook(env,publishPayload):await publishInstagram(env,selected);
+    // Daily content stores its destination in website_url; the shared Facebook publisher expects article_url.
+    const publishPayload=platform==="facebook"?{...selected,article_url:selected.website_url}:selected;
+    const result=platform==="facebook"?await publishFacebook(env,publishPayload):await publishInstagram(env,selected);
     externalAccepted=true;
     const publishedAt=new Date().toISOString();
     const patch=platform==="facebook"
