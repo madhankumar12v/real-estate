@@ -304,7 +304,7 @@ async function main() {
 
   await db('youtube_automation_settings?id=eq.1', { method: 'PATCH', body: { last_scan_at: new Date().toISOString() } });
 
-  // The database enqueue function enforces a separate seven-day cooldown per listing.
+  // The database enqueue function enforces a separate 15-day cooldown per listing.
   // This hourly runner may publish one due property; a different eligible property can
   // publish on the next hourly run without being blocked by another listing's history.
 

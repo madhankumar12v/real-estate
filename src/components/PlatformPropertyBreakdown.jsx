@@ -76,7 +76,7 @@ export default function PlatformPropertyBreakdown({ platform }) {
   }) + ' IST' : 'Not posted yet'
   const nextEligible = post => {
     if (!post?.published_at) return 'Eligible now'
-    const eligible = new Date(post.published_at).getTime() + 7 * 86400000
+    const eligible = new Date(post.published_at).getTime() + 15 * 86400000
     return eligible <= Date.now() ? 'Eligible now' : dateTime(new Date(eligible).toISOString())
   }
   const queueLabel = post => {
@@ -97,7 +97,7 @@ export default function PlatformPropertyBreakdown({ platform }) {
 
   return <section className="instagram-publishing-panel mrsa-overview-dashboard mrsa-platform-property-breakdown">
     <div className="mrsa-overview-heading">
-      <div><span className="eyebrow">PROPERTY PERFORMANCE</span><h2 style={{margin:'7px 0 4px'}}><Icon size={20} style={{verticalAlign:'-4px',marginRight:7}}/>{label} · Property-wise breakdown</h2><p className="muted" style={{margin:0}}>Published count, 7-day eligibility and actual {label} queue state. “Eligible now” does not mean a post is already queued.</p></div>
+      <div><span className="eyebrow">PROPERTY PERFORMANCE</span><h2 style={{margin:'7px 0 4px'}}><Icon size={20} style={{verticalAlign:'-4px',marginRight:7}}/>{label} · Property-wise breakdown</h2><p className="muted" style={{margin:0}}>Published count, 15-day eligibility and actual {label} queue state. “Eligible now” does not mean a post is already queued.</p></div>
       <button className="btn btn-outline" onClick={load} disabled={loading}><RefreshCw size={15}/>{loading ? 'Refreshing…' : 'Refresh data'}</button>
     </div>
     {error && <div className="instagram-publishing-error" role="alert" style={{marginTop:14}}>{error}</div>}

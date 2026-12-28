@@ -458,7 +458,7 @@ async function runSocialAutomation(env,{force=false}={}){
     processed+=result.processed||0;
     if(result.paused) return {paused:true,processed};
   }
-  return {paused:false,processed,staleReviewed,forced:force,timezone:"Asia/Kolkata",publishingWindow:force?"manual administrator run":"10:00-22:00",intervalMinutes:15,cycleDays:7,priority:"property_rotation"};
+  return {paused:false,processed,staleReviewed,forced:force,timezone:"Asia/Kolkata",publishingWindow:force?"manual administrator run":"10:00-22:00",intervalMinutes:15,cycleDays:15,priority:"property_rotation"};
 }
 
 async function checkMetaToken(token,expectedId,platform){
