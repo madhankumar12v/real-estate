@@ -363,14 +363,14 @@ async function publishOneForPlatform(env,table,platform,{force=false}={}){
     }
   }
 
-  const cooldownMs=7*24*60*60*1000;
+  const cooldownMs=15*24*60*60*1000;
   const now=Date.now();
   const candidates=due.filter(row=>{
     if(!eligibleIds.has(row.listing_id)) return false;
     const lastPublished=lastPublishedByProperty.get(row.listing_id);
     return !lastPublished||now-lastPublished>=cooldownMs;
   });
-  if(!candidates.length) return {processed:0,platform,noEligibleAfterSevenDayCooldown:true};
+  if(!candidates.length) return {processed:0,platform,noEligibleAfterFifteenDayCooldown:true};
 
   const selected=[...candidates].sort((a,b)=>
     (lastPublishedByProperty.get(a.listing_id)||0)-(lastPublishedByProperty.get(b.listing_id)||0)||
