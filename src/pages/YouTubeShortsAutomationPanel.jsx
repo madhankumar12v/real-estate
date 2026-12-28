@@ -171,7 +171,7 @@ export default function YouTubeShortsAutomationPanel({ user }) {
     return groups
   }, {})).sort((a,b) => new Date(b.latestPublished || b.latestQueueRecord?.updated_at || 0) - new Date(a.latestPublished || a.latestQueueRecord?.updated_at || 0) || a.title.localeCompare(b.title))
   const visiblePropertyCycles = propertyCycles.slice(0, rotationVisibleCount)
-  const cooldownEnd = value => value ? new Date(new Date(value).getTime() + 7 * 24 * 60 * 60 * 1000).toISOString() : null
+  const cooldownEnd = value => value ? new Date(new Date(value).getTime() + 15 * 24 * 60 * 60 * 1000).toISOString() : null
   const nextRun = settings?.next_run_at || nextHourlySlot(new Date())
 
   return <section className="youtube-shorts-panel" aria-label="Automatic YouTube Shorts">
@@ -204,7 +204,7 @@ export default function YouTubeShortsAutomationPanel({ user }) {
       <div className="youtube-shorts-control-row">
         <div className="youtube-shorts-state">
           <strong style={{ color: settings.enabled ? '#18794e' : '#8a5a12' }}>{settings.enabled ? 'AUTOMATION ON' : 'AUTOMATION PAUSED'}</strong>
-          <small>One public Short is published per hourly run when an eligible property is available. Approved listings with at least two public HTTPS photos are queued automatically and each property can repeat after its own seven-day cooldown.</small>
+          <small>One public Short is published per hourly run when an eligible property is available. Approved listings with at least two public HTTPS photos are queued automatically and each property can repeat after its own 15-day cooldown.</small>
         </div>
         <button className={settings.enabled ? 'btn btn-outline' : 'btn btn-primary'} type="button" disabled={saving} onClick={() => updateSettings({ enabled: !settings.enabled })}>
           {settings.enabled ? <><Pause size={15}/> Pause automation</> : <><Play size={15}/> Enable automation</>}
@@ -240,7 +240,7 @@ export default function YouTubeShortsAutomationPanel({ user }) {
       </div>
 
       <div className="youtube-shorts-history youtube-shorts-rotation">
-        <div className="youtube-shorts-history-heading"><b>Property-wise 7-day rotation</b><small>{visiblePropertyCycles.length} of {propertyCycles.length} properties shown · latest 1,000 queue records</small></div>
+        <div className="youtube-shorts-history-heading"><b>Property-wise 15-day rotation</b><small>{visiblePropertyCycles.length} of {propertyCycles.length} properties shown · latest 1,000 queue records</small></div>
         {visiblePropertyCycles.length ? visiblePropertyCycles.map(item => {
           const nextEligible = cooldownEnd(item.latestPublished)
           const cooldownActive = nextEligible && new Date(nextEligible) > new Date()
@@ -256,13 +256,13 @@ export default function YouTubeShortsAutomationPanel({ user }) {
               <small>{item.city} · Successful Shorts: {item.publishedCount}</small>
               <small>Channel partner: {item.partnerName || 'Direct listing'}</small>
               <small>Last posted: {indiaTime(item.latestPublished)}</small>
-              <small>Next eligible: {indiaTime(nextEligible)}{cooldownActive ? ' · 7-day cooldown active' : ''}</small>
+              <small>Next eligible: {indiaTime(nextEligible)}{cooldownActive ? ' · 15-day cooldown active' : ''}</small>
               <small>Queue: <b className={'youtube-shorts-status status-' + queueStatus}>{queueLabel}</b></small>
               <small>Details: {detailText}</small>
               <small>Scheduled / next attempt: {indiaTime(scheduledAttempt)}</small>
               {errorRecord?.last_error && <small className="youtube-shorts-error">Error recorded: {indiaTime(errorRecord.updated_at || errorRecord.created_at)} · {errorRecord.last_error}</small>}
             </div>
-            <span className={'youtube-shorts-status ' + (queueStatus === 'failed' || queueStatus === 'rejected' || queueStatus === 'review_required' ? 'status-failed' : cooldownActive ? 'status-pending' : queueStatus === 'published' ? 'status-published' : 'status-pending')}>{queueStatus === 'failed' ? 'Failed' : queueStatus === 'rejected' ? 'Rejected' : queueStatus === 'review_required' ? 'Needs review' : cooldownActive ? '7-day cooldown' : item.latestPublished ? 'Cooldown complete' : queueLabel}</span>
+            <span className={'youtube-shorts-status ' + (queueStatus === 'failed' || queueStatus === 'rejected' || queueStatus === 'review_required' ? 'status-failed' : cooldownActive ? 'status-pending' : queueStatus === 'published' ? 'status-published' : 'status-pending')}>{queueStatus === 'failed' ? 'Failed' : queueStatus === 'rejected' ? 'Rejected' : queueStatus === 'review_required' ? 'Needs review' : cooldownActive ? '15-day cooldown' : item.latestPublished ? 'Cooldown complete' : queueLabel}</span>
           </article>
         }) : <p className="muted">No property rotation history is available yet.</p>}
         <div className="youtube-shorts-history-actions">
@@ -293,7 +293,7 @@ export default function YouTubeShortsAutomationPanel({ user }) {
           {posts.length > 3 && <button className="btn btn-outline youtube-shorts-more" type="button" disabled={loadingMore} onClick={() => { setPosts(current => current.slice(0, 3)); setHasMore(true) }}>Show less</button>}
         </div>
       </div>
-      <small className="youtube-shorts-footnote"><Clock3 size={13}/> The YouTube queue is checked hourly through GitHub Actions. Each property's seven-day cooldown is enforced independently, including manual workflow runs. Existing Facebook and Instagram workflows are independent.</small>
+      <small className="youtube-shorts-footnote"><Clock3 size={13}/> The YouTube queue is checked hourly through GitHub Actions. Each property's 15-day cooldown is enforced independently, including manual workflow runs. Existing Facebook and Instagram workflows are independent.</small>
     </>}
     <style>{`
       .youtube-shorts-panel{margin-top:16px;padding:15px;border:1px solid #e4ece8;border-radius:12px;background:#fff}
