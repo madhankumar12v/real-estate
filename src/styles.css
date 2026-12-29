@@ -3330,7 +3330,7 @@ body{top:0!important}
 .hero-light .hero-copy>p{max-width:650px;margin-bottom:14px;font-size:clamp(13px,1.2vw,15px);line-height:1.6}
 .hero-quick-points{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 4px}
 .hero-quick-points span{display:inline-flex;align-items:center;padding:6px 10px;border:1px solid #e3ece6;border-radius:999px;background:#f8fbf9;color:#405a4e;font-size:11px;font-weight:700}
-.hero-light .search-panel-simple{margin-top:14px;grid-template-columns:repeat(2,minmax(0,1fr)) auto}
+.hero-light .search-panel-simple{margin-top:14px;grid-template-columns:repeat(3,minmax(0,1fr)) auto}
 .hero-light .search-panel-simple label:nth-child(2){grid-column:auto}
 .hero-light .hero-actions{margin-top:15px}
 .hero-light .hero-trust{margin-top:13px;gap:9px 16px}
