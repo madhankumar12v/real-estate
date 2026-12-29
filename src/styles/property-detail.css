@@ -39,3 +39,50 @@
  .contact-card { position:static; }
  .mobile-property-contact-bar { padding-bottom:env(safe-area-inset-bottom,0px); }
 }
+
+
+/* Property detail finishing pass — stable gallery, readable documents and clear contact actions. */
+.detail-head { margin:clamp(18px,3vw,30px) 0; }
+.detail-head > div:first-child { flex:1 1 420px; }
+.detail-head p { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.detail-actions .btn { min-height:42px; }
+.gallery-main { aspect-ratio:16 / 9; }
+.gallery-main img { height:100%; min-height:260px; }
+.gallery-nav { position:absolute; top:50%; z-index:2; display:grid; place-items:center; width:40px; height:40px; padding:0; border:1px solid rgba(255,255,255,.7); border-radius:50%; background:rgba(17,24,39,.58); color:#fff; transform:translateY(-50%); }
+.gallery-prev { left:12px; }
+.gallery-next { right:12px; }
+.gallery-count { position:absolute; right:12px; bottom:12px; z-index:2; padding:5px 9px; border-radius:999px; background:rgba(17,24,39,.68); color:#fff; font-size:11px; font-variant-numeric:tabular-nums; }
+.gallery-thumbs button { cursor:pointer; }
+.gallery-thumbs button:focus-visible,.gallery-nav:focus-visible,.detail-actions button:focus-visible { outline:3px solid var(--mrsa-color-brand); outline-offset:3px; }
+.detail-area,.price-per-sqft { overflow-wrap:anywhere; }
+.price-per-sqft { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; max-width:100%; margin:12px 0; padding:12px 14px; border:1px solid var(--mrsa-color-border); border-radius:var(--mrsa-radius-sm); background:var(--mrsa-color-surface-soft); }
+.price-per-sqft strong { font-variant-numeric:tabular-nums; }
+.property-documents { margin-top:28px; padding:clamp(14px,2.5vw,22px); border:1px solid var(--mrsa-color-border); border-radius:var(--mrsa-radius-md); background:var(--mrsa-color-surface); }
+.property-documents h2 { display:flex; align-items:center; gap:8px; margin-top:0; }
+.property-document-list { display:grid; gap:8px; }
+.property-document-list a { display:grid; grid-template-columns:22px minmax(0,1fr) auto; align-items:center; gap:10px; min-width:0; padding:11px 12px; border:1px solid var(--mrsa-color-border); border-radius:var(--mrsa-radius-sm); background:var(--mrsa-color-surface-soft); }
+.property-document-list a span { min-width:0; overflow-wrap:anywhere; }
+.property-related-links { display:flex; align-items:center; justify-content:space-between; gap:16px; min-width:0; margin-top:28px; padding:18px; border:1px solid var(--mrsa-color-border); border-radius:var(--mrsa-radius-md); background:var(--mrsa-color-surface-soft); }
+.property-related-links > * { min-width:0; }
+.mobile-property-contact-bar { display:none; }
+@media(max-width:760px) {
+ .gallery-main { aspect-ratio:16 / 10; }
+ .gallery-main img { min-height:220px; }
+ .property-related-links { align-items:flex-start; flex-direction:column; }
+}
+@media(max-width:620px) {
+ .detail-head { margin:18px 0 14px; }
+ .detail-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .detail-actions > * { width:100%; }
+ .gallery-main { aspect-ratio:4 / 3; }
+ .gallery-main img { min-height:0; height:100%; }
+ .gallery-thumbs { scroll-snap-type:x proximity; }
+ .gallery-thumbs button { scroll-snap-align:start; }
+ .facts { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .property-document-list a { grid-template-columns:20px minmax(0,1fr); }
+ .property-document-list a .text-link { grid-column:2; }
+ .mobile-property-contact-bar { position:fixed; right:0; bottom:0; left:0; z-index:1100; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:9px 12px calc(9px + env(safe-area-inset-bottom,0px)); border-top:1px solid var(--mrsa-color-border); background:rgba(255,255,255,.97); box-shadow:0 -6px 22px rgba(25,49,42,.10); }
+ .mobile-property-contact-bar a { display:flex; align-items:center; justify-content:center; gap:7px; min-width:0; min-height:44px; padding:9px 8px; border-radius:9px; background:var(--mrsa-color-brand); color:#fff; font-size:12px; font-weight:700; }
+ .mobile-property-contact-bar a:first-child { border:1px solid var(--mrsa-color-border); background:#fff; color:var(--mrsa-color-ink); }
+ .page-section:has(.mobile-property-contact-bar) { padding-bottom:calc(82px + env(safe-area-inset-bottom,0px)); }
+}
