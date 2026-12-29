@@ -1,0 +1,6 @@
+/* Shared responsive layout primitives */
+.property-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.8vw, 22px); min-width: 0; }
+.results .property-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.section, .page-section, .filter-layout, .results { min-width: 0; }
+.filter-layout { grid-template-columns: minmax(210px, 250px) minmax(0, 1fr); }
+.live-property-stats-group, .live-property-stat { min-width: 0; }
