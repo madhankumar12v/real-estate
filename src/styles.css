@@ -3586,3 +3586,51 @@ footer>span{
  .property-card-conversion .property-card-price-block>strong{font-size:15px}
  .property-card-conversion .property-card-facts>div>strong{font-size:10px}
 }
+
+
+/* Collision and wrapping repair for property-card image overlays and live-stat tiles. */
+.property-card-conversion .card-image-wrap{position:relative;min-width:0;overflow:hidden;border-radius:13px 13px 0 0}
+.property-card-conversion .card-image{position:relative;display:block;width:100%;min-width:0;overflow:hidden}
+.property-card-conversion .status-pill{position:absolute;z-index:2;top:10px;left:10px;right:auto;bottom:auto;max-width:calc(100% - 76px);white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+.property-card-conversion .favorite-btn{z-index:3;top:10px;right:10px;left:auto;bottom:auto;width:36px;height:36px}
+.property-card-conversion .new-pill{position:absolute;z-index:2;top:auto;left:10px;right:auto;bottom:10px;max-width:calc(100% - 100px);white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+.property-card-conversion .card-photo-count{z-index:2;right:10px;bottom:10px;left:auto;top:auto;max-width:calc(100% - 110px);white-space:nowrap}
+.property-card-conversion .card-body,.property-card-conversion .property-card-title-link,.property-card-conversion .property-card-location{min-width:0;max-width:100%}
+.property-card-conversion .property-card-title-link h3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;word-break:normal}
+.property-card-conversion .property-card-location{overflow-wrap:anywhere;word-break:normal}
+.property-card-conversion .property-card-price-block{grid-template-columns:minmax(0,1fr) minmax(0,auto);min-width:0}
+.property-card-conversion .property-card-price-block>strong{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal}
+.property-card-conversion .property-card-facts>div{min-width:0;overflow:hidden}
+.property-card-conversion .property-card-facts>div>strong{min-width:0;overflow-wrap:anywhere;word-break:normal}
+.property-card-conversion .property-card-actions{min-width:0}
+.property-card-conversion .property-card-whatsapp-cta{min-width:0;white-space:normal;text-align:center;line-height:1.2}
+.property-card-conversion .property-card-share-cta{flex:none}
+.live-property-stats-section,.live-property-stats-inner,.live-property-stats-content,.live-property-stats-group,.live-property-stats-grid{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.live-property-stats-group .live-property-stat{min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden;grid-template-columns:26px minmax(0,1fr) auto;column-gap:8px;row-gap:5px}
+.live-property-stats-group .live-property-stat-icon{grid-column:1;grid-row:1;min-width:0;flex:none}
+.live-property-stats-group .live-property-stat-copy{grid-column:2;grid-row:1;min-width:0;max-width:100%;overflow:hidden}
+.live-property-stats-group .live-property-stat-copy small,.live-property-stats-group .live-property-stat-copy em{max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal}
+.live-property-stats-group .live-property-stat>strong{grid-column:3;grid-row:1;min-width:0;max-width:100%;justify-self:end;white-space:nowrap;font-size:clamp(17px,2vw,23px);font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+ .live-property-stats-property-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .live-property-stats-plot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .live-property-stats-group .live-property-stat{grid-template-columns:22px minmax(0,1fr) auto;column-gap:7px;min-height:86px;padding:10px 9px}
+ .live-property-stats-group .live-property-stat-copy small{font-size:11px;line-height:1.25}
+ .live-property-stats-group .live-property-stat-copy em{font-size:9px;line-height:1.25}
+ .live-property-stats-group .live-property-stat>strong{font-size:18px}
+}
+@media(max-width:420px){
+ .live-property-stats-property-grid,.live-property-stats-plot-grid{grid-template-columns:minmax(0,1fr)}
+ .live-property-stats-group .live-property-stat{grid-template-columns:24px minmax(0,1fr) auto;min-height:72px;padding:10px 11px}
+ .live-property-stats-group .live-property-stat-copy{gap:3px}
+ .live-property-stats-group .live-property-stat-copy small{font-size:11px}
+ .live-property-stats-group .live-property-stat-copy em{font-size:9px}
+ .live-property-stats-group .live-property-stat>strong{font-size:20px}
+}
+@media(max-width:360px){
+ .property-card-conversion .status-pill{max-width:calc(100% - 66px);font-size:9px;padding:5px 7px}
+ .property-card-conversion .favorite-btn{width:32px;height:32px}
+ .property-card-conversion .new-pill{font-size:9px;padding:5px 7px}
+ .property-card-conversion .card-photo-count{font-size:9px;padding:5px 7px}
+ .property-card-conversion .property-card-price-block>strong{font-size:15px}
+}
