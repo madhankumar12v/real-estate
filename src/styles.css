@@ -3553,3 +3553,36 @@ footer>span{
   footer{padding-left:14px!important;padding-right:14px!important}
   footer>.footer-social-links a{font-size:11px!important;gap:6px!important}
 }
+
+
+/* Mobile-first five-second property scan: prioritize status, price, area and enquiry. */
+.property-card-conversion .property-card-quick-status{justify-content:flex-start;margin:0 0 7px;min-height:22px}
+.property-card-conversion .property-card-quick-status .plot-card-status{position:static;display:inline-flex;align-items:center;min-height:22px;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:750;line-height:1.2}
+.property-card-conversion .property-card-source-compact,.property-card-conversion .property-card-safety-note{display:none}
+.property-card-conversion .property-card-facts{margin-bottom:8px}
+.property-card-conversion .property-card-facts>div{padding:8px 9px}
+.property-card-conversion .property-card-actions{grid-template-columns:minmax(0,1fr) auto 38px}
+@media(max-width:620px){
+ .property-card-conversion{width:100%;min-width:0}
+ .property-card-conversion .card-image{height:178px}
+ .property-card-conversion .card-body{padding:11px 12px 12px}
+ .property-card-conversion .property-card-trustline{margin:0 0 6px}
+ .property-card-conversion .card-body h3{font-size:15px;line-height:1.25;margin:0 0 4px}
+ .property-card-conversion .property-card-location{font-size:11px;margin:0 0 8px}
+ .property-card-conversion .property-card-price-block{grid-template-columns:minmax(0,1fr) auto;gap:3px 6px;padding:9px 10px;margin-bottom:7px}
+ .property-card-conversion .property-card-price-block>span{font-size:10px}
+ .property-card-conversion .property-card-price-block>strong{font-size:17px;max-width:58vw}
+ .property-card-conversion .property-card-price-block>small{font-size:9px}
+ .property-card-conversion .property-card-facts{gap:6px;margin-bottom:7px}
+ .property-card-conversion .property-card-facts>div{padding:6px 8px}
+ .property-card-conversion .property-card-actions{grid-template-columns:minmax(0,1fr) 38px;gap:7px;margin-top:2px}
+ .property-card-conversion .property-card-whatsapp-cta{grid-column:1;min-height:42px;font-size:11px}
+ .property-card-conversion .property-card-view-cta{display:none}
+ .property-card-conversion .property-card-share-cta{grid-column:2;width:38px;height:42px}
+}
+@media(max-width:360px){
+ .property-card-conversion .card-image{height:158px}
+ .property-card-conversion .card-body{padding:10px}
+ .property-card-conversion .property-card-price-block>strong{font-size:15px}
+ .property-card-conversion .property-card-facts>div>strong{font-size:10px}
+}
