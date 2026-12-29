@@ -27,7 +27,7 @@ export default function Header({user, profile, onSignOut}) {
  const changeLanguage=nextLanguage=>{
   setLanguage(nextLanguage)
   try{localStorage.setItem('mrsa_site_language',nextLanguage)}catch{}
-  document.cookie=nextLanguage==='en'?'googtrans=;path=/;max-age=0;SameSite=Lax':`googtrans=/en/\u0024{nextLanguage};path=/;max-age=31536000;SameSite=Lax`
+  document.cookie=nextLanguage==='en'?'googtrans=;path=/;max-age=0;SameSite=Lax':'googtrans=/en/'+nextLanguage+';path=/;max-age=31536000;SameSite=Lax'
   window.location.reload()
  }
  const closeMenu=()=>setOpen(false)
