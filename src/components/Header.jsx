@@ -57,7 +57,7 @@ export default function Header({user, profile, onSignOut}) {
    </div>
    <button className="promo-dismiss" type="button" aria-label="Dismiss promotion" onClick={()=>{setAnnouncementVisible(false);try{window.sessionStorage.setItem('mrsa_promo_dismissed','1')}catch{}}}>×</button>
   </div>
-  <small>*Starting price is calculated from an approved available plot listing using its recorded area and price per sq.ft. Confirm current price and availability with the team. EMI subject to lender approval.</small>
+  <small>*Starting price uses the selected approved, available plot’s recorded area multiplied by its recorded rate per sq.ft. It is based on that listing’s actual entered area—not the 1,000 sq.ft. illustrative example shown on property cards. Confirm current price and availability with the team. EMI subject to lender approval.</small>
  </aside>}<header className="topbar">
   <Link className="brand" to="/" onClick={closeMenu}>
    <img className="brand-logo" src="/mrsa-logo.png" alt="MrSa Properties" />
