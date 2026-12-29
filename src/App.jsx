@@ -90,12 +90,12 @@ function HomePage(){
      <div className="live-property-stats-grid live-property-stats-property-grid">
       <article className="live-property-stat"><span className="live-property-stat-icon">✓</span><div className="live-property-stat-copy"><small>Available properties</small><em>Approved listings currently available</em></div><strong>{liveStats?.available_properties != null ? Number(liveStats.available_properties).toLocaleString('en-IN') : '—'}</strong></article>
       <article className="live-property-stat"><span className="live-property-stat-icon">✓</span><div className="live-property-stat-copy"><small>Total sold-out properties</small><em>Fully sold-out property listings</em></div><strong>{liveStats?.sold_out_properties != null ? Number(liveStats.sold_out_properties).toLocaleString('en-IN') : '—'}</strong></article>
+      <article className="live-property-stat"><span className="live-property-stat-icon">⌖</span><div className="live-property-stat-copy"><small>Plot listings</small><em>Approved plot projects</em></div><strong>{liveStats?.plot_listings != null ? Number(liveStats.plot_listings).toLocaleString('en-IN') : '—'}</strong></article>
      </div>
     </div>
     <div className="live-property-stats-group">
      <h3>Plot availability</h3>
      <div className="live-property-stats-grid live-property-stats-plot-grid">
-      <article className="live-property-stat"><span className="live-property-stat-icon">⌖</span><div className="live-property-stat-copy"><small>Plot listings</small><em>Approved plot projects</em></div><strong>{liveStats?.plot_listings != null ? Number(liveStats.plot_listings).toLocaleString('en-IN') : '—'}</strong></article>
       <article className="live-property-stat"><span className="live-property-stat-icon">▦</span><div className="live-property-stat-copy"><small>Total units</small><em>Available + reserved + sold</em></div><strong>{liveStats?.total_plot_units != null ? Number(liveStats.total_plot_units).toLocaleString('en-IN') : '—'}</strong></article>
       <article className="live-property-stat"><span className="live-property-stat-icon">✓</span><div className="live-property-stat-copy"><small>Available plots</small><em>Available plot units</em></div><strong>{liveStats?.available_plots != null ? Number(liveStats.available_plots).toLocaleString('en-IN') : '—'}</strong></article>
       <article className="live-property-stat"><span className="live-property-stat-icon">◷</span><div className="live-property-stat-copy"><small>Reserved plots</small><em>Reservation in progress</em></div><strong>{liveStats?.reserved_plots != null ? Number(liveStats.reserved_plots).toLocaleString('en-IN') : '—'}</strong></article>
