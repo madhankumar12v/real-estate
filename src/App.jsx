@@ -83,11 +83,25 @@ function HomePage(){
  <div className="hero-actions"><Link to="/properties" className="btn btn-primary hero-primary-action">Explore Properties <ArrowUpRight size={16}/></Link><Link to="/register" className="hero-seller-link">Are you a property owner? <span>List Your Property →</span></Link></div><div className="hero-trust"><span><ShieldCheck size={17}/> Listings reviewed before publication</span><span><MapPin size={17}/> Local opportunities across Vellore region</span><span><CheckCircle size={17}/> Independent document checks encouraged</span></div></div><div className="hero-art"><img src="/images/entrance.png" alt="MrSa Properties residential entrance" fetchPriority="high" decoding="async" onError={e=>{e.currentTarget.onerror=null;e.currentTarget.src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200"}}/></div></section>
  <section className="live-property-stats-section" aria-label="Live property statistics">
   <div className="live-property-stats-inner">
-   <div className="live-property-stats-heading"><span className="eyebrow">MrSa Properties at a glance</span><h2>Live property statistics</h2><p>Explore the latest admin-approved property opportunities across our network.</p></div>
-   <div className="live-property-stats-grid live-property-stats-grid-compact">
-    <article className="live-property-stat"><span className="live-property-stat-icon">✓</span><div className="live-property-stat-copy"><small>Total sold-out properties</small><em>Fully sold-out approved listings</em></div><strong>{liveStats?.sold_out_properties != null ? Number(liveStats.sold_out_properties).toLocaleString('en-IN') : '—'}</strong></article>
-    <article className="live-property-stat"><span className="live-property-stat-icon">⌖</span><div className="live-property-stat-copy"><small>Available plots</small><em>Available plot units</em></div><strong>{liveStats?.available_plots != null ? Number(liveStats.available_plots).toLocaleString('en-IN') : '—'}</strong></article>
-    <article className="live-property-stat"><span className="live-property-stat-icon">✓</span><div className="live-property-stat-copy"><small>Sold plots</small><em>Sold plot units</em></div><strong>{liveStats?.sold_plots != null ? Number(liveStats.sold_plots).toLocaleString('en-IN') : '—'}</strong></article>
+   <div className="live-property-stats-heading"><span className="eyebrow">MrSa Properties at a glance</span><h2>Live property statistics</h2><p>Explore approved property opportunities and the latest plot availability across our network.</p></div>
+   <div className="live-property-stats-content">
+    <div className="live-property-stats-group">
+     <h3>Property availability</h3>
+     <div className="live-property-stats-grid live-property-stats-property-grid">
+      <article className="live-property-stat"><span className="live-property-stat-icon">✓</span><div className="live-property-stat-copy"><small>Available properties</small><em>Approved listings currently available</em></div><strong>{liveStats?.available_properties != null ? Number(liveStats.available_properties).toLocaleString('en-IN') : '—'}</strong></article>
+      <article className="live-property-stat"><span className="live-property-stat-icon">✓</span><div className="live-property-stat-copy"><small>Total sold-out properties</small><em>Fully sold-out property listings</em></div><strong>{liveStats?.sold_out_properties != null ? Number(liveStats.sold_out_properties).toLocaleString('en-IN') : '—'}</strong></article>
+     </div>
+    </div>
+    <div className="live-property-stats-group">
+     <h3>Plot availability</h3>
+     <div className="live-property-stats-grid live-property-stats-plot-grid">
+      <article className="live-property-stat"><span className="live-property-stat-icon">⌖</span><div className="live-property-stat-copy"><small>Plot listings</small><em>Approved plot projects</em></div><strong>{liveStats?.plot_listings != null ? Number(liveStats.plot_listings).toLocaleString('en-IN') : '—'}</strong></article>
+      <article className="live-property-stat"><span className="live-property-stat-icon">▦</span><div className="live-property-stat-copy"><small>Total units</small><em>Available + reserved + sold</em></div><strong>{liveStats?.total_plot_units != null ? Number(liveStats.total_plot_units).toLocaleString('en-IN') : '—'}</strong></article>
+      <article className="live-property-stat"><span className="live-property-stat-icon">✓</span><div className="live-property-stat-copy"><small>Available plots</small><em>Available plot units</em></div><strong>{liveStats?.available_plots != null ? Number(liveStats.available_plots).toLocaleString('en-IN') : '—'}</strong></article>
+      <article className="live-property-stat"><span className="live-property-stat-icon">◷</span><div className="live-property-stat-copy"><small>Reserved plots</small><em>Reservation in progress</em></div><strong>{liveStats?.reserved_plots != null ? Number(liveStats.reserved_plots).toLocaleString('en-IN') : '—'}</strong></article>
+      <article className="live-property-stat"><span className="live-property-stat-icon">✓</span><div className="live-property-stat-copy"><small>Sold plots</small><em>Sold plot units</em></div><strong>{liveStats?.sold_plots != null ? Number(liveStats.sold_plots).toLocaleString('en-IN') : '—'}</strong></article>
+     </div>
+    </div>
    </div>
   </div>
  </section>
