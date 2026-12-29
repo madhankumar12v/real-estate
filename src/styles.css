@@ -3428,10 +3428,10 @@ footer>p:not(.tiny){
   line-height:1.5!important;
   min-width:0;
 }
-footer>p.tiny:first-of-type{
+footer>p.tiny:nth-of-type(2){
   grid-area:disclaimer!important;
 }
-footer>p.tiny:nth-of-type(2){
+footer>p.tiny:nth-of-type(3){
   grid-area:rate-note!important;
 }
 footer>p.tiny{
