@@ -75,7 +75,7 @@ export function CustomerReviewsSection() {
       <div className="customer-testimonial-heading">
         <span className="eyebrow">Customer Reviews</span>
         <h2 id="customer-reviews-title">What Our Customers Say</h2>
-        <p className="customer-reviews-intro">Real feedback from customers who have experienced our property guidance and services.</p>
+        <p className="customer-reviews-intro">A selection of customer feedback summaries. The wording is paraphrased for clarity.</p>
       </div>
       <div className="customer-trust-grid customer-feedback-grid">
         {EXISTING_CUSTOMER_FEEDBACK.map(item => {
@@ -87,7 +87,7 @@ export function CustomerReviewsSection() {
                 <span className="customer-google-avatar" aria-hidden="true">{getInitials(item.name)}</span>
                 <div className="customer-google-review-identity">
                   <strong className="customer-trust-author">{item.name}</strong>
-                  <span className="customer-trust-meta">Customer feedback summary</span>
+                  <span className="customer-trust-meta">Shared feedback</span>
                 </div>
               </div>
             </div>
