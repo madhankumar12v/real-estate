@@ -298,9 +298,9 @@ export default function AdminAnalyticsPage() {
   const propertyContactClicks = useMemo(() => {
     const counts = new Map()
     filtered.events.forEach(event => {
-      const match = String(event.path || '').match(/^\\/property\\/([^/?#]+)/)
-      if (!match) return
-      const id = decodeURIComponent(match[1])
+      const pathParts = String(event.path || '').split('/')
+      if (pathParts[1] !== 'property' || !pathParts[2]) return
+      const id = decodeURIComponent(pathParts[2])
       const item = counts.get(id) || { id, calls: 0, whatsapp: 0 }
       if (event.event_type === 'call_click') item.calls += 1
       if (event.event_type === 'whatsapp_click') item.whatsapp += 1
