@@ -87,7 +87,7 @@ function HomePage(){
    <div className="live-property-stats-grid live-property-stats-grid-compact">
     <article className="live-property-stat"><span className="live-property-stat-icon">✓</span><small>Available properties</small><strong>{liveStats && liveStats.available_properties != null ? Number(liveStats.available_properties).toLocaleString('en-IN') : '—'}</strong><em>Current approved availability</em></article>
     <article className="live-property-stat"><span className="live-property-stat-icon">⌖</span><small>Towns covered</small><strong>{liveStats?Number(liveStats.city_towns||0).toLocaleString('en-IN'):'—'}</strong><em>With published properties</em></article>
-    <article className="live-property-stat"><span className="live-property-stat-icon">✓</span><small>Listings reviewed</small><strong>Before publication</strong><em>Legal documents should be independently verified</em></article>
+    <article className="live-property-stat"><span className="live-property-stat-icon">✓</span><small>Listings reviewed</small><strong className="live-property-stat-review">Before publication</strong><em>Legal documents should be independently verified</em></article>
    </div>
    <p className="live-property-stats-footnote">Live availability and town totals</p>
   </div>
