@@ -1,7 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
 import { MapPin, Activity, Youtube, PlusCircle, LayoutDashboard, LogIn, LogOut, Menu, X, Heart, Users, Handshake, Banknote, House, Briefcase, Share2, BookOpen, ChevronDown, MessageCircle, Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { supabase } from '../lib/supabase'
 
 export default function Header({user, profile, onSignOut}) {
  const [open,setOpen]=useState(false)
@@ -41,7 +40,7 @@ export default function Header({user, profile, onSignOut}) {
    <p className="promo-marquee-copy">🏡 Explore available properties <span>|</span> 📞 <a href="tel:8838037689">88380 37689</a> <span>|</span> 💬 <a href="https://wa.me/918838037689?text=Hello%20MrSa%20Properties%2C%20I%20would%20like%20to%20know%20about%20available%20properties." target="_blank" rel="noopener noreferrer">WhatsApp Enquiry</a></p>
    <button className="promo-dismiss" type="button" aria-label="Dismiss announcement" onClick={()=>{setAnnouncementVisible(false);try{window.sessionStorage.setItem('mrsa_promo_dismissed','1')}catch{}}}>×</button>
   </div>
- </aside>}}<header className="topbar">
+ </aside>}<header className="topbar">
   <Link className="brand" to="/" onClick={closeMenu}>
    <img className="brand-logo" src="/mrsa-logo.png" alt="MrSa Properties" />
    <span className="brand-copy"><b>MrSa Properties</b><small>Your local property guide</small></span>
