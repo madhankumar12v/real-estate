@@ -162,7 +162,7 @@ footer{padding-top:30px;padding-bottom:30px}
 .property-card:hover .card-image img{transform:scale(1.025)}
 .property-card .status-pill{top:12px;left:12px;z-index:1;padding:6px 9px;border:1px solid rgba(255,255,255,.75);border-radius:6px;font-size:10px;font-weight:700;letter-spacing:0}
 .property-card .new-pill{position:absolute;left:12px;top:46px;z-index:1;padding:5px 8px;border-radius:5px;background:#fff4d8;color:#805b12;font-size:9px;font-weight:800;letter-spacing:.02em}
-.property-card .card-photo-count{top:12px!important;right:12px!important}
+.property-card .card-photo-count{top:auto!important;right:12px!important;bottom:12px!important;display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border:1px solid rgba(32,54,75,.08);border-radius:6px;background:rgba(255,255,255,.96);color:#20364b;font-size:11px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .property-card .card-body{gap:0;min-width:0;padding:15px 16px 14px}
 .property-card .card-body>a:first-child{display:block;min-width:0}
 .property-card .card-body h3{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-height:2.65em;margin:3px 0 8px;font-size:clamp(16px,1.45vw,18px);line-height:1.32;overflow-wrap:anywhere}
