@@ -30,14 +30,19 @@ export default function Header({user, profile, onSignOut}) {
   </button>
   <nav id="site-navigation" className={open?'nav-open':''}>
    <NavLink to="/properties" onClick={closeMenu}><House size={16}/> Properties</NavLink>
-   <NavLink to="/locality-prices" onClick={closeMenu}><MapPin size={16}/> Property Dashboard</NavLink>
+   <NavLink to="/locality-prices" onClick={closeMenu}><MapPin size={16}/> Locality Prices</NavLink>
    <NavLink to="/saved" onClick={closeMenu}><Heart size={16}/> Saved</NavLink>
-   <NavLink to="/videos" onClick={closeMenu}><Youtube size={16}/> Videos</NavLink>
-   <NavLink to="/loan-assistance" onClick={closeMenu}><Banknote size={16}/> Loan Assistance</NavLink>
-   <NavLink to="/blog" onClick={closeMenu}><BookOpen size={16}/> Property Guides</NavLink>
-   <NavLink to="/careers" onClick={closeMenu}><Briefcase size={16}/> Careers</NavLink>
-   <NavLink to="/channel-partners" onClick={closeMenu}><Handshake size={16}/> Channel Partners</NavLink>
-   <NavLink to="/agent-network" onClick={closeMenu}><Users size={16}/> Property Advisor</NavLink>
+   <NavLink to="/blog" onClick={closeMenu}><BookOpen size={16}/> Guides</NavLink>
+   <details className="nav-dropdown nav-more-dropdown">
+    <summary><Menu size={16}/> More <ChevronDown size={14}/></summary>
+    <div className="nav-dropdown-menu">
+     <NavLink to="/videos" onClick={closeMenu}><Youtube size={16}/> Videos</NavLink>
+     <NavLink to="/loan-assistance" onClick={closeMenu}><Banknote size={16}/> Loan Assistance</NavLink>
+     <NavLink to="/channel-partners" onClick={closeMenu}><Handshake size={16}/> Channel Partners</NavLink>
+     <NavLink to="/agent-network" onClick={closeMenu}><Users size={16}/> Property Advisor</NavLink>
+     <NavLink to="/careers" onClick={closeMenu}><Briefcase size={16}/> Careers</NavLink>
+    </div>
+   </details>
    {user&&<NavLink className="nav-post-link" to="/post" onClick={closeMenu}><PlusCircle size={16}/> Post property</NavLink>}
    {user&&isAdmin&&<>
     <NavLink className="nav-mobile-dashboard-link" to="/admin" onClick={closeMenu}><LayoutDashboard size={16}/> Admin Dashboard</NavLink>

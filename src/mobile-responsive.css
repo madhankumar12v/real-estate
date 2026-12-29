@@ -696,9 +696,56 @@
     align-content: start !important;
     justify-content: flex-start !important;
   }
-  .topbar > nav#site-navigation.nav-open > .nav-admin-dropdown,
-  .topbar > nav#site-navigation.nav-open > details.nav-dropdown {
+  .topbar > nav#site-navigation.nav-open > .nav-admin-dropdown {
     display: none !important;
+  }
+  .topbar > nav#site-navigation.nav-open > .nav-more-dropdown {
+    display: block !important;
+    width: 100% !important;
+    flex: 0 0 auto !important;
+  }
+  .topbar > nav#site-navigation.nav-open > .nav-more-dropdown > summary {
+    display: flex !important;
+    min-height: 36px !important;
+    height: auto !important;
+    max-height: none !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 9px !important;
+    margin: 0 !important;
+    padding: 5px 8px !important;
+    font-size: 13px !important;
+    line-height: 1.15 !important;
+  }
+  .topbar > nav#site-navigation.nav-open > .nav-more-dropdown > summary svg:last-child {
+    margin-left: auto !important;
+  }
+  .topbar > nav#site-navigation.nav-open > .nav-more-dropdown .nav-dropdown-menu {
+    display: none !important;
+    position: static !important;
+    min-width: 0 !important;
+    margin: 0 0 5px 14px !important;
+    padding: 3px 0 3px 8px !important;
+    border: 0 !important;
+    border-left: 2px solid #dce9e1 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  .topbar > nav#site-navigation.nav-open > .nav-more-dropdown[open] .nav-dropdown-menu {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+  }
+  .topbar > nav#site-navigation.nav-open > .nav-more-dropdown .nav-dropdown-menu a {
+    display: flex !important;
+    min-height: 36px !important;
+    height: auto !important;
+    max-height: none !important;
+    align-items: center !important;
+    margin: 0 !important;
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+    white-space: normal !important;
   }
   .topbar > nav#site-navigation.nav-open > .nav-mobile-admin-grid {
     display: contents !important;
