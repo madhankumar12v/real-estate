@@ -1,0 +1,46 @@
+/* Homepage component migration — owns homepage section layout and responsive contracts. */
+.hero-light { min-width:0; }
+.hero-light .hero-copy, .hero-light .hero-art { min-width:0; }
+.hero-quick-points { display:flex; flex-wrap:wrap; gap:8px 14px; margin:16px 0; color:var(--mrsa-color-ink-soft); font-size:12px; }
+.search-panel-simple { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto; align-items:end; gap:10px; min-width:0; }
+.search-panel-simple > label { display:grid; gap:6px; min-width:0; color:var(--mrsa-color-ink-soft); font-size:11px; font-weight:700; }
+.search-panel-simple input,.search-panel-simple select { width:100%; min-width:0; min-height:var(--mrsa-control-height); border:1px solid var(--mrsa-color-border); border-radius:var(--mrsa-radius-sm); padding:10px 11px; background:#fff; color:var(--mrsa-color-ink); }
+.hero-actions,.hero-trust { display:flex; flex-wrap:wrap; align-items:center; gap:12px; min-width:0; }
+.hero-trust { margin-top:18px; color:var(--mrsa-color-muted); font-size:11px; }
+.hero-trust span { display:inline-flex; align-items:center; gap:6px; min-width:0; }
+.latest-properties-section,.featured-properties-section,.category-section,.homepage-faq-section { min-width:0; }
+.category-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; }
+.category-tile { min-width:0; overflow-wrap:anywhere; }
+.why-mrsa-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.why-mrsa-card { min-width:0; }
+.homepage-faq-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.homepage-faq-item { min-width:0; }
+.seller-conversion-section { min-width:0; }
+.seller-conversion-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.enquiry-section { min-width:0; }
+.enquiry-copy,.enquiry-form { min-width:0; }
+.enquiry-fields-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.enquiry-field-full { grid-column:1/-1; }
+.enquiry-form label { min-width:0; }
+.enquiry-form input,.enquiry-form select,.enquiry-form textarea { width:100%; min-width:0; }
+.contact-strip { min-width:0; }
+@media(max-width:900px) {
+ .category-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ .search-panel-simple { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .search-panel-simple > .btn { width:100%; }
+ .why-mrsa-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:620px) {
+ .hero-quick-points { gap:7px 10px; font-size:11px; }
+ .search-panel-simple { grid-template-columns:minmax(0,1fr); gap:8px; }
+ .search-panel-simple > label { gap:5px; }
+ .search-panel-simple > .btn { width:100%; min-height:44px; }
+ .hero-actions { align-items:stretch; flex-direction:column; }
+ .hero-actions > * { width:100%; }
+ .hero-trust { gap:8px 12px; }
+ .category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+ .category-tile { min-height:120px; padding:13px; }
+ .why-mrsa-grid,.homepage-faq-list,.seller-conversion-steps,.enquiry-fields-grid { grid-template-columns:minmax(0,1fr); }
+ .enquiry-field-full { grid-column:auto; }
+ .seller-conversion-section { width:calc(100% - 24px); }
+}
