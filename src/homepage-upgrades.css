@@ -512,3 +512,24 @@ footer > .footer-channel-promo { grid-area: channel; width: 100%; max-width: non
   footer > span { margin-top: 4px; }
   footer > .footer-channel-promo { margin-top: 10px; }
 }
+
+
+/* Homepage clarity pass — reduce competing information and improve first-screen scanning. */
+.hero-copy>p{max-width:52ch;font-size:clamp(14px,1.2vw,16px);line-height:1.6}
+.live-property-stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.live-property-stat{min-width:0}
+.live-property-stat small,.live-property-stat em{overflow-wrap:anywhere}
+.why-mrsa-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.agent-network-home-promo{padding-top:22px;padding-bottom:22px}
+.agent-network-home-promo .agent-network-home-copy{max-width:850px;margin:0 auto}
+.agent-network-home-promo .agent-network-home-copy>p{max-width:68ch}
+.agent-network-home-promo .agent-network-home-note{font-size:11px;line-height:1.55}
+@media(max-width:760px){
+ .live-property-stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .why-mrsa-grid{grid-template-columns:minmax(0,1fr)}
+ .agent-network-home-promo{padding-top:17px;padding-bottom:17px}
+}
+@media(max-width:360px){
+ .live-property-stat small{font-size:8px}
+ .live-property-stat strong{font-size:17px}
+}
