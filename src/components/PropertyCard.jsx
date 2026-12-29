@@ -18,7 +18,7 @@ export default function PropertyCard({p}) {
   const sourceLabels={mrsa_direct:'MrSa direct',owner_direct:'Property owner',builder_direct:'Builder / developer',channel_partner:'Channel partner'}
   const sourceLabel=sourceLabels[sourceKey] || 'Source not specified'
   const sourceExplanation=sourceKey==='channel_partner'?'Shared by a MrSa network partner. Confirm seller authority and documents before proceeding.':sourceKey==='mrsa_direct'?'Shared directly by MrSa Properties. Verify all property documents independently.':sourceKey==='owner_direct'?'Submitted by the property owner. Verify ownership and documents independently.':sourceKey==='builder_direct'?'Shared by the builder or developer. Verify project approvals and documents independently.':'The listing source has not been specified. Ask our team for details.'
-  const displayTitle=String(p.title||'Property listing').replace(/\s*-\\s*/g,' - ').replace(/,\\s*/g,', ').replace(/\s{2,}/g,' ').trim()
+  const displayTitle=String(p.title||'Property listing').replace(/\s*-\s*/g,' - ').replace(/,\s*/g,', ').replace(/\s{2,}/g,' ').trim()
   const propertyUrl=new URL('/property/'+p.id,window.location.origin).toString()
   const whatsappShareUrl='https://wa.me/?text='+encodeURIComponent('Property: '+displayTitle+'\nLocation: '+[p.locality,p.city].filter(Boolean).join(', ')+'\nView details: '+propertyUrl)
   const posted=p.created_at?new Date(p.created_at):null
