@@ -891,3 +891,98 @@ main .property-grid { gap: 12px !important; }
  .property-discovery-page .results-toolbar-simple select{width:auto;max-width:70%;font-size:11px}
  .property-discovery-page .property-grid{grid-template-columns:minmax(0,1fr)}
 }
+
+
+/* Phase 4: prevent mobile card compression and floating contact controls colliding. */
+@media (max-width: 620px) {
+  .property-discovery-page .results .property-grid,
+  .property-discovery-page .property-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .property-discovery-page .property-card .card-image,
+  .property-discovery-page .property-card .card-image-wrap .card-image {
+    height: 190px !important;
+  }
+  .property-card .card-area,
+  .property-card .card-total-price,
+  .property-card .card-price-per-sqft {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 0;
+    flex-wrap: wrap;
+    line-height: 1.4;
+  }
+  .property-card .card-area span,
+  .property-card .card-total-price span,
+  .property-card .card-price-per-sqft span {
+    color: #66766e;
+    font-size: 10px;
+  }
+  .property-card .card-area strong,
+  .property-card .card-total-price strong,
+  .property-card .card-price-per-sqft strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: right;
+  }
+  .live-property-stats-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  .live-property-stat {
+    min-width: 0;
+    padding: 9px 5px !important;
+  }
+  .live-property-stat small,
+  .live-property-stat em {
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+  }
+  .live-property-stat strong {
+    font-size: clamp(16px, 5vw, 20px) !important;
+    overflow-wrap: anywhere;
+  }
+  /* The detail page already has a sticky Call + WhatsApp bar; remove the
+     duplicate floating WhatsApp button there. */
+  body:has(.mobile-property-contact-bar) .mrsa-floating-whatsapp {
+    display: none !important;
+  }
+  body:has(.mobile-property-contact-bar) .mrsa-assistant-launcher {
+    right: 12px !important;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 1165 !important;
+  }
+  body:has(.mobile-property-contact-bar) .mrsa-assistant-panel {
+    right: 12px !important;
+    bottom: calc(132px + env(safe-area-inset-bottom, 0px)) !important;
+    width: calc(100vw - 24px) !important;
+    max-width: 390px !important;
+    height: min(520px, calc(100dvh - 160px)) !important;
+    z-index: 1166 !important;
+  }
+  /* When the assistant is open, keep the separate WhatsApp pill out of its area. */
+  body:has(.mrsa-assistant-panel) .mrsa-floating-whatsapp {
+    display: none !important;
+  }
+  .mrsa-assistant-panel {
+    right: 12px !important;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+    width: calc(100vw - 24px) !important;
+    max-width: 390px !important;
+    height: min(520px, calc(100dvh - 150px)) !important;
+  }
+  .mrsa-assistant-launcher {
+    right: 12px !important;
+    bottom: 12px !important;
+    z-index: 1200 !important;
+  }
+}
+@media (max-width: 360px) {
+  .live-property-stat small { font-size: 9px !important; }
+  .live-property-stat em { font-size: 8px !important; }
+  .live-property-stat strong { font-size: 16px !important; }
+  .property-card .card-meta { flex-wrap: wrap; }
+  .property-card .card-enquiry-link { flex: 1 1 auto; justify-content: center; }
+}
