@@ -85,11 +85,10 @@ function HomePage(){
   <div className="live-property-stats-inner">
    <div className="live-property-stats-heading"><span className="eyebrow">MrSa Properties at a glance</span><h2>Live property statistics</h2><p>Explore the latest admin-approved property opportunities across our network.</p></div>
    <div className="live-property-stats-grid live-property-stats-grid-compact">
-    <article className="live-property-stat"><span className="live-property-stat-icon">✓</span><small>Available properties</small><strong>{liveStats && liveStats.available_properties != null ? Number(liveStats.available_properties).toLocaleString('en-IN') : '—'}</strong><em>Current approved availability</em></article>
-    <article className="live-property-stat"><span className="live-property-stat-icon">⌖</span><small>Towns covered</small><strong>{liveStats?Number(liveStats.city_towns||0).toLocaleString('en-IN'):'—'}</strong><em>With published properties</em></article>
-    <article className="live-property-stat"><span className="live-property-stat-icon">✓</span><small>Listings reviewed</small><strong className="live-property-stat-review">Before publication</strong><em>Legal documents should be independently verified</em></article>
+    <article className="live-property-stat"><span className="live-property-stat-icon">✓</span><div className="live-property-stat-copy"><small>Total sold-out properties</small><em>Fully sold-out approved listings</em></div><strong>{liveStats?.sold_out_properties != null ? Number(liveStats.sold_out_properties).toLocaleString('en-IN') : '—'}</strong></article>
+    <article className="live-property-stat"><span className="live-property-stat-icon">⌖</span><div className="live-property-stat-copy"><small>Available plots</small><em>Available plot units</em></div><strong>{liveStats?.available_plots != null ? Number(liveStats.available_plots).toLocaleString('en-IN') : '—'}</strong></article>
+    <article className="live-property-stat"><span className="live-property-stat-icon">✓</span><div className="live-property-stat-copy"><small>Sold plots</small><em>Sold plot units</em></div><strong>{liveStats?.sold_plots != null ? Number(liveStats.sold_plots).toLocaleString('en-IN') : '—'}</strong></article>
    </div>
-   <p className="live-property-stats-footnote">Live availability and town totals</p>
   </div>
  </section>
  <section className="section category-section"><div className="section-heading"><div><span className="eyebrow">Explore property</span><h2>Find what you’re looking for</h2><p className="muted">Browse by property type and discover your next opportunity.</p></div></div><div className="category-grid">{categories.map(([label,type,emoji])=><Link className="category-tile" key={label} to={type==='Residential'?'/properties':type==='New Launch'?'/properties?tag=New%20Launch':`/properties?type=${encodeURIComponent(type)}`}><span>{emoji}</span><b>{label}</b><small>Explore listings <span>↗</span></small></Link>)}</div></section>
