@@ -34,7 +34,7 @@ export default function Header({user, profile, onSignOut}) {
  const isAgent=['admin','agent'].includes(profile?.role)
  const isPartner=['admin','partner'].includes(profile?.role)
 
- return <><<header className="topbar">
+ return <><header className="topbar">
   <Link className="brand" to="/" onClick={closeMenu}>
    <img className="brand-logo" src="/mrsa-logo.png" alt="MrSa Properties" />
    <span className="brand-copy"><b>MrSa Properties</b><small>Your local property guide</small></span>
