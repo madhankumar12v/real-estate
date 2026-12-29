@@ -1130,3 +1130,63 @@ main .property-grid { gap: 12px !important; }
   .topbar > .nav-actions .language-switcher-label { display: none !important; }
   .topbar > .nav-actions .btn { font-size: 8px !important; }
 }
+
+
+/* Accessible, predictable footer layout across desktop, tablet and mobile.
+   Semantic groups replace fragile nth-of-type positioning. */
+.site-footer {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) !important;
+  grid-template-areas:
+    "identity legal"
+    "channel channel"
+    "social social"
+    "policies policies"
+    "copyright copyright" !important;
+  align-items: start !important;
+  gap: 18px 36px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 34px max(calc((100% - 1160px) / 2), 5%) 22px !important;
+}
+.site-footer > * { min-width: 0 !important; max-width: 100% !important; box-sizing: border-box !important; }
+.site-footer .footer-identity { grid-area: identity; display: flex; flex-direction: column; align-items: flex-start; gap: 7px; }
+.site-footer .footer-brand { margin: 0; font-size: 16px; letter-spacing: 1.2px; line-height: 1.3; }
+.site-footer .footer-identity > p { margin: 0; max-width: 100%; line-height: 1.5; overflow-wrap: anywhere; }
+.site-footer .footer-legal-notes { grid-area: legal; display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; align-content: start; }
+.site-footer .footer-legal-notes > p { margin: 0; max-width: 100%; line-height: 1.55; overflow-wrap: anywhere; }
+.site-footer .footer-channel-promo { grid-area: channel; width: 100%; max-width: 100%; margin: 0; box-sizing: border-box; }
+.site-footer .footer-social-links { grid-area: social; display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 9px; width: 100%; margin: 0; }
+.site-footer .footer-social-links a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 116px; min-height: 42px; padding: 8px 14px; box-sizing: border-box; white-space: nowrap; }
+.site-footer .footer-policy-links { grid-area: policies; display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 10px 20px; width: 100%; margin: 0; padding: 14px 0 0; border-top: 1px solid rgba(212,223,229,.2); }
+.site-footer .footer-policy-links a { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; line-height: 1.4; overflow-wrap: anywhere; }
+.site-footer .footer-copyright { grid-area: copyright; display: block; width: 100%; margin: 0; padding-top: 12px; border-top: 1px solid rgba(212,223,229,.2); line-height: 1.5; text-align: left; }
+@media (max-width: 760px) {
+  .site-footer {
+    grid-template-columns: minmax(0,1fr) !important;
+    grid-template-areas: "identity" "legal" "channel" "social" "policies" "copyright" !important;
+    gap: 14px !important;
+    padding: 25px 18px 18px !important;
+    text-align: left !important;
+  }
+  .site-footer .footer-identity { gap: 5px; }
+  .site-footer .footer-brand { font-size: 15px; }
+  .site-footer .footer-identity > p { font-size: 12px; }
+  .site-footer .footer-legal-notes { gap: 7px; }
+  .site-footer .footer-legal-notes > p { font-size: 10px; }
+  .site-footer .footer-channel-promo { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 10px !important; padding: 14px !important; }
+  .site-footer .footer-channel-promo > div { min-width: 0; }
+  .site-footer .footer-channel-promo p { margin: 5px 0 0; font-size: 11px; line-height: 1.45; }
+  .site-footer .footer-channel-promo > a { display: inline-flex; align-items: center; justify-content: center; width: 100% !important; min-height: 44px !important; white-space: normal; text-align: center; }
+  .site-footer .footer-social-links { display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 8px !important; }
+  .site-footer .footer-social-links a { width: 100% !important; min-width: 0 !important; min-height: 44px !important; padding: 8px 6px !important; font-size: 11px; }
+  .site-footer .footer-policy-links { display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 10px 12px !important; }
+  .site-footer .footer-policy-links a { min-width: 0; font-size: 11px; white-space: normal; }
+  .site-footer .footer-copyright { font-size: 10px; }
+}
+@media (max-width: 360px) {
+  .site-footer { padding-left: 14px !important; padding-right: 14px !important; }
+  .site-footer .footer-social-links a { font-size: 10px; gap: 5px; }
+  .site-footer .footer-policy-links { column-gap: 8px !important; }
+  .site-footer .footer-policy-links a { font-size: 10px; }
+}
