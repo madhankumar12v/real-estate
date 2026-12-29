@@ -33,14 +33,8 @@ export default function Header({user, profile, onSignOut}) {
  const isAdmin=profile?.role==='admin'
  const isAgent=['admin','agent'].includes(profile?.role)
  const isPartner=['admin','partner'].includes(profile?.role)
- const [announcementVisible,setAnnouncementVisible]=useState(()=>{try{return window.sessionStorage.getItem('mrsa_promo_dismissed')!=='1'}catch{return true}});
 
- return <>{announcementVisible&&<aside className="promo-announcement" aria-label="Property enquiry">
-  <div className="promo-announcement-inner">
-   <p className="promo-marquee-copy">🏡 Explore available properties <span>|</span> 📞 <a href="tel:8838037689">88380 37689</a> <span>|</span> 💬 <a href="https://wa.me/918838037689?text=Hello%20MrSa%20Properties%2C%20I%20would%20like%20to%20know%20about%20available%20properties." target="_blank" rel="noopener noreferrer">WhatsApp Enquiry</a></p>
-   <button className="promo-dismiss" type="button" aria-label="Dismiss announcement" onClick={()=>{setAnnouncementVisible(false);try{window.sessionStorage.setItem('mrsa_promo_dismissed','1')}catch{}}}>×</button>
-  </div>
- </aside>}<header className="topbar">
+ return <><header className="topbar">
   <Link className="brand" to="/" onClick={closeMenu}>
    <img className="brand-logo" src="/mrsa-logo.png" alt="MrSa Properties" />
    <span className="brand-copy"><b>MrSa Properties</b><small>Your local property guide</small></span>
