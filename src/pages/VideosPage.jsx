@@ -10,7 +10,7 @@ function formatDate(value) {
 }
 
 function cleanVideoTitle(value) {
-  return String(value || '').replace(/(^|\\s)#[\\p{L}\\p{N}_-]+/gu, ' ').replace(/\\s{2,}/g, ' ').trim() || 'MrSa Properties video'
+  return String(value || '').replace(/(^|\s)#[\p{L}\p{N}_-]+/gu, ' ').replace(/\s{2,}/g, ' ').trim() || 'MrSa Properties video'
 }
 
 function VideoCard({ video }) {
