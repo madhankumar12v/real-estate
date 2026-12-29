@@ -12,7 +12,9 @@ export default function PropertyCard({p}) {
   const share=()=>{const url=new URL(`/property/${p.id}`,window.location.origin).toString();if(navigator.share)navigator.share({title:p.title,url}).catch(()=>{});else if(navigator.clipboard?.writeText)navigator.clipboard.writeText(url).then(()=>window.alert('Property link copied.')).catch(()=>window.prompt('Copy property link',url));else window.prompt('Copy property link',url)}
   const rate=Number(p.price_per_sqft)
   const hasRate=p.price_per_sqft!==null&&p.price_per_sqft!==undefined&&p.price_per_sqft!==''&&Number.isFinite(rate)&&rate>0
-  const exampleTotal=hasRate?rate*1000:null
+  const actualArea=Number(p.area_sqft)
+  const hasActualArea=p.area_sqft!==null&&p.area_sqft!==undefined&&p.area_sqft!==''&&Number.isFinite(actualArea)&&actualArea>0
+  const estimatedTotal=hasRate&&hasActualArea?rate*actualArea:null
   const formatAmount=value=>new Intl.NumberFormat('en-IN',{maximumFractionDigits:0}).format(value)
   const sourceKey=p.listing_source || (p.partner_id ? 'channel_partner' : '')
   const sourceLabels={mrsa_direct:'MrSa direct',owner_direct:'Property owner',builder_direct:'Builder / developer',channel_partner:'Channel partner'}
@@ -35,10 +37,8 @@ export default function PropertyCard({p}) {
   return <article className="property-card"><div className="card-image-wrap"><Link to={`/property/${p.id}`} className="card-image"><img src={p.images?.[0] || placeholder} alt={p.title} loading="lazy" decoding="async"/><span className="status-pill">{p.property_type}</span>{isNew&&<span className="new-pill" aria-label="New listing">New listing</span>}{(p.images?.length||0)>1&&<span className="card-photo-count" aria-label={`${p.images.length} property photos`} style={{position:"absolute",top:14,right:14,display:"inline-flex",alignItems:"center",gap:5,padding:"6px 9px",borderRadius:6,background:"rgba(255,255,255,.94)",color:"#20364b",fontSize:11,fontWeight:700,boxShadow:"0 2px 8px rgba(0,0,0,.12)"}}><Images size={13}/>{p.images.length}</span>}</Link><button className={saved?'favorite-btn saved':'favorite-btn'} aria-label={saved?'Remove saved property':'Save property'} aria-pressed={saved} onClick={()=>setSaved(toggleFavorite(p.id))}><Heart size={18} fill={saved?'currentColor':'none'}/></button></div>
     <div className="card-body"><div className="property-card-review-label"><span><ShieldCheck size={13}/> Reviewed before publication</span>{posted&&<span className="property-card-listed-date">Listed {posted.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</span>}</div><div className={`property-card-source ${sourceKey ? 'is-classified' : 'is-unclassified'}`}><span>Listing source</span><strong>{sourceLabel}</strong></div><Link to={`/property/${p.id}`}><h3>{p.title}</h3></Link><p className="muted"><MapPin size={15}/>{p.locality ? `${p.locality}, ` : ''}{p.city}</p>
     {hasRate?<>
-      <div className="card-total-price"><span>Total price (Example)</span><strong>₹{formatAmount(exampleTotal)}</strong></div>
-      <div className="card-area"><span>Area (Example)</span><strong>1,000 sq.ft.</strong></div>
+      {hasActualArea?<><div className="card-total-price"><span>Estimated total*</span><strong>₹{formatAmount(estimatedTotal)}</strong></div><div className="card-area"><span>Listed area</span><strong>{actualArea.toLocaleString('en-IN',{maximumFractionDigits:2})} sq.ft.</strong></div></>:<div className="card-total-price"><span>Total price</span><strong>Price on request</strong></div>}
       <div className="card-price-per-sqft"><span>Rate</span><strong>₹{rate.toLocaleString('en-IN',{maximumFractionDigits:2})} / sq.ft.</strong></div>
-      <p className="tiny">Illustrative estimate only. Actual plot area and final price to be confirmed with the seller.</p>
     </>:<>
       <div className="card-total-price"><span>Listed price</span><strong>{money(p.price)}</strong></div>
       {p.area_sqft!==null&&p.area_sqft!==undefined&&p.area_sqft!==''&&<div className="card-area"><span>Actual area</span><strong>{Number(p.area_sqft).toLocaleString('en-IN',{maximumFractionDigits:2})} sq.ft.</strong></div>}
