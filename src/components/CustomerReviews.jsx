@@ -69,37 +69,14 @@ function GoogleReviewCard({ review }) {
 }
 
 export function CustomerReviewsSection() {
-  const [expandedFeedback, setExpandedFeedback] = useState({})
   return <section className="section customer-reviews-section" aria-labelledby="customer-reviews-title">
     <div className="customer-testimonial-wrap">
       <div className="customer-testimonial-heading">
         <span className="eyebrow">Customer Reviews</span>
         <h2 id="customer-reviews-title">What Our Customers Say</h2>
-        <p className="customer-reviews-intro">Real feedback from customers who have experienced our property guidance and services.</p>
+        <p className="customer-reviews-intro">Read customer feedback directly on our Google Business Profile.</p>
       </div>
-      <div className="customer-trust-grid customer-feedback-grid">
-        {EXISTING_CUSTOMER_FEEDBACK.map(item => {
-          const isExpanded = Boolean(expandedFeedback[item.id])
-          const canExpand = item.summary.length > 110
-          return <article className="customer-trust-card customer-google-review-card customer-feedback-card" key={item.id}>
-            <div className="customer-google-review-top">
-              <div className="customer-google-review-person">
-                <span className="customer-google-avatar" aria-hidden="true">{getInitials(item.name)}</span>
-                <div className="customer-google-review-identity">
-                  <strong className="customer-trust-author">{item.name}</strong>
-                  <span className="customer-trust-meta">Customer feedback summary</span>
-                </div>
-              </div>
-            </div>
-            <p className={`customer-trust-review customer-feedback-summary${isExpanded ? ' is-expanded' : ''}`}>{item.summary}</p>
-            {canExpand && <button className="customer-google-read-more" type="button" onClick={() => setExpandedFeedback(current => ({ ...current, [item.id]: !isExpanded }))} aria-expanded={isExpanded}>
-              View {isExpanded ? 'less' : 'more'}
-            </button>}
-          </article>
-        })}
-      </div>
-      <p className="customer-reviews-note">These are paraphrased summaries of previously shared customer feedback, not verbatim quotations.</p>
-      <div className="customer-reviews-actions"><a className="btn btn-outline" href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer">View MrSa on Google <ExternalLink size={15}/></a></div>
+      <div className="customer-reviews-actions"><a className="btn btn-primary" href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer">Read customer reviews on Google <ExternalLink size={15}/></a></div>
     </div>
   </section>
 }
