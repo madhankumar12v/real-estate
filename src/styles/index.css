@@ -1,0 +1,24 @@
+/* MrSa Properties CSS entrypoint.
+ * Load order is intentional:
+ * 1) legacy site styles (kept temporarily to protect un-migrated selectors)
+ * 2) design tokens and global foundations
+ * 3) shared layouts/components and responsive contracts
+ * 4) page-area component modules
+ *
+ * As each legacy area is verified, move its remaining rules into the matching
+ * module and delete the corresponding legacy rules/import in a later cleanup.
+ */
+@import './styles.css';
+@import './homepage-upgrades.css';
+@import './mobile-responsive.css';
+
+@import './styles/tokens.css';
+@import './styles/base.css';
+@import './styles/layouts.css';
+@import './styles/components.css';
+@import './styles/responsive.css';
+
+@import './styles/homepage.css';
+@import './styles/forms.css';
+@import './styles/property-detail.css';
+@import './styles/admin.css';
