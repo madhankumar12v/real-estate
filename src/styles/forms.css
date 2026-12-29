@@ -1,0 +1,23 @@
+/* Forms component migration — shared field, validation, upload and auth patterns. */
+.form-card,.contact-card,.auth-card,.enquiry-form { min-width:0; }
+.form-card label,.contact-card label,.auth-card label,.enquiry-form label { display:block; min-width:0; color:var(--mrsa-color-ink-soft); font-size:12px; font-weight:700; }
+.form-card input,.form-card select,.form-card textarea,.contact-card input,.contact-card select,.contact-card textarea,.auth-card input,.auth-card select,.auth-card textarea,.enquiry-form input,.enquiry-form select,.enquiry-form textarea {
+ display:block; width:100%; min-width:0; max-width:100%; min-height:var(--mrsa-control-height); margin-top:6px; padding:10px 12px; border:1px solid var(--mrsa-color-border); border-radius:var(--mrsa-radius-sm); background:#fff; color:var(--mrsa-color-ink); font-size:14px; line-height:1.4;
+}
+.form-card textarea,.contact-card textarea,.auth-card textarea,.enquiry-form textarea { min-height:104px; resize:vertical; }
+.form-card input:focus,.form-card select:focus,.form-card textarea:focus,.contact-card input:focus,.contact-card select:focus,.contact-card textarea:focus,.auth-card input:focus,.auth-card select:focus,.enquiry-form input:focus,.enquiry-form select:focus,.enquiry-form textarea:focus { outline:2px solid rgba(40,123,104,.22); outline-offset:1px; border-color:var(--mrsa-color-brand); }
+.form-card .two-fields,.enquiry-form .two-fields,.enquiry-fields-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.form-card .two-fields > *, .enquiry-form .two-fields > * { min-width:0; }
+.upload-box { display:flex; flex-wrap:wrap; align-items:center; gap:10px; min-width:0; padding:14px; border:1px dashed #b8cfc5; border-radius:var(--mrsa-radius-md); background:var(--mrsa-color-surface-soft); }
+.upload-box input { min-width:0; max-width:100%; border:0; background:transparent; }
+.notice { min-width:0; overflow-wrap:anywhere; border-radius:var(--mrsa-radius-sm); line-height:1.5; }
+.auth-wrap { min-width:0; }
+.auth-card { width:min(100%,440px); }
+.auth-card .btn,.form-card .btn,.enquiry-form .btn { min-height:44px; }
+@media(max-width:620px) {
+ .form-card,.contact-card,.enquiry-form { width:100%; padding:15px; }
+ .form-card .two-fields,.enquiry-form .two-fields,.enquiry-fields-grid { grid-template-columns:minmax(0,1fr); gap:8px; }
+ .auth-wrap { padding:24px 12px; }
+ .auth-card { padding:20px 16px; }
+ .form-card input,.form-card select,.form-card textarea,.contact-card input,.contact-card select,.contact-card textarea,.auth-card input,.auth-card select,.enquiry-form input,.enquiry-form select,.enquiry-form textarea { font-size:16px; }
+}
