@@ -3170,3 +3170,9 @@ body{top:0!important}
 .card-total-price strong{color:#16765b;font-size:18px;font-weight:800}
 .card-area strong{color:#526575;font-size:12px;font-weight:700}
 @media(max-width:620px){.homepage-quick-enquiry{margin:16px 16px 8px;padding:18px;align-items:stretch;flex-direction:column;gap:14px}.homepage-quick-enquiry .btn{width:100%;justify-content:center}}
+
+
+/* Property-card source explanation and direct WhatsApp sharing */
+.property-card-source small{display:block;margin-top:3px;color:#6f7e89;font-size:10px;line-height:1.4;font-weight:400}
+.property-card .property-whatsapp-share{display:inline-flex;align-items:center;justify-content:center;color:#16764f}
+.property-card .property-whatsapp-share:hover{color:#0f5c3d}

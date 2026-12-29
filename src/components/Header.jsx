@@ -39,10 +39,10 @@ export default function Header({user, profile, onSignOut}) {
  useEffect(()=>{
   let active=true
   if(!supabase)return()=>{active=false}
-  supabase.from('listings').select('id,title,price_per_sqft,area_sqft,property_type,availability_status').eq('status','approved').eq('availability_status','Available').ilike('property_type','plot%').limit(500).then(({data,error})=>{
+  supabase.from('listings').select('id,title,price,property_type,availability_status').eq('status','approved').eq('availability_status','Available').ilike('property_type','plot%').limit(500).then(({data,error})=>{
    if(!active||error)return
-   const offers=(data||[]).map(item=>({...item,totalPrice:Number(item.price_per_sqft)*Number(item.area_sqft)})).filter(item=>Number.isFinite(item.totalPrice)&&item.totalPrice>0)
-   offers.sort((x,y)=>x.totalPrice-y.totalPrice)
+   const offers=(data||[]).map(item=>({...item,listedPrice:Number(item.price)})).filter(item=>Number.isFinite(item.listedPrice)&&item.listedPrice>0)
+   offers.sort((x,y)=>x.listedPrice-y.listedPrice)
    setVerifiedOffer(offers[0]||null)
   })
   return()=>{active=false}
@@ -50,7 +50,7 @@ export default function Header({user, profile, onSignOut}) {
  return <>{announcementVisible&&<aside className="promo-announcement" aria-label="Property offers">
   <div className="promo-announcement-inner">
    <div className="promo-marquee"><div className="promo-marquee-track">
-    <p className="promo-marquee-copy">{verifiedOffer?<><a href={'/property/'+encodeURIComponent(verifiedOffer.id)}>🔥 Plots from ₹{Math.round(verifiedOffer.totalPrice).toLocaleString('en-IN')} · View this property</a></>:<>🏡 Explore available property opportunities</>} <span>|</span> 🏡 Limited-period property offers <span>|</span> 💰 EMI assistance available* <span>|</span> 📞 <a href="tel:8838037689">Call: 88380 37689</a> <span>|</span> 💬 <a href="https://wa.me/918838037689?text=Hello%20MrSa%20Properties%2C%20I%20would%20like%20to%20know%20about%20available%20plots." target="_blank" rel="noopener noreferrer">WhatsApp Enquiry →</a> <span>|</span> <a href="https://whatsapp.com/channel/0029VbAHssg1Hsq3SeGz9Q04" target="_blank" rel="noopener noreferrer">Follow our WhatsApp Channel →</a></p>
+    <p className="promo-marquee-copy">{verifiedOffer?<><a href={'/property/'+encodeURIComponent(verifiedOffer.id)}>🔥 Plots from ₹{Math.round(verifiedOffer.listedPrice).toLocaleString('en-IN')} · View this property</a></>:<>🏡 Explore available property opportunities</>} <span>|</span> <a href="tel:8838037689">Call: 88380 37689</a> <span>|</span> <a href="https://wa.me/918838037689?text=Hello%20MrSa%20Properties%2C%20I%20would%20like%20to%20know%20about%20available%20plots." target="_blank" rel="noopener noreferrer">WhatsApp Enquiry →</a></p>
    </div></div>
    <button className="promo-dismiss" type="button" aria-label="Dismiss promotion" onClick={()=>{setAnnouncementVisible(false);try{window.sessionStorage.setItem('mrsa_promo_dismissed','1')}catch{}}}>×</button>
   </div>
