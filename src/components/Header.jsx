@@ -49,15 +49,11 @@ export default function Header({user, profile, onSignOut}) {
  },[])
  return <>{announcementVisible&&<aside className="promo-announcement" aria-label="Property offers">
   <div className="promo-announcement-inner">
-   <div className="promo-marquee">
-    <div className="promo-marquee-track">
-     <p className="promo-marquee-copy">{verifiedOffer?<><a href={'/property/'+encodeURIComponent(verifiedOffer.id)}>🔥 Plots from ₹{Math.round(verifiedOffer.totalPrice).toLocaleString('en-IN')} · View this property</a></>:<>🏡 Explore available property opportunities</>} <span>|</span> 🏡 Limited-period property offers <span>|</span> 💰 EMI assistance available* <span>|</span> 📞 <a href="tel:8838037689">Call: 88380 37689</a> <span>|</span> 💬 <a href="https://wa.me/918838037689?text=Hello%20MrSa%20Properties%2C%20I%20would%20like%20to%20know%20about%20available%20plots." target="_blank" rel="noopener noreferrer">WhatsApp Enquiry →</a> <span>|</span> <a href="https://whatsapp.com/channel/0029VbAHssg1Hsq3SeGz9Q04" target="_blank" rel="noopener noreferrer" aria-label="Follow MrSa Properties Updates WhatsApp Channel">Follow our WhatsApp Channel →</a></p>
-     <p className="promo-marquee-copy" aria-hidden="true">{verifiedOffer?<>🔥 Plots from ₹{Math.round(verifiedOffer.totalPrice).toLocaleString('en-IN')}</>:<>🏡 Explore available property opportunities</>} <span>|</span> 🏡 Limited-period property offers <span>|</span> 💰 EMI assistance available* <span>|</span> 📞 Call: 88380 37689 <span>|</span> 💬 WhatsApp Enquiry → <span>|</span> Follow our WhatsApp Channel →</p>
-    </div>
-   </div>
+   <div className="promo-marquee"><div className="promo-marquee-track">
+    <p className="promo-marquee-copy">{verifiedOffer?<><a href={'/property/'+encodeURIComponent(verifiedOffer.id)}>🔥 Plots from ₹{Math.round(verifiedOffer.totalPrice).toLocaleString('en-IN')} · View this property</a></>:<>🏡 Explore available property opportunities</>} <span>|</span> 🏡 Limited-period property offers <span>|</span> 💰 EMI assistance available* <span>|</span> 📞 <a href="tel:8838037689">Call: 88380 37689</a> <span>|</span> 💬 <a href="https://wa.me/918838037689?text=Hello%20MrSa%20Properties%2C%20I%20would%20like%20to%20know%20about%20available%20plots." target="_blank" rel="noopener noreferrer">WhatsApp Enquiry →</a> <span>|</span> <a href="https://whatsapp.com/channel/0029VbAHssg1Hsq3SeGz9Q04" target="_blank" rel="noopener noreferrer">Follow our WhatsApp Channel →</a></p>
+   </div></div>
    <button className="promo-dismiss" type="button" aria-label="Dismiss promotion" onClick={()=>{setAnnouncementVisible(false);try{window.sessionStorage.setItem('mrsa_promo_dismissed','1')}catch{}}}>×</button>
   </div>
-  <small>*Starting price uses the selected approved, available plot’s recorded area multiplied by its recorded rate per sq.ft. It is based on that listing’s actual entered area—not the 1,000 sq.ft. illustrative example shown on property cards. Confirm current price and availability with the team. EMI subject to lender approval.</small>
  </aside>}<header className="topbar">
   <Link className="brand" to="/" onClick={closeMenu}>
    <img className="brand-logo" src="/mrsa-logo.png" alt="MrSa Properties" />
@@ -113,7 +109,7 @@ export default function Header({user, profile, onSignOut}) {
   </nav>
   <div className="nav-actions">
    <label className="language-switcher-label" aria-label="Choose website language"><span>Language</span><select className="language-switcher" value={language} onChange={event=>changeLanguage(event.target.value)} aria-label="Website language"><option value="en">English</option><option value="ta">தமிழ்</option></select></label>
-   {user?<><span className="userlabel">{user.email}</span><button className="btn btn-ghost" onClick={onSignOut}><LogOut size={16}/> Logout</button></>:<Link className="btn btn-primary" to="/login"><LogIn size={16}/> Login / Register</Link>}
+   {user?<>{isAdmin&&<span className="userlabel">Admin</span>}<button className="btn btn-ghost" onClick={onSignOut}><LogOut size={16}/> Logout</button></>:<Link className="btn btn-primary" to="/login"><LogIn size={16}/> Login / Register</Link>}
   </div>
   <div id="google_translate_element" aria-hidden="true" />
  </header></>
