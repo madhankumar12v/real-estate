@@ -1,0 +1,16 @@
+/* Global foundations */
+*, *::before, *::after { box-sizing: border-box; }
+html { min-width: 320px; scroll-behavior: smooth; }
+body { min-width: 320px; color: var(--mrsa-color-ink); }
+#root, main { min-width: 0; }
+img, video, iframe { max-width: 100%; }
+button, input, select, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+:where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid rgba(40, 123, 104, .42);
+  outline-offset: 3px;
+}
+:where(p, h1, h2, h3, h4, small, strong, em, span) { min-width: 0; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
