@@ -3056,8 +3056,8 @@ footer>span{grid-area:copyright!important;justify-self:stretch!important;margin:
 .promo-announcement{padding:7px max(calc((100% - 1240px)/2),5%)}
 .promo-announcement-inner{display:flex;align-items:center;gap:12px;min-width:0}
 .promo-marquee{flex:1;min-width:0;overflow:hidden}
-.promo-marquee-track{display:flex;align-items:center;width:max-content;animation:mrsa-promo-scroll 32s linear infinite}
-.promo-marquee-copy{display:flex;align-items:center;gap:13px;flex:0 0 auto;margin:0;padding-right:48px;color:#fff;font-size:12px;line-height:1.5;white-space:nowrap}
+.promo-marquee-track{display:flex;align-items:center;width:auto;animation:none}
+.promo-marquee-copy{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin:0;padding-right:0;color:#fff;font-size:12px;line-height:1.5;white-space:normal}
 .promo-marquee-copy span{color:#d9bd7a}
 .promo-marquee-copy a{color:#f2d48d;font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .promo-marquee-copy a:hover{color:#fff}
