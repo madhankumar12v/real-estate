@@ -3258,3 +3258,16 @@ footer a{overflow-wrap:anywhere}
   .card-image img{transition:none}
   .property-card:hover .card-image img{transform:none}
 }
+
+
+/* Phase 5: make stale or unconfirmed availability explicit without implying legal verification. */
+.property-trust-stale {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-left: 3px solid #b7791f;
+  border-radius: 6px;
+  background: #fff8e8;
+  color: #684b16;
+  font-size: 13px;
+  line-height: 1.5;
+}
