@@ -3586,3 +3586,43 @@ footer>span{
  .property-card-conversion .property-card-price-block>strong{font-size:15px}
  .property-card-conversion .property-card-facts>div>strong{font-size:10px}
 }
+
+
+/* Conflict-free mobile live-statistics layout; preserve current property-card rules. */
+@media(max-width:560px){
+  .live-property-stats-section{padding:25px 14px}
+  .live-property-stats-inner{width:100%;min-width:0}
+  .live-property-stats-heading{margin:0 auto 16px;text-align:center}
+  .live-property-stats-heading h2{font-size:23px;line-height:1.2}
+  .live-property-stats-heading p{font-size:12px;line-height:1.45}
+  .live-property-stats-content{gap:17px}
+  .live-property-stats-group h3{font-size:12px;margin-bottom:8px}
+  .live-property-stats-property-grid,
+  .live-property-stats-plot-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .live-property-stats-group .live-property-stat{
+    grid-template-columns:25px minmax(0,1fr);
+    grid-template-rows:auto auto;
+    column-gap:7px;
+    row-gap:5px;
+    align-items:center;
+    min-width:0;
+    min-height:94px;
+    height:auto;
+    padding:11px 9px;
+    overflow-wrap:anywhere;
+  }
+  .live-property-stats-group .live-property-stat-icon{grid-column:1;grid-row:1;width:24px;height:24px}
+  .live-property-stats-group .live-property-stat-copy{grid-column:2;grid-row:1;min-width:0;gap:3px}
+  .live-property-stats-group .live-property-stat-copy small{font-size:10px;line-height:1.25;overflow-wrap:anywhere}
+  .live-property-stats-group .live-property-stat-copy em{font-size:9px;line-height:1.25;white-space:normal}
+  .live-property-stats-group .live-property-stat>strong{
+    grid-column:2;grid-row:2;justify-self:start;align-self:start;
+    font-size:22px;line-height:1.1;white-space:normal;overflow-wrap:anywhere
+  }
+  .live-property-stats-property-grid .live-property-stat:last-child{grid-column:1/-1}
+}
+@media(max-width:360px){
+  .live-property-stats-group .live-property-stat{padding:10px 7px;column-gap:5px}
+  .live-property-stats-group .live-property-stat-copy small{font-size:9px}
+  .live-property-stats-group .live-property-stat>strong{font-size:20px}
+}
