@@ -57,3 +57,52 @@
  .admin-edit-dialog { max-height:calc(100dvh - 16px); }
  .admin-photo-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
+
+
+/* Admin finishing pass — compact data cards, safe controls and scroll-contained tables. */
+.admin-stats { align-items:stretch; }
+.admin-stats > div { display:flex; flex-direction:column; justify-content:center; gap:5px; }
+.admin-stats span { line-height:1.4; overflow-wrap:anywhere; }
+.admin-tools > *, .admin-loan-toolbar > *, .analytics-toolbar > * { flex:0 1 auto; }
+.admin-tools input, .admin-loan-toolbar input, .analytics-toolbar input,
+.admin-tools select, .admin-loan-toolbar select, .analytics-toolbar select { width:100%; }
+.dashboard-list { min-width:0; }
+.dashboard-row { flex-wrap:wrap; }
+.dashboard-row > div:first-child { flex:1 1 220px; }
+.dashboard-row > * { overflow-wrap:anywhere; }
+.admin-edit-backdrop { overscroll-behavior:contain; }
+.admin-edit-dialog { overscroll-behavior:contain; }
+.admin-edit-form input, .admin-edit-form select, .admin-edit-form textarea,
+.admin-loan-controls input, .admin-loan-controls select, .admin-loan-controls textarea { max-width:100%; }
+.analytics-table-wrap, .analytics-partner-table { overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; }
+.analytics-ranking-table { width:100%; }
+.analytics-property-name { min-width:0; overflow-wrap:anywhere; }
+.blog-editor-preview img, .blog-rich-editor img { max-width:100%; height:auto; }
+@media(max-width:1024px) {
+ .admin-loan-facts { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ .admin-loan-controls { grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); }
+}
+@media(max-width:768px) {
+ .admin-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .admin-loan-facts { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .analytics-grid { grid-template-columns:minmax(0,1fr); }
+ .admin-loan-controls { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:620px) {
+ .admin-stats > div { padding:10px; }
+ .admin-stats b { font-size:clamp(18px,5vw,23px); }
+ .admin-loan-actions, .analytics-actions { width:100%; }
+ .admin-loan-actions > *, .analytics-actions > * { min-width:0; overflow-wrap:anywhere; }
+ .admin-loan-toolbar label { min-width:0; }
+ .admin-loan-card-actions { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+ .admin-edit-actions > * { flex:1 1 130px; min-width:0; }
+ .analytics-table-wrap, .analytics-partner-table { width:100%; }
+}
+@media(max-width:375px) {
+ .admin-stats { gap:6px; }
+ .admin-stats > div { padding:9px 8px; }
+ .admin-stats span { font-size:10px; }
+ .admin-loan-card-actions { grid-template-columns:minmax(0,1fr); }
+ .admin-edit-backdrop { padding:6px; }
+ .admin-edit-dialog { padding:12px; }
+}
