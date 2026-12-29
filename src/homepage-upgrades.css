@@ -222,8 +222,8 @@ footer{padding-top:30px;padding-bottom:30px}
 .hero-primary-action{min-height:46px;padding-inline:20px;font-weight:750}
 .hero-seller-link{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;font-weight:600}
 .hero-seller-link span{color:#176b50;font-weight:800}
-.homepage-trust-heading h2{margin:7px 0 8px;font-size:clamp(23px,3vw,31px);line-height:1.2;color:#20364b}
-.homepage-trust-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+
+
 .property-card .card-body h3{overflow-wrap:anywhere}
 
 
@@ -398,7 +398,7 @@ footer{padding-top:30px;padding-bottom:30px}
 
 
 /* Listing source transparency on public property cards. */
-@media(max-width:620px){.property-card-source{margin-bottom:7px;padding:7px 8px;font-size:9px}.property-card-source strong{font-size:9px}}
+
 
 
 
