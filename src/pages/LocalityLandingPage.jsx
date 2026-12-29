@@ -272,6 +272,6 @@ export default function LocalityLandingPage() {
       <div className="locality-faq-list">{faqs.map(([question,answer]) => <details className="locality-faq-item" key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
     </section>
 
-    <div className="blog-cta locality-page-cta"><div><h2>Looking for a property in {locationName}?</h2><p>Share your preferred property type, area and budget. Our team can help you explore relevant available listings.</p></div><Link className="btn btn-primary" to="/contact">Contact MrSa Properties</Link></div>
+    <div className="blog-cta locality-page-cta"><div><h2>Looking for a property in {locationName}?</h2><p>Tell us your preferred property type, area and budget. Send one enquiry and our team can help you check relevant listings and arrange a site visit.</p></div><Link className="btn btn-primary" to="/contact">Send a property enquiry</Link></div>
   </section>
 }
