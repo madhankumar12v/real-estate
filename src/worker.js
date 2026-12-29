@@ -1594,15 +1594,18 @@ async function renderLocalitySeo(request,env,assetsResponse,slug){
   let rows;
   try{
     const filter="(city.ilike.*"+location+"*,locality.ilike.*"+location+"*)";
-    rows=await publicSupabase(env,"listings?select=id,title,city,locality&status=eq.approved&or="+encodeURIComponent(filter)+"&limit=1");
+    rows=await publicSupabase(env,"listings?select=id,title,city,locality,property_type&status=eq.approved&or="+encodeURIComponent(filter)+"&limit=1000");
   }catch(error){
     console.error("Locality SEO lookup failed:",error?.message||error);
     return seoUnavailableResponse("Property listings");
   }
   if(!rows?.length) return new Response("No current approved listings for this location",{status:404,headers:{"Content-Type":"text/plain; charset=utf-8","X-Robots-Tag":"noindex, nofollow"}});
   const canonical=SITE_ORIGIN+"/properties-in/"+slug;
-  const title="Plots & Properties for Sale in "+location+" | MrSa Properties";
-  const description="Explore admin-reviewed residential plots, land, houses, villas, apartments and commercial property opportunities in "+location+", Tamil Nadu. Compare listing details and enquire with MrSa Properties, Your Local Property Guide.";
+  const types=[...new Set((rows||[]).map(row=>plainText(row.property_type)).filter(Boolean))];
+  const hasPlots=types.some(type=>type.toLowerCase().includes("plot"));
+  const title=(hasPlots?"Plot and Property Listings in ":"Property Listings in ")+location+" | MrSa Properties";
+  const typeText=types.length?types.join(", ").toLowerCase():"property";
+  const description="Explore admin-approved "+typeText+" listings in "+location+", Tamil Nadu. Review property details and contact MrSa Properties for current availability and guidance.";
   const data={
     "@context":"https://schema.org","@type":"CollectionPage","@id":canonical+"#webpage",
     "url":canonical,"name":title,"description":description,"inLanguage":"en-IN",

@@ -40,10 +40,24 @@ function updateMeta(attribute, key, content) {
 }
 
 export function LocalityLinks() {
-  const serviceAreaSlugs = ['vellore','katpadi','gudiyatham','ranipet','arcot','anaicut','walajah','sholinghur','ambur','arni','chennai','vaniyambadi']
-  const available = serviceAreaSlugs.map(slug => [slug, LOCATIONS[slug]])
+  const [available,setAvailable] = useState([])
+  useEffect(() => {
+    let active = true
+    if (!supabase) return () => { active = false }
+    supabase.from('listings').select('city,locality').eq('status','approved').limit(2000).then(({data,error}) => {
+      if (!active || error) return
+      const rows = data || []
+      const matches = Object.entries(LOCATIONS).filter(([,name]) => rows.some(row =>
+        String(row.city || '').trim().toLowerCase() === name.toLowerCase() ||
+        String(row.locality || '').toLowerCase().includes(name.toLowerCase())
+      ))
+      setAvailable(matches)
+    })
+    return () => { active = false }
+  }, [])
+  if (!available.length) return null
   return <section className="section locality-links-section">
-    <div className="section-heading"><div><span className="eyebrow">EXPLORE BY LOCATION</span><h2>Properties across our service areas</h2><p className="muted">Browse approved property listings in towns where we currently have opportunities.</p></div></div>
+    <div className="section-heading"><div><span className="eyebrow">EXPLORE BY LOCATION</span><h2>Properties across our service areas</h2><p className="muted">Only towns with admin-approved listings are shown.</p></div></div>
     <nav className="locality-location-list" aria-label="Explore properties by location">{available.map(([slug,name]) => <Link className="locality-location-link" key={slug} to={'/properties-in/'+slug}><MapPin size={16} aria-hidden="true"/><span>{name}</span></Link>)}</nav>
   </section>
 }
@@ -52,9 +66,24 @@ export default function LocalityLandingPage() {
   const { locationSlug } = useParams()
   const locationName = LOCATIONS[locationSlug]
   const [properties,setProperties] = useState([])
+  const [activeLocationSlugs,setActiveLocationSlugs] = useState([])
   const [availabilityCounts,setAvailabilityCounts] = useState({ available: 0, soldOut: 0 })
   const [loading,setLoading] = useState(true)
   const [error,setError] = useState('')
+
+  useEffect(() => {
+    let active = true
+    if (!supabase) return () => { active = false }
+    supabase.from('listings').select('city,locality').eq('status','approved').limit(2000).then(({data,error}) => {
+      if (!active || error) return
+      const rows = data || []
+      setActiveLocationSlugs(Object.entries(LOCATIONS).filter(([,name]) => rows.some(row =>
+        String(row.city || '').trim().toLowerCase() === name.toLowerCase() ||
+        String(row.locality || '').toLowerCase().includes(name.toLowerCase())
+      )).map(([slug]) => slug))
+    })
+    return () => { active = false }
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -96,8 +125,12 @@ export default function LocalityLandingPage() {
   useEffect(() => {
     if (!locationName) return
     const canonical = window.location.origin + '/properties-in/' + locationSlug
-    const title = 'Plots & Properties for Sale in ' + locationName + ' | MrSa Properties'
-    const description = 'Explore admin-reviewed plots, land, houses and commercial property opportunities in ' + locationName + ', Tamil Nadu. Compare listing details and enquire with MrSa Properties, Your Local Property Guide.'
+    const hasPlots = properties.some(property => String(property.property_type || '').toLowerCase().includes('plot'))
+    const typeNames = [...new Set(properties.map(property => String(property.property_type || '').trim()).filter(Boolean))]
+    const title = (hasPlots ? 'Plots and Properties for Sale in ' : 'Properties for Sale in ') + locationName + ' | MrSa Properties'
+    const description = properties.length
+      ? 'Explore currently available, admin-approved ' + (typeNames.length ? typeNames.join(', ').toLowerCase() : 'property') + ' listings in ' + locationName + ', Tamil Nadu. Check property details and enquire with MrSa Properties.'
+      : 'Check property availability and local property opportunities in ' + locationName + ', Tamil Nadu, with MrSa Properties. Contact our team for current listings.'
     document.title = title
     updateMeta('name', 'description', description)
     updateMeta('name', 'robots', 'index,follow')
@@ -114,7 +147,7 @@ export default function LocalityLandingPage() {
       document.head.appendChild(canonicalLink)
     }
     canonicalLink.setAttribute('href', canonical)
-  }, [locationName, locationSlug])
+  }, [locationName, locationSlug, properties])
 
   if (!locationName) return <section className="section page-section"><h1>Location not found</h1><Link className="btn btn-primary" to="/properties">Browse properties</Link></section>
 
@@ -230,7 +263,7 @@ export default function LocalityLandingPage() {
     <section className="locality-related-areas" aria-labelledby="locality-related-areas-title">
       <div className="section-heading"><div><span className="eyebrow">EXPLORE MORE LOCATIONS</span><h2 id="locality-related-areas-title">More property areas served by MrSa</h2><p className="muted">Explore our other service areas across Vellore region and Tamil Nadu.</p></div></div>
       <nav className="locality-location-list" aria-label="Other MrSa property service areas">
-        {Object.entries(LOCATIONS).filter(([slug]) => slug !== locationSlug).map(([slug, name]) => <Link className="locality-location-link" key={slug} to={'/properties-in/' + slug}><MapPin size={16} aria-hidden="true"/><span>{name}</span></Link>)}
+        {Object.entries(LOCATIONS).filter(([slug]) => slug !== locationSlug && activeLocationSlugs.includes(slug)).map(([slug, name]) => <Link className="locality-location-link" key={slug} to={'/properties-in/' + slug}><MapPin size={16} aria-hidden="true"/><span>{name}</span></Link>)}
       </nav>
     </section>
 
