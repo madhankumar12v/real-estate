@@ -3237,3 +3237,36 @@ body{top:0!important}
  .live-property-stats-plot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .live-property-stats-group .live-property-stat{min-height:80px}
 }
+
+
+/* Final alignment override: explicit grid placement prevents label collisions. */
+.live-property-stats-content{width:100%;min-width:0;display:grid;gap:18px;align-self:center}
+.live-property-stats-group{width:100%;min-width:0}
+.live-property-stats-group h3{display:block;line-height:1.3;margin:0 0 9px}
+.live-property-stats-group .live-property-stats-grid{display:grid;width:100%;max-width:none;margin:0;align-items:stretch}
+.live-property-stats-property-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.live-property-stats-plot-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.live-property-stats-group .live-property-stat{display:grid;grid-template-columns:28px minmax(0,1fr) auto;grid-template-rows:auto;align-items:center;justify-items:stretch;column-gap:9px;row-gap:0;min-width:0;min-height:92px;padding:14px 12px;text-align:left;overflow:hidden}
+.live-property-stats-group .live-property-stat-icon{grid-column:1;grid-row:1;align-self:center}
+.live-property-stats-group .live-property-stat-copy{grid-column:2;grid-row:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:5px;min-width:0}
+.live-property-stats-group .live-property-stat-copy small{display:block;position:static;font-size:11px;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+.live-property-stats-group .live-property-stat-copy em{display:block;position:static;font-size:9px;line-height:1.3;white-space:normal}
+.live-property-stats-group .live-property-stat>strong{grid-column:3;grid-row:1;justify-self:end;align-self:center;position:static;font-size:23px;line-height:1.1;white-space:nowrap}
+@media(max-width:1100px){
+ .live-property-stats-plot-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .live-property-stats-inner{grid-template-columns:minmax(0,1fr);gap:20px}
+ .live-property-stats-heading{max-width:none}
+ .live-property-stats-content{gap:16px}
+ .live-property-stats-plot-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:560px){
+ .live-property-stats-group .live-property-stat{grid-template-columns:24px minmax(0,1fr) auto;min-height:84px;padding:11px 9px;column-gap:7px}
+ .live-property-stats-group .live-property-stat>strong{font-size:20px}
+ .live-property-stats-group .live-property-stat-copy small{font-size:10px}
+}
+@media(max-width:420px){
+ .live-property-stats-property-grid,.live-property-stats-plot-grid{grid-template-columns:1fr}
+ .live-property-stats-group .live-property-stat{grid-template-columns:26px minmax(0,1fr) auto;min-height:72px;padding:10px 12px}
+}
