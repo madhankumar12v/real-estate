@@ -217,7 +217,7 @@ export default function LocalityLandingPage() {
 
     <header className="locality-page-intro">
       <span className="eyebrow"><MapPin size={14} aria-hidden="true"/> MRSA PROPERTIES · YOUR LOCAL PROPERTY GUIDE</span>
-      <h1>Plots & Properties for Sale in {locationName}</h1>
+      <h1>{properties.some(property => String(property.property_type || '').toLowerCase().includes('plot')) ? 'Plots for Sale in ' : 'Properties for Sale in '}{locationName}</h1>
       <p>Looking for property opportunities in {locationName}, Tamil Nadu? Explore admin-reviewed residential plots, land, houses, villas, apartments and commercial listings from MrSa Properties. Review the available property details, photos and asking information, then contact the listed owner or representative to discuss your requirements.</p>
       <p className="locality-page-disclaimer">Our listing review is a publication check, not a certification of title, ownership, approvals or legal status. Buyers should independently verify documents, approvals, access and current availability before making a decision.</p>
       <div className="locality-trust-points">
@@ -272,6 +272,6 @@ export default function LocalityLandingPage() {
       <div className="locality-faq-list">{faqs.map(([question,answer]) => <details className="locality-faq-item" key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
     </section>
 
-    <div className="blog-cta locality-page-cta"><div><h2>Looking for a property in {locationName}?</h2><p>Share your preferred property type, area and budget. Our team can help you explore relevant available listings.</p></div><Link className="btn btn-primary" to="/contact">Contact MrSa Properties</Link></div>
+    <div className="blog-cta locality-page-cta"><div><h2>Looking for a property in {locationName}?</h2><p>Tell us your preferred property type, area and budget. Send one enquiry and our team can help you check relevant listings and arrange a site visit.</p></div><Link className="btn btn-primary" to="/contact">Send a property enquiry</Link></div>
   </section>
 }
