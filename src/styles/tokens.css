@@ -1,0 +1,29 @@
+/* MrSa design tokens — shared visual language */
+:root {
+  --mrsa-color-ink: #20364b;
+  --mrsa-color-ink-soft: #526779;
+  --mrsa-color-muted: #71808b;
+  --mrsa-color-brand: #287b68;
+  --mrsa-color-brand-strong: #1f6555;
+  --mrsa-color-brand-soft: #eef6f1;
+  --mrsa-color-surface: #ffffff;
+  --mrsa-color-surface-soft: #f7faf9;
+  --mrsa-color-border: #e5ece9;
+  --mrsa-color-success: #287b68;
+  --mrsa-color-warning: #956b1d;
+  --mrsa-radius-sm: 8px;
+  --mrsa-radius-md: 12px;
+  --mrsa-radius-lg: 16px;
+  --mrsa-shadow-card: 0 4px 18px rgba(32, 54, 75, .07);
+  --mrsa-shadow-float: 0 14px 34px rgba(25, 49, 42, .16);
+  --mrsa-content-width: 1220px;
+  --mrsa-page-gutter: clamp(16px, 3vw, 28px);
+  --mrsa-space-1: 4px;
+  --mrsa-space-2: 8px;
+  --mrsa-space-3: 12px;
+  --mrsa-space-4: 16px;
+  --mrsa-space-5: 20px;
+  --mrsa-space-6: 24px;
+  --mrsa-space-8: 32px;
+  --mrsa-control-height: 44px;
+}
