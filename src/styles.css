@@ -3158,3 +3158,15 @@ footer>span{grid-area:copyright!important;justify-self:stretch!important;margin:
 .goog-te-banner-frame,.goog-te-balloon-frame{display:none!important}
 body{top:0!important}
 @media(max-width:900px){.language-switcher-label{margin-right:4px}.language-switcher{min-width:78px;padding:7px 18px 7px 7px}}
+
+
+/* Compact quick-enquiry callout below homepage property cards. */
+.homepage-quick-enquiry{max-width:1160px;margin:22px auto 12px;padding:22px 26px;display:flex;align-items:center;justify-content:space-between;gap:24px;border:1px solid #e1ebe5;border-radius:14px;background:#f5faf7}
+.homepage-quick-enquiry h2{margin:6px 0;color:#20364b;font:600 clamp(19px,2.4vw,25px)/1.25 'Playfair Display',serif}
+.homepage-quick-enquiry p{margin:0;color:#647482;font-size:12px;line-height:1.6}
+.homepage-quick-enquiry .btn{flex:0 0 auto;white-space:nowrap}
+.card-total-price,.card-area{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.card-total-price span,.card-area span{color:#647482;font-size:11px;font-weight:600}
+.card-total-price strong{color:#16765b;font-size:18px;font-weight:800}
+.card-area strong{color:#526575;font-size:12px;font-weight:700}
+@media(max-width:620px){.homepage-quick-enquiry{margin:16px 16px 8px;padding:18px;align-items:stretch;flex-direction:column;gap:14px}.homepage-quick-enquiry .btn{width:100%;justify-content:center}}
