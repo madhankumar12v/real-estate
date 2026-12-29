@@ -244,12 +244,8 @@
     overflow-wrap: anywhere;
   }
   .property-card .card-body > .muted { font-size: 10px; line-height: 1.4; }
-  .property-card .price,
-  .property-card .card-total-price { font-size: 14px; }
-  .property-card .card-meta { gap: 7px; padding-top: 9px; font-size: 10px; }
+  .property-card .price { font-size: 14px; }
   .property-card .card-enquiry-link { min-height: 38px; padding: 9px 8px; }
-  .property-card .view-link { min-height: 36px; }
-  .property-card-source { overflow-wrap: anywhere; }
 
   /* Search and filters stay within the viewport and remain easy to use. */
   .filter-layout { grid-template-columns: minmax(0,1fr) !important; gap: 13px !important; }
@@ -262,7 +258,6 @@
   .results .property-grid .card-image { height: 132px !important; }
   .results .property-grid .card-body { padding: 10px !important; }
   .results .property-grid .card-body h3 { font-size: 13px !important; }
-  .results .property-grid .card-meta { gap: 6px; font-size: 9px; }
 
   /* Detail pages, enquiry forms and contact actions. */
   .detail-head { gap: 7px; margin: 20px 0 !important; }
@@ -291,10 +286,6 @@
   .live-property-stats-grid { grid-template-columns: repeat(3,minmax(0,1fr)) !important; gap: 6px !important; }
   .live-property-stat { min-width: 0; padding: 9px 3px !important; }
   .live-property-stat strong { font-size: 19px !important; }
-  .homepage-trust-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 8px !important; }
-  .homepage-trust-grid article { min-width: 0; padding: 11px !important; gap: 8px; }
-  .homepage-trust-grid h3 { font-size: 12px; }
-  .homepage-trust-grid p { font-size: 10px; }
   .homepage-faq-list, .locality-faq-list { grid-template-columns: minmax(0,1fr) !important; }
   .locality-type-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
   .seller-conversion-section { width: calc(100% - 24px) !important; padding: 17px !important; }
@@ -309,11 +300,8 @@
   .footer-policy-links a, .footer-social-links a { min-height: 36px; display: inline-flex; align-items: center; gap: 6px; }
 
   /* Long dashboards and tables should scroll inside their own region, not the page. */
-  .dashboard-row, .crm-card { min-width: 0; }
+  .dashboard-row { min-width: 0; }
   .dashboard-row { flex-wrap: wrap; padding: 13px !important; }
-  .crm-card { padding: 13px !important; }
-  .crm-actions { width: 100%; }
-  .crm-actions > * { min-height: 40px; }
   .admin-tools { gap: 8px; }
   .admin-tools input { min-width: 0; width: 100%; }
   .admin-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
@@ -321,7 +309,6 @@
   .auth-wrap { padding: 28px 14px !important; }
   .auth-card { width: 100%; padding: 22px 17px !important; }
   .analytics-partner-table, .analytics-table-wrap { max-width: 100%; overflow-x: auto; }
-  .partner-carousel-shell { min-width: 0; }
 }
 
 @media (max-width: 390px) {
@@ -334,7 +321,6 @@
   .results .property-grid { grid-template-columns: minmax(0,1fr) !important; }
   .results .property-grid .card-image { height: 190px !important; }
   .results .property-grid .card-body h3 { font-size: 15px !important; }
-  .homepage-trust-grid { grid-template-columns: minmax(0,1fr) !important; }
   .contact-actions { grid-template-columns: minmax(0,1fr); }
 }
 
@@ -407,7 +393,7 @@
   .mobile-property-contact-bar{position:fixed;right:0;bottom:0;left:0;z-index:1150;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px;padding:9px 12px calc(9px + env(safe-area-inset-bottom));border-top:1px solid #e0e9e3;background:rgba(255,255,255,.97);box-shadow:0 -5px 18px rgba(20,43,33,.12)}
   .mobile-property-contact-bar a{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:44px;padding:9px 8px;border-radius:9px;background:#eef5f0;color:#245b49;font-size:12px;font-weight:750;text-decoration:none}
   .mobile-property-contact-bar a:last-child{background:#207b54;color:#fff}
-  .property-page,.page-section:has(.mobile-property-contact-bar){padding-bottom:88px!important}
+  .page-section:has(.mobile-property-contact-bar){padding-bottom:88px!important}
   body:has(.mobile-property-contact-bar) footer{padding-bottom:94px!important}
   /* Keep the floating assistant clear of the fixed Call / WhatsApp property bar. */
   body:has(.mobile-property-contact-bar) .mrsa-assistant-launcher{right:12px!important;bottom:calc(88px + env(safe-area-inset-bottom, 0px))!important;z-index:1160!important}
@@ -429,7 +415,6 @@
 /* The direct Admin Dashboard shortcut is mobile-only; desktop keeps its original Admin dropdown. */
 @media (min-width: 621px) { .topbar > nav#site-navigation > a.nav-mobile-dashboard-link { display: none !important; } }
 
-@media (min-width: 621px) { .topbar > nav#site-navigation .nav-mobile-admin-links { display: none !important; } }
 
 @media (min-width: 621px) { .topbar > nav#site-navigation > a.nav-mobile-admin-item { display: none !important; } }
 
@@ -559,32 +544,8 @@
   .topbar > nav#site-navigation > .nav-mobile-admin-grid { display: none !important; }
 }
 
-/* Persistent mobile menu scroll control: works even when Android touch scrolling fails. */
-.mobile-menu-scroll-control { display: none; }
-@media (max-width: 620px) {
-  .mobile-menu-scroll-control {
-    display: inline-flex !important;
-    position: fixed !important;
-    z-index: 1405 !important;
-    left: 44px !important;
-    bottom: max(22px, env(safe-area-inset-bottom, 0px)) !important;
-    min-height: 44px !important;
-    padding: 0 16px !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 8px !important;
-    border: 1px solid #cfe5d9 !important;
-    border-radius: 999px !important;
-    background: #eaf5ef !important;
-    color: #176b52 !important;
-    box-shadow: 0 5px 16px rgba(25,49,42,.2) !important;
-    font: inherit !important;
-    font-size: 13px !important;
-    font-weight: 800 !important;
-    cursor: pointer !important;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .topbar > nav#site-navigation.nav-open {
+/* Ensure the manual navigation control stays above chat widgets and browser-safe-area UI. */
+@media (max-width: 620px) {.topbar > nav#site-navigation.nav-open {
     overflow-y: auto !important;
     overscroll-behavior-y: contain !important;
     -webkit-overflow-scrolling: touch !important;
@@ -594,18 +555,7 @@
 }
 
 /* Ensure the manual navigation control stays above chat widgets and browser-safe-area UI. */
-@media (max-width: 620px) {
-  .mobile-menu-scroll-control {
-    position: fixed !important;
-    z-index: 99999 !important;
-    left: 16px !important;
-    bottom: max(86px, calc(env(safe-area-inset-bottom, 0px) + 76px)) !important;
-    min-height: 48px !important;
-    padding: 0 18px !important;
-    pointer-events: auto !important;
-    touch-action: manipulation !important;
-  }
-  .topbar > nav#site-navigation.nav-open {
+@media (max-width: 620px) {.topbar > nav#site-navigation.nav-open {
     position: fixed !important;
     top: 76px !important;
     right: 12px !important;
@@ -680,10 +630,8 @@
   .topbar > nav#site-navigation.nav-open > a.nav-post-link {
     min-height: 42px !important;
   }
-  .mobile-menu-scroll-control { display: none !important; }
 }
 @media (min-width: 621px) {
-  .mobile-menu-scroll-control { display: none !important; }
 }
 
 /* Remove accumulated mobile menu spacing and the duplicate desktop Admin dropdown.
@@ -804,7 +752,6 @@ main > .live-property-stats-section {
 main .section-heading { margin-bottom: 14px !important; }
 main .category-section,
 main .locality-links-section,
-main .how-it-works-section,
 main .why-mrsa-section,
 main .homepage-faq-section {
   padding-top: 28px !important;
@@ -815,7 +762,6 @@ main .featured-properties-section {
   padding-top: 30px !important;
   padding-bottom: 30px !important;
 }
-main .agent-network-home-promo { margin-top: 12px !important; margin-bottom: 12px !important; }
 main .seller-conversion-section {
   margin-top: 12px !important;
   margin-bottom: 24px !important;
@@ -835,7 +781,6 @@ main .property-grid { gap: 12px !important; }
   main > .section,
   main .category-section,
   main .locality-links-section,
-  main .how-it-works-section,
   main .why-mrsa-section,
   main .homepage-faq-section,
   main .latest-properties-section,
@@ -854,7 +799,6 @@ main .property-grid { gap: 12px !important; }
     padding: 17px 14px !important;
     gap: 14px !important;
   }
-  main .agent-network-home-promo { margin-block: 8px !important; }
   main .homepage-faq-item summary { padding-top: 11px !important; padding-bottom: 11px !important; }
   main .why-mrsa-card { padding: 11px !important; }
 }
@@ -971,11 +915,10 @@ main .property-grid { gap: 12px !important; }
   .seller-conversion-section h2 { font-size: 22px !important; line-height: 1.2 !important; }
   .seller-conversion-section p { font-size: 11px !important; line-height: 1.45 !important; }
   .live-property-stats-note { overflow-wrap: anywhere !important; }
-  .homepage-enquiry-form, .enquiry-form, .enquiry-section, .contact-form { min-width: 0 !important; }
-  .homepage-enquiry-form input, .homepage-enquiry-form select, .homepage-enquiry-form textarea,
+  .enquiry-form, .enquiry-section { min-width: 0 !important; }
   .enquiry-form input, .enquiry-form select, .enquiry-form textarea,
-  .contact-form input, .contact-form select, .contact-form textarea { width: 100% !important; min-width: 0 !important; min-height: 43px !important; font-size: 13px !important; }
-  .homepage-enquiry-form button, .enquiry-form button, .contact-form button { width: 100% !important; min-height: 46px !important; }
+  .enquiry-form input, .enquiry-form select, .enquiry-form textarea { width: 100% !important; min-width: 0 !important; min-height: 43px !important; font-size: 13px !important; }
+  .enquiry-form button { width: 100% !important; min-height: 46px !important; }
   footer { display: grid !important; grid-template-columns: minmax(0,1fr) !important; gap: 9px !important; padding: 24px 14px !important; overflow-wrap: anywhere !important; }
   footer .footer-policy-links, footer .footer-social-links { display: flex !important; flex-wrap: wrap !important; gap: 10px 13px !important; }
   footer .footer-policy-links a, footer .footer-social-links a { font-size: 10px !important; min-height: 30px !important; }
