@@ -3,6 +3,7 @@
 ## Phase 4 — legacy stylesheet safety audit
 
 - The CSS entrypoint still loads `styles.css`, `homepage-upgrades.css`, and `mobile-responsive.css` before the tokenized component modules.
+- This cleanup pass removes verified obsolete homepage/card selector families from `homepage-upgrades.css`: the retired How MrSa Works section, the superseded `.card-meta`/`.view-link` card layout, unused homepage trust-highlight markup, unused card review/date labels, and unused property-source banner styles. Current property-card and BuyerTrustPanel components use their newer owned classes.
 - The legacy files still contain active shared styles for pages and components that have not yet been migrated. Removing an entire import or deleting selector families based only on repeated selector names would remove live styling.
 - The previous cleanup batches removed only verified identical declarations/rules (PRs #300–#304). This pass found no additional whole-file or selector-family deletion that can be proven safe from the current source audit.
 - Therefore the legacy imports are intentionally retained as compatibility layers. The property-detail and admin modules now own the finishing rules for their migrated surfaces. Future deletion should be selector-by-selector after a full rendered-page regression check, not by filename.
