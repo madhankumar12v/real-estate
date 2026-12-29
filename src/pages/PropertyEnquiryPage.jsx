@@ -9,7 +9,7 @@ export default function PropertyEnquiryPage(){
  const {id}=useParams()
  const [property,setProperty]=useState(null)
  const [loading,setLoading]=useState(true)
- const [form,setForm]=useState({name:'',phone:'',email:'',city_town:'',budget_range:'',interest:'Buying this property',heard_about:'',message:''})
+ const [form,setForm]=useState({name:'',phone:'',email:'',city_town:'',budget_range:'',interest:'',heard_about:'',message:''})
  const [busy,setBusy]=useState(false)
  const [notice,setNotice]=useState('')
 
