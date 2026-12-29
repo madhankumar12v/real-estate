@@ -3,6 +3,7 @@
 ## Phase 4 — legacy stylesheet safety audit
 
 - The CSS entrypoint still loads `styles.css`, `homepage-upgrades.css`, and `mobile-responsive.css` before the tokenized component modules.
+- A source-wide React className audit also removed unreferenced legacy selector families from `styles.css` (old hero ornaments/stats, old Why/contact blocks, retired CRM and partner-carousel layouts, old property-card metadata/actions, and retired FAQ/mobile-menu markup). Shared selectors in mixed selector groups were retained where still used.
 - This cleanup pass removes verified obsolete selector families from both `homepage-upgrades.css` and `mobile-responsive.css`: the retired How MrSa Works section, superseded `.card-meta`/`.view-link` card layout, unused homepage trust-highlight markup, unused card review/date/source labels, and stale CRM/partner-carousel/mobile-menu/contact-form compatibility selectors. Current components use their newer owned classes. Shared legacy base rules remain in place where they still style active routes and shared elements.
 - The legacy files still contain active shared styles for pages and components that have not yet been migrated. Removing an entire import or deleting selector families based only on repeated selector names would remove live styling.
 - The previous cleanup batches removed only verified identical declarations/rules (PRs #300–#304). This pass found no additional whole-file or selector-family deletion that can be proven safe from the current source audit.
