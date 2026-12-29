@@ -916,6 +916,11 @@ main .property-grid { gap: 12px !important; }
   .property-grid, .results .property-grid { grid-template-columns: minmax(0,1fr) !important; gap: 12px !important; }
   .property-card-conversion { min-width: 0 !important; width: 100% !important; border-radius: 12px !important; }
   .property-card-conversion .card-image-wrap { height: auto !important; min-height: 0 !important; }
+  .property-card-conversion .card-image-wrap { position: relative !important; isolation: isolate !important; overflow: hidden !important; }
+  .property-card-conversion .card-image .status-pill { position: absolute !important; z-index: 3 !important; top: 9px !important; left: 9px !important; right: auto !important; bottom: auto !important; max-width: calc(100% - 58px) !important; white-space: normal !important; line-height: 1.2 !important; }
+  .property-card-conversion .card-image .new-pill { position: absolute !important; z-index: 3 !important; left: 9px !important; bottom: 9px !important; top: auto !important; right: auto !important; max-width: calc(100% - 84px) !important; white-space: normal !important; line-height: 1.2 !important; }
+  .property-card-conversion .card-image .card-photo-count { position: absolute !important; z-index: 3 !important; right: 9px !important; bottom: 9px !important; left: auto !important; top: auto !important; white-space: nowrap !important; }
+  .property-card-conversion .card-image-wrap > .favorite-btn { position: absolute !important; z-index: 4 !important; top: 9px !important; right: 9px !important; left: auto !important; bottom: auto !important; display: grid !important; place-items: center !important; width: 36px !important; height: 36px !important; margin: 0 !important; border-radius: 50% !important; background: rgba(255,255,255,.97) !important; }
   .property-card-conversion .card-image { height: 190px !important; min-height: 0 !important; }
   .property-card-conversion .card-body { padding: 12px !important; }
   .property-card-conversion .property-card-title-link h3 { font-size: 16px !important; line-height: 1.3 !important; margin: 7px 0 !important; }
