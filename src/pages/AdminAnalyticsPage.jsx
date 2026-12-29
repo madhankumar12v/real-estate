@@ -146,7 +146,7 @@ function SeoHealthMonitor() {
 }
 
 export default function AdminAnalyticsPage() {
-  const [data, setData] = useState({ listings: [], enquiries: [], profiles: [], partners: [], views: [] })
+  const [data, setData] = useState({ listings: [], enquiries: [], profiles: [], partners: [], views: [], events: [] })
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState('')
   const [range, setRange] = useState('month')
@@ -158,16 +158,17 @@ export default function AdminAnalyticsPage() {
     setBusy(true)
     setError('')
     try {
-      const [listings, enquiries, profiles, partners, views] = await Promise.all([
+      const [listings, enquiries, profiles, partners, views, events] = await Promise.all([
         supabase.from('listings').select('id,title,status,property_type,created_at,partner_id,listing_source,listing_tag,city'),
         supabase.from('enquiries').select('id,listing_id,created_at,status,assigned_to,city_town,listings(id,title,city,property_type)'),
         supabase.from('profiles').select('id,role,created_at'),
         supabase.from('partners').select('id,name,is_active'),
-        supabase.from('listing_views').select('id,listing_id,viewed_at,listings(id,title,city,property_type)')
+        supabase.from('listing_views').select('id,listing_id,viewed_at,listings(id,title,city,property_type)'),
+        supabase.from('website_events').select('id,event_type,path,target,created_at').in('event_type',['whatsapp_click','call_click']).order('created_at',{ascending:false}).limit(10000)
       ])
       const failed = [listings, enquiries, profiles, partners].find(result => result.error)
       if (failed) throw failed.error
-      setData({ listings: listings.data || [], enquiries: enquiries.data || [], profiles: profiles.data || [], partners: partners.data || [], views: views.error ? [] : (views.data || []) })
+      setData({ listings: listings.data || [], enquiries: enquiries.data || [], profiles: profiles.data || [], partners: partners.data || [], views: views.error ? [] : (views.data || []), events: events.error ? [] : (events.data || []) })
       setRefreshedAt(new Date())
     } catch (err) {
       setError(err?.message || 'Unable to load analytics. Check admin database access and try again.')
@@ -201,7 +202,8 @@ export default function AdminAnalyticsPage() {
       listings: data.listings.filter(row => inside(row.created_at)),
       enquiries: data.enquiries.filter(row => inside(row.created_at)),
       profiles: data.profiles.filter(row => inside(row.created_at)),
-      views: data.views.filter(row => inside(row.viewed_at))
+      views: data.views.filter(row => inside(row.viewed_at)),
+      events: data.events.filter(row => inside(row.created_at))
     }
   }, [data, range, fromDate, toDate])
 
@@ -290,6 +292,23 @@ export default function AdminAnalyticsPage() {
     return [...statuses.entries()].map(([label, value]) => ({ label: label.replaceAll('_', ' ').replace(/\b\w/g, char => char.toUpperCase()), value })).sort((a, b) => b.value - a.value)
   }, [filtered])
 
+  const callClicks = filtered.events.filter(row => row.event_type === 'call_click').length
+  const whatsappClicks = filtered.events.filter(row => row.event_type === 'whatsapp_click').length
+
+  const propertyContactClicks = useMemo(() => {
+    const counts = new Map()
+    filtered.events.forEach(event => {
+      const match = String(event.path || '').match(/^\\/property\\/([^/?#]+)/)
+      if (!match) return
+      const id = decodeURIComponent(match[1])
+      const item = counts.get(id) || { id, calls: 0, whatsapp: 0 }
+      if (event.event_type === 'call_click') item.calls += 1
+      if (event.event_type === 'whatsapp_click') item.whatsapp += 1
+      counts.set(id, item)
+    })
+    return [...counts.values()].map(item => ({ ...item, listing: data.listings.find(listing => listing.id === item.id) })).filter(item => item.listing).sort((a,b) => (b.calls+b.whatsapp)-(a.calls+a.whatsapp)).slice(0,10)
+  }, [filtered.events, data.listings])
+
   const closedEnquiries = filtered.enquiries.filter(row => row.status === 'closed').length
   const conversionRate = filtered.enquiries.length ? closedEnquiries / filtered.enquiries.length * 100 : 0
 
@@ -325,6 +344,8 @@ export default function AdminAnalyticsPage() {
       ['Active partners', stats.activePartners],
       ['Total buyers', stats.buyers],
       ['Enquiries in selected period', stats.enquiries],
+      ['Call clicks in selected period', callClicks],
+      ['WhatsApp clicks in selected period', whatsappClicks],
       [],
       ['Monthly activity', 'Enquiries', 'New listings'],
       ...monthly.map(row => [row.label, row.enquiries, row.listings]),
@@ -388,6 +409,8 @@ export default function AdminAnalyticsPage() {
         <MetricCard icon={Users} label="Channel partners" value={stats.partners} note={count(stats.activePartners) + ' currently active'} tone="violet"/>
         <MetricCard icon={UserRound} label="Registered buyers" value={stats.buyers} note={count(stats.newBuyers) + ' new in selected period'} tone="amber"/>
         <MetricCard icon={MessageSquare} label="New enquiries" value={stats.enquiries} note={'Received ' + label.toLowerCase()} tone="teal"/>
+        <MetricCard icon={MessageSquare} label="Call clicks" value={callClicks} note={'Phone link taps · ' + label.toLowerCase()} tone="blue"/>
+        <MetricCard icon={MessageSquare} label="WhatsApp clicks" value={whatsappClicks} note={'WhatsApp link taps · ' + label.toLowerCase()} tone="green"/>
         <MetricCard icon={Clock3} label="Awaiting approval" value={stats.pendingListings} note="Properties pending review" tone="rose"/>
       </div>
 
@@ -398,6 +421,9 @@ export default function AdminAnalyticsPage() {
         </Panel>
         <Panel title="Listing approval status" subtitle={'Review pipeline · ' + label} icon={CheckCircle2} className="analytics-panel-third">
           <HorizontalBars rows={listingStatuses}/>
+        </Panel>
+        <Panel title="Call & WhatsApp clicks by property" subtitle={'Contact link taps on property pages · ' + label} icon={MessageSquare} className="analytics-panel-wide">
+          {propertyContactClicks.length ? <div className="analytics-ranking-table"><div className="analytics-table-head"><span>PROPERTY</span><span>CALLS</span><span>WHATSAPP</span></div>{propertyContactClicks.map((row,index)=><div className="analytics-table-row" key={row.id}><span className="analytics-rank">{String(index+1).padStart(2,'0')}</span><span className="analytics-property-name"><b>{row.listing.title}</b><small>{row.listing.city || 'Location not added'}</small></span><strong>{count(row.calls)}</strong><strong>{count(row.whatsapp)}</strong></div>)}</div> : <div className="analytics-empty-state">No property call or WhatsApp clicks recorded in this period yet.</div>}
         </Panel>
         <Panel title="Most enquired properties" subtitle="Top five properties by enquiry volume" icon={TrendingUp} className="analytics-panel-third">
           {topProperties.length ? <div className="analytics-ranking-table"><div className="analytics-table-head"><span>PROPERTY</span><span>ENQUIRIES</span></div>{topProperties.map((row, index) => <div className="analytics-table-row" key={row.id}><span className="analytics-rank">{String(index + 1).padStart(2, '0')}</span><span className="analytics-property-name"><b>{row.title}</b><small>{row.city}</small></span><strong>{count(row.enquiries)}</strong></div>)}</div> : <div className="analytics-empty-state">No property enquiries in this period.</div>}
