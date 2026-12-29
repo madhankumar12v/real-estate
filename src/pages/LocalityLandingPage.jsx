@@ -127,10 +127,10 @@ export default function LocalityLandingPage() {
     const canonical = window.location.origin + '/properties-in/' + locationSlug
     const hasPlots = properties.some(property => String(property.property_type || '').toLowerCase().includes('plot'))
     const typeNames = [...new Set(properties.map(property => String(property.property_type || '').trim()).filter(Boolean))]
-    const title = (hasPlots ? 'Plots and Properties for Sale in ' : 'Properties for Sale in ') + locationName + ' | MrSa Properties'
+    const title = (hasPlots ? 'Plots for Sale in ' : 'Properties for Sale in ') + locationName + ' | MrSa Properties'
     const description = properties.length
-      ? 'Explore currently available, admin-approved ' + (typeNames.length ? typeNames.join(', ').toLowerCase() : 'property') + ' listings in ' + locationName + ', Tamil Nadu. Check property details and enquire with MrSa Properties.'
-      : 'Check property availability and local property opportunities in ' + locationName + ', Tamil Nadu, with MrSa Properties. Contact our team for current listings.'
+      ? 'Explore current ' + (typeNames.length ? typeNames.join(', ').toLowerCase() : 'property') + ' listings in ' + locationName + ', Tamil Nadu. Compare locations, photos and asking details, then contact MrSa Properties to confirm availability and arrange a site visit.'
+      : 'Looking for plots or property in ' + locationName + ', Tamil Nadu? Contact MrSa Properties to ask about current listings and share your preferred location, property type and budget.'
     document.title = title
     updateMeta('name', 'description', description)
     updateMeta('name', 'robots', 'index,follow')
