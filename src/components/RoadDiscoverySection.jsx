@@ -44,7 +44,7 @@ export default function LocalityPriceDirectory() {
     const loadApprovedListings = async () => {
       const { data, error } = await supabase
         .from('listings')
-        .select('id, title, city, locality, property_type, area_sqft, price_per_sqft, description, availability_status, created_at')
+        .select('id, title, city, locality, property_type, price_per_sqft, description, availability_status, created_at')
         .eq('status', 'approved')
         .order('city', { ascending: true })
         .order('locality', { ascending: true })
@@ -178,7 +178,7 @@ export default function LocalityPriceDirectory() {
         <section className="locality-city-section">
           <div className="locality-price-table-wrap">
             <table className="locality-price-table">
-              <thead><tr><th scope="col">S.No</th><th scope="col">Property Name</th><th scope="col">Location</th><th scope="col">City</th><th scope="col">Property Type</th><th scope="col">Area (Sq.ft.)</th><th scope="col">Price / Sq.ft.</th></tr></thead>
+              <thead><tr><th scope="col">S.No</th><th scope="col">Property Name</th><th scope="col">Location</th><th scope="col">City</th><th scope="col">Property Type</th><th scope="col">Price / Sq.ft.</th></tr></thead>
               <tbody>
                 {sortedListings.map((listing, index) => (
                   <tr key={listing.id} className="locality-price-clickable-row" role="link" tabIndex={0}
@@ -190,7 +190,6 @@ export default function LocalityPriceDirectory() {
                     <td data-label="Location">{cleanLabel(listing.locality, '—')}</td>
                     <td data-label="City">{cleanLabel(listing.city, '—')}</td>
                     <td data-label="Property Type">{cleanLabel(listing.property_type, '—')}</td>
-                    <td data-label="Area (Sq.ft.)">{listing.area_sqft ? Number(listing.area_sqft).toLocaleString('en-IN') : '—'}</td>
                     <td data-label="Price / Sq.ft."><strong className="locality-price-value">{formatRate(listing.price_per_sqft)}</strong></td>
                   </tr>
                 ))}
