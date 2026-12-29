@@ -1603,9 +1603,9 @@ async function renderLocalitySeo(request,env,assetsResponse,slug){
   const canonical=SITE_ORIGIN+"/properties-in/"+slug;
   const types=[...new Set((rows||[]).map(row=>plainText(row.property_type)).filter(Boolean))];
   const hasPlots=types.some(type=>type.toLowerCase().includes("plot"));
-  const title=(hasPlots?"Plots and Properties for Sale in ":"Properties for Sale in ")+location+" | MrSa Properties";
+  const title=(hasPlots?"Plot and Property Listings in ":"Property Listings in ")+location+" | MrSa Properties";
   const typeText=types.length?types.join(", ").toLowerCase():"property";
-  const description="Explore admin-reviewed "+typeText+" listings in "+location+", Tamil Nadu. Compare available listing details and enquire with MrSa Properties, Your Local Property Guide.";
+  const description="Explore admin-approved "+typeText+" listings in "+location+", Tamil Nadu. Review property details and contact MrSa Properties for current availability and guidance.";
   const data={
     "@context":"https://schema.org","@type":"CollectionPage","@id":canonical+"#webpage",
     "url":canonical,"name":title,"description":description,"inLanguage":"en-IN",
