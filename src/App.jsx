@@ -219,13 +219,17 @@ function PropertiesPage(){
    };
    const numeric=(value)=>value===null||value===undefined||value===''||!Number.isFinite(Number(value))?null:Number(value);
    prepared.sort((a,b)=>{
+    // Always show customer-actionable listings first, regardless of the selected
+    // secondary sort. Available → Reservation in progress → Unknown → Sold out.
+    const availabilityDiff=availabilityRank(a)-availabilityRank(b);
+    if(availabilityDiff!==0)return availabilityDiff;
     if(sort==='date_newest'||sort==='date_oldest'){
      const diff=new Date(a.created_at||0).getTime()-new Date(b.created_at||0).getTime();
      return sort==='date_newest'?-diff:diff;
     }
     if(sort==='area_low'||sort==='area_high'){
      const av=numeric(a.area_sqft),bv=numeric(b.area_sqft);
-     if(av===null&&bv===null)return availabilityRank(a)-availabilityRank(b);
+     if(av===null&&bv===null)return 0;
      if(av===null)return 1;
      if(bv===null)return -1;
      return sort==='area_high'?bv-av:av-bv;
