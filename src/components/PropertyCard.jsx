@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { MapPin, ArrowUpRight, Heart, Share2, CalendarDays, Images, ShieldCheck, MessageCircle } from 'lucide-react'
+import { MapPin, ArrowUpRight, Heart, Share2, Images, ShieldCheck, MessageCircle } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { placeholder, money } from '../lib/helpers'
 import { getFavorites, toggleFavorite } from '../lib/favorites'
@@ -19,9 +19,6 @@ export default function PropertyCard({p}) {
   const sourceLabel=sourceLabels[sourceKey] || 'Source not specified'
   const sourceExplanation=sourceKey==='channel_partner'?'Shared by a MrSa network partner. Confirm seller authority and documents before proceeding.':sourceKey==='mrsa_direct'?'Shared directly by MrSa Properties. Verify all property documents independently.':sourceKey==='owner_direct'?'Submitted by the property owner. Verify ownership and documents independently.':sourceKey==='builder_direct'?'Shared by the builder or developer. Verify project approvals and documents independently.':'The listing source has not been specified. Ask our team for details.'
   const displayTitle=String(p.title||'Property listing').replace(/\s*-\s*/g,' - ').replace(/,\s*/g,', ').replace(/\s{2,}/g,' ').trim()
-  const propertyUrl=new URL('/property/'+p.id,window.location.origin).toString()
-  const whatsappMessage=`Hello MrSa Properties, I am interested in this property.\nProperty: ${displayTitle}\nLocation: ${[p.locality,p.city].filter(Boolean).join(', ')}\nPlease share the details and site-visit options.\n${propertyUrl}`
-  const whatsappUrl='https://wa.me/918838037689?text='+encodeURIComponent(whatsappMessage)
   const posted=p.created_at?new Date(p.created_at):null
   const isNew=posted && (Date.now()-posted.getTime())<14*24*60*60*1000
   const plotStatus=p.property_type==='Plot'
@@ -65,9 +62,9 @@ export default function PropertyCard({p}) {
       </div>
       <div className="property-card-source-compact" title={sourceExplanation}><span>Listing source</span><strong>{sourceLabel}</strong><span className="property-card-listed-date">{posted?<>Listed {posted.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</>:'Date not available'}</span></div>
       <div className="property-card-actions">
-        {propertyStatus==='Available'||propertyStatus==='Reservation in progress'||propertyStatus==='Availability not updated'
-          ? <a className="property-card-whatsapp-cta" href={whatsappUrl} target="_blank" rel="noopener noreferrer" onClick={()=>window.mrsaTrackWhatsAppClick?.('property_card')}><MessageCircle size={16}/> WhatsApp Enquiry</a>
-          : <Link to={`/properties?city=${encodeURIComponent(p.city||'')}&type=${encodeURIComponent(p.property_type||'')}`} className="property-card-whatsapp-cta property-card-similar-cta">View similar properties <ArrowUpRight size={16}/></Link>}
+        {propertyStatus==='Sold out'
+          ? <Link to={`/properties?city=${encodeURIComponent(p.city||'')}&type=${encodeURIComponent(p.property_type||'')}`} className="property-card-whatsapp-cta property-card-similar-cta">View similar properties <ArrowUpRight size={16}/></Link>
+          : <Link to={`/enquire/${p.id}`} className="property-card-whatsapp-cta"><MessageCircle size={16}/> Enquire / Site visit</Link>}
         <Link to={`/property/${p.id}`} className="property-card-view-cta">View details <ArrowUpRight size={15}/></Link>
         <button className="property-card-share-cta" onClick={share} aria-label="Share property"><Share2 size={15}/></button>
       </div>
