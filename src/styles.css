@@ -3674,3 +3674,17 @@ footer>span{
  .property-card-conversion .property-card-view-cta{font-size:9px;padding:6px}
  .property-card-conversion .property-card-share-cta{width:38px}
 }
+
+
+/* Consistent card height and aligned content across listing grids. */
+.property-grid { align-items: stretch; }
+.property-card-conversion { height: 100%; min-width: 0; }
+.property-card-conversion .card-body { flex: 1 1 auto; min-width: 0; }
+.property-card-conversion .property-card-details { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; }
+.property-card-conversion .property-card-title-link { min-width: 0; }
+.property-card-conversion .property-card-title-link h3 { min-height: 2.6em; }
+.property-card-conversion .property-card-location { min-height: 2.8em; }
+.property-card-conversion .property-card-price-block { grid-template-columns: minmax(0,1fr) auto; }
+.property-card-conversion .property-card-facts { align-items: stretch; }
+.property-card-conversion .property-card-facts > div { align-content: start; }
+.property-card-conversion .property-card-actions { margin-top: auto; }
