@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
-import { MapPin, Activity, Youtube, PlusCircle, LayoutDashboard, LogIn, LogOut, Menu, X, Heart, Users, Handshake, Banknote, House, Briefcase, Share2, BookOpen, ChevronDown, MessageCircle } from 'lucide-react'
+import { MapPin, Activity, Youtube, PlusCircle, LayoutDashboard, LogIn, LogOut, Menu, X, Heart, Users, Handshake, Banknote, House, Briefcase, Share2, BookOpen, ChevronDown, MessageCircle, Info } from 'lucide-react'
 import { useState } from 'react'
 
 export default function Header({user, profile, onSignOut}) {
@@ -36,6 +36,7 @@ export default function Header({user, profile, onSignOut}) {
    <details className="nav-dropdown nav-more-dropdown">
     <summary><Menu size={16}/> More <ChevronDown size={14}/></summary>
     <div className="nav-dropdown-menu">
+     <NavLink to="/about" onClick={closeMenu}><Info size={16}/> About Us</NavLink>
      <NavLink to="/videos" onClick={closeMenu}><Youtube size={16}/> Videos</NavLink>
      <NavLink to="/loan-assistance" onClick={closeMenu}><Banknote size={16}/> Loan Assistance</NavLink>
      <NavLink to="/channel-partners" onClick={closeMenu}><Handshake size={16}/> Channel Partners</NavLink>
