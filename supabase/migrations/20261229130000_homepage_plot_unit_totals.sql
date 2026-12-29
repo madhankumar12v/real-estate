@@ -34,7 +34,10 @@ as $$
         else lower(coalesce(l.availability_status, 'available')) = 'sold'
       end
     )::bigint,
+    'plot_listings', count(*) filter (where l.property_type = 'Plot')::bigint,
+    'total_plot_units', coalesce(sum(coalesce(pa.available_count, 0) + coalesce(pa.reserved_count, 0) + coalesce(pa.sold_count, 0)) filter (where l.property_type = 'Plot'), 0)::bigint,
     'available_plots', coalesce(sum(coalesce(pa.available_count, 0)) filter (where l.property_type = 'Plot'), 0)::bigint,
+    'reserved_plots', coalesce(sum(coalesce(pa.reserved_count, 0)) filter (where l.property_type = 'Plot'), 0)::bigint,
     'sold_plots', coalesce(sum(coalesce(pa.sold_count, 0)) filter (where l.property_type = 'Plot'), 0)::bigint
   )
   from public.listings l
