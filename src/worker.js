@@ -1603,13 +1603,18 @@ async function renderLocalitySeo(request,env,assetsResponse,slug){
   const canonical=SITE_ORIGIN+"/properties-in/"+slug;
   const types=[...new Set((rows||[]).map(row=>plainText(row.property_type)).filter(Boolean))];
   const hasPlots=types.some(type=>type.toLowerCase().includes("plot"));
-  const title=(hasPlots?"Plot and Property Listings in ":"Property Listings in ")+location+" | MrSa Properties";
+  const title=(hasPlots?"Plots for Sale in ":"Properties for Sale in ")+location+" | MrSa Properties";
   const typeText=types.length?types.join(", ").toLowerCase():"property";
-  const description="Explore admin-approved "+typeText+" listings in "+location+", Tamil Nadu. Review property details and contact MrSa Properties for current availability and guidance.";
+  const description="Explore current "+typeText+" listings in "+location+", Tamil Nadu. Compare property locations, photos and asking details, then contact MrSa Properties to confirm availability and arrange a site visit.";
+  const itemList=(rows||[]).filter(row=>row.id&&plainText(row.title)).slice(0,24).map((row,index)=>({
+    "@type":"ListItem","position":index+1,"name":plainText(row.title),
+    "url":SITE_ORIGIN+"/property/"+encodeURIComponent(row.id)
+  }));
   const data={
     "@context":"https://schema.org","@type":"CollectionPage","@id":canonical+"#webpage",
     "url":canonical,"name":title,"description":description,"inLanguage":"en-IN",
-    "about":{"@type":"Place","name":location,"address":{"@type":"PostalAddress","addressRegion":"Tamil Nadu","addressCountry":"IN"}},
+    "about":{"@type":"Place","name":location,"address":{"@type":"PostalAddress","addressLocality":location,"addressRegion":"Tamil Nadu","addressCountry":"IN"}},
+    "mainEntity":{"@type":"ItemList","name":"Property listings in "+location,"numberOfItems":itemList.length,"itemListElement":itemList},
     "publisher":{"@id":SITE_ORIGIN+"/#organization"}
   };
   const breadcrumbs={
