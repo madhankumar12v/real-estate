@@ -1,6 +1,7 @@
 import { Link, NavLink } from 'react-router-dom'
 import { MapPin, Activity, Youtube, PlusCircle, LayoutDashboard, LogIn, LogOut, Menu, X, Heart, Users, Handshake, Banknote, House, Briefcase, Share2, BookOpen, ChevronDown, MessageCircle, Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { supabase } from '../lib/supabase'
 
 export default function Header({user, profile, onSignOut}) {
  const [open,setOpen]=useState(false)
@@ -34,16 +35,29 @@ export default function Header({user, profile, onSignOut}) {
  const isAgent=['admin','agent'].includes(profile?.role)
  const isPartner=['admin','partner'].includes(profile?.role)
  const [announcementVisible,setAnnouncementVisible]=useState(()=>{try{return window.sessionStorage.getItem('mrsa_promo_dismissed')!=='1'}catch{return true}});
+ const [verifiedOffer,setVerifiedOffer]=useState(null)
+ useEffect(()=>{
+  let active=true
+  if(!supabase)return()=>{active=false}
+  supabase.from('listings').select('id,title,price_per_sqft,area_sqft,property_type,availability_status').eq('status','approved').eq('availability_status','Available').ilike('property_type','plot%').limit(500).then(({data,error})=>{
+   if(!active||error)return
+   const offers=(data||[]).map(item=>({...item,totalPrice:Number(item.price_per_sqft)*Number(item.area_sqft)})).filter(item=>Number.isFinite(item.totalPrice)&&item.totalPrice>0)
+   offers.sort((x,y)=>x.totalPrice-y.totalPrice)
+   setVerifiedOffer(offers[0]||null)
+  })
+  return()=>{active=false}
+ },[])
  return <>{announcementVisible&&<aside className="promo-announcement" aria-label="Property offers">
   <div className="promo-announcement-inner">
-   <p><strong>🔥 Plots starting at ₹3 Lakhs!</strong><span>|</span> 🏡 Limited-period property offers <span>|</span> 💰 EMI assistance available*</p>
-   <div className="promo-announcement-actions">
-    <a className="promo-call" href="tel:8838037689">📞 Call: 88380 37689</a>
-    <a className="promo-whatsapp" href="https://wa.me/918838037689?text=Hello%20MrSa%20Properties%2C%20I%20would%20like%20to%20know%20about%20available%20plots." target="_blank" rel="noopener noreferrer">💬 WhatsApp Enquiry →</a>
-    <a className="promo-channel" href="https://whatsapp.com/channel/0029VbAHssg1Hsq3SeGz9Q04" target="_blank" rel="noopener noreferrer">Follow our WhatsApp Channel →</a>
+   <div className="promo-marquee">
+    <div className="promo-marquee-track">
+     <p className="promo-marquee-copy">{verifiedOffer?<><a href={'/property/'+encodeURIComponent(verifiedOffer.id)}>🔥 Plots from ₹{Math.round(verifiedOffer.totalPrice).toLocaleString('en-IN')} · View this property</a></>:<>🏡 Explore available property opportunities</>} <span>|</span> 🏡 Limited-period property offers <span>|</span> 💰 EMI assistance available* <span>|</span> 📞 <a href="tel:8838037689">Call: 88380 37689</a> <span>|</span> 💬 <a href="https://wa.me/918838037689?text=Hello%20MrSa%20Properties%2C%20I%20would%20like%20to%20know%20about%20available%20plots." target="_blank" rel="noopener noreferrer">WhatsApp Enquiry →</a> <span>|</span> <a href="https://whatsapp.com/channel/0029VbAHssg1Hsq3SeGz9Q04" target="_blank" rel="noopener noreferrer" aria-label="Follow MrSa Properties Updates WhatsApp Channel">Follow our WhatsApp Channel →</a></p>
+     <p className="promo-marquee-copy" aria-hidden="true">{verifiedOffer?<>🔥 Plots from ₹{Math.round(verifiedOffer.totalPrice).toLocaleString('en-IN')}</>:<>🏡 Explore available property opportunities</>} <span>|</span> 🏡 Limited-period property offers <span>|</span> 💰 EMI assistance available* <span>|</span> 📞 Call: 88380 37689 <span>|</span> 💬 WhatsApp Enquiry → <span>|</span> Follow our WhatsApp Channel →</p>
+    </div>
    </div>
    <button className="promo-dismiss" type="button" aria-label="Dismiss promotion" onClick={()=>{setAnnouncementVisible(false);try{window.sessionStorage.setItem('mrsa_promo_dismissed','1')}catch{}}}>×</button>
   </div>
+  <small>*Starting price is calculated from an approved available plot listing using its recorded area and price per sq.ft. Confirm current price and availability with the team. EMI subject to lender approval.</small>
  </aside>}<header className="topbar">
   <Link className="brand" to="/" onClick={closeMenu}>
    <img className="brand-logo" src="/mrsa-logo.png" alt="MrSa Properties" />
@@ -99,7 +113,7 @@ export default function Header({user, profile, onSignOut}) {
   </nav>
   <div className="nav-actions">
    <label className="language-switcher-label" aria-label="Choose website language"><span>Language</span><select className="language-switcher" value={language} onChange={event=>changeLanguage(event.target.value)} aria-label="Website language"><option value="en">English</option><option value="ta">தமிழ்</option></select></label>
-   {user?<>{isAdmin&&<span className="userlabel">Admin</span>}<button className="btn btn-ghost" onClick={onSignOut}><LogOut size={16}/> Logout</button></>:<Link className="btn btn-primary" to="/login"><LogIn size={16}/> Login / Register</Link>}
+   {user?<><span className="userlabel">{user.email}</span><button className="btn btn-ghost" onClick={onSignOut}><LogOut size={16}/> Logout</button></>:<Link className="btn btn-primary" to="/login"><LogIn size={16}/> Login / Register</Link>}
   </div>
   <div id="google_translate_element" aria-hidden="true" />
  </header></>

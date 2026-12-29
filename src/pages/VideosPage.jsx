@@ -9,19 +9,14 @@ function formatDate(value) {
   return new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(value))
 }
 
-function cleanVideoTitle(value) {
-  return String(value || '').replace(/(^|\s)#[\p{L}\p{N}_-]+/gu, ' ').replace(/\s{2,}/g, ' ').trim() || 'MrSa Properties video'
-}
-
 function VideoCard({ video }) {
-  const title = cleanVideoTitle(video.title)
   return <article className="public-video-card">
-    <a className="public-video-thumb" href={`https://www.youtube.com/watch?v=${encodeURIComponent(video.id)}`} target="_blank" rel="noopener noreferrer" aria-label={`Watch ${title} on YouTube`}>
-      <img src={video.thumbnailUrl} alt={title} loading="lazy"/>
+    <a className="public-video-thumb" href={`https://www.youtube.com/watch?v=${encodeURIComponent(video.id)}`} target="_blank" rel="noopener noreferrer" aria-label={`Watch ${video.title} on YouTube`}>
+      <img src={video.thumbnailUrl} alt={video.title} loading="lazy"/>
       <span className="public-video-play"><Play size={22} fill="currentColor"/></span>
     </a>
     <div className="public-video-card-copy">
-      <h3>{title}</h3>
+      <h3>{video.title}</h3>
       <p>{formatDate(video.publishedAt)}</p>
       <a href={`https://www.youtube.com/watch?v=${encodeURIComponent(video.id)}`} target="_blank" rel="noopener noreferrer">Watch on YouTube <ArrowRight size={14}/></a>
     </div>

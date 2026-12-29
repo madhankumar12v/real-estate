@@ -6,13 +6,14 @@
 .search-panel-simple>label>span{font-size:11px;font-weight:700;color:#526779}
 .search-panel-simple input,.search-panel-simple select{width:100%;min-width:0;border:1px solid #e3e9e6;border-radius:8px;padding:12px 10px;color:#263d50;background:#fff}
 .search-panel-simple>.btn{grid-column:1/-1;width:100%;min-height:45px}
-.hero-trust{flex-wrap:wrap;row-gap:10px;align-items:center}
+.hero-trust{flex-wrap:wrap;row-gap:10px}
 .live-property-stats-section{background:linear-gradient(180deg,#fff 0%,#f8fbf9 100%)}
 .category-tile{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
 .category-tile:hover{transform:translateY(-3px);border-color:#b8d4c7;box-shadow:0 10px 24px rgba(32,54,75,.07)}
 .property-card{height:100%;display:flex;flex-direction:column}
 .property-card .card-image-wrap{position:relative}
 .property-card .card-body{display:flex;flex:1;flex-direction:column}
+.property-card .card-meta{margin-top:auto;padding-top:13px}
 .featured-properties-section,.latest-properties-section{scroll-margin-top:90px}
 .enquiry-section{scroll-margin-top:90px}
 .enquiry-form{min-width:0}
@@ -44,6 +45,9 @@
 }
 
 /* Fix the unused right-side blank area in the How MrSa Works section */
+.how-it-works-section{width:100%;max-width:none;box-sizing:border-box;}
+.how-it-works-inner{width:100%;max-width:1160px;box-sizing:border-box;margin-left:auto;margin-right:auto;}
+@media(min-width:701px){.how-it-works-inner{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);}}
 
 
 /* Compact single-row service-area links */
@@ -77,6 +81,7 @@
 .hero-seller-link{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;color:#526779;font-size:13px;text-decoration:none}
 .hero-seller-link span{color:#287b68;font-weight:800}
 .hero-seller-link:hover span,.hero-seller-link:focus-visible span{text-decoration:underline}
+.hero-trust{align-items:center}
 .hero-trust span{display:inline-flex;align-items:center;gap:6px}
 .hero-trust span svg{flex:none;color:#287b68}
 @media(max-width:620px){
@@ -118,7 +123,8 @@
 .property-card .card-body{padding:15px}
 .card-image{height:195px}
 .card-body h3{font-size:18px;margin:6px 0}
-.category-section,.locality-links-section{padding-top:40px;padding-bottom:40px}
+.card-meta{padding-top:10px;margin-top:11px}
+.category-section,.locality-links-section,.how-it-works-section{padding-top:40px;padding-bottom:40px}
 .seller-conversion-section{margin-top:4px;margin-bottom:36px;padding:clamp(22px,3vw,32px)}
 .cta{padding-top:36px;padding-bottom:36px}
 footer{padding-top:30px;padding-bottom:30px}
@@ -137,7 +143,7 @@ footer{padding-top:30px;padding-bottom:30px}
  .section h2{font-size:25px}
  .live-property-stats-inner{padding-top:20px;padding-bottom:20px}
  .featured-properties-section,.latest-properties-section{padding-top:30px;padding-bottom:30px}
- .category-section,.locality-links-section{padding-top:30px;padding-bottom:30px}
+ .category-section,.locality-links-section,.how-it-works-section{padding-top:30px;padding-bottom:30px}
  .property-grid{gap:12px}
  .card-image{height:190px}
  .card-body{padding:14px}
@@ -161,8 +167,11 @@ footer{padding-top:30px;padding-bottom:30px}
 .property-card .card-body>a:first-child{display:block;min-width:0}
 .property-card .card-body h3{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-height:2.65em;margin:3px 0 8px;font-size:clamp(16px,1.45vw,18px);line-height:1.32;overflow-wrap:anywhere}
 .property-card .card-body>.muted{min-height:20px;margin:0 0 10px;font-size:12px}
+.property-card .card-total-price,.property-card .card-area,.property-card .card-price-per-sqft{margin-top:6px}
+.property-card .card-meta{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:auto;padding-top:12px}
 .property-card .plot-card-status{font-size:9px;letter-spacing:.01em}
 .property-card .card-enquiry-link{min-height:34px;padding:8px 10px;border-radius:7px;background:#f5f8f5;color:#276c52;font-size:11px;font-weight:700}
+.property-card .view-link{font-size:11px}
 .homepage-faq-section{padding-top:38px;padding-bottom:42px}
 .homepage-faq-section .section-heading{align-items:end}
 .homepage-faq-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -176,6 +185,7 @@ footer{padding-top:30px;padding-bottom:30px}
  .property-card .card-image{height:205px}
  .property-card .card-body{padding:13px}
  .property-card .card-body h3{font-size:16px}
+ .property-card .card-meta{gap:7px}
  .homepage-faq-section{padding-top:30px;padding-bottom:32px}
  .homepage-faq-section .section-heading{align-items:flex-start}
  .homepage-faq-list{grid-template-columns:1fr;gap:8px}
@@ -222,9 +232,21 @@ footer{padding-top:30px;padding-bottom:30px}
 .hero-primary-action{min-height:46px;padding-inline:20px;font-weight:750}
 .hero-seller-link{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;font-weight:600}
 .hero-seller-link span{color:#176b50;font-weight:800}
-
-
+.homepage-trust-highlights{padding-top:34px;padding-bottom:38px}
+.homepage-trust-heading{max-width:720px;margin:0 auto 22px;text-align:center}
+.homepage-trust-heading h2{margin:7px 0 8px;font-size:clamp(23px,3vw,31px);line-height:1.2;color:#20364b}
+.homepage-trust-heading p{margin:0;line-height:1.6}
+.homepage-trust-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.homepage-trust-grid article{display:flex;align-items:flex-start;gap:12px;min-width:0;padding:17px 15px;border:1px solid #e0e9e4;border-radius:12px;background:#fff}
+.homepage-trust-grid article>span{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:10px;background:#edf6f0;color:#21694f}
+.homepage-trust-grid h3{margin:1px 0 6px;color:#20364b;font-size:14px;line-height:1.35}
+.homepage-trust-grid p{margin:0;color:#65746c;font-size:12px;line-height:1.55}
+.property-card-review-label{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 9px;color:#277052;font-size:10px;font-weight:700}
+.property-card-review-label>span:first-child{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;border-radius:999px;background:#eef7f1}
+.property-card-listed-date{color:#738078;font-weight:600}
 .property-card .card-body h3{overflow-wrap:anywhere}
+@media(max-width:980px){.homepage-trust-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.homepage-trust-highlights{padding-top:25px;padding-bottom:28px}.homepage-trust-heading{text-align:left;margin-bottom:16px}.homepage-trust-grid{grid-template-columns:1fr;gap:9px}.homepage-trust-grid article{padding:13px}.hero-actions{align-items:stretch}.hero-primary-action{justify-content:center}.hero-seller-link{justify-content:center;text-align:center}}
 
 
 /* Local SEO authority: richer locality landing pages, accessible breadcrumbs and contextual links. */
@@ -361,6 +383,7 @@ footer{padding-top:30px;padding-bottom:30px}
 @media(max-width:360px){
   .live-property-stats-grid{gap:4px}
   .live-property-stat{padding-left:2px;padding-right:2px}
+  .live-property-stat small{font-size:8px}
   .live-property-stat strong{font-size:17px}
 }
 
@@ -398,7 +421,11 @@ footer{padding-top:30px;padding-bottom:30px}
 
 
 /* Listing source transparency on public property cards. */
-
+.property-card-source{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px;padding:7px 9px;border:1px solid #e4ece7;border-radius:8px;background:#f8fbf9;color:#68796f;font-size:10px;line-height:1.35}
+.property-card-source strong{color:#285d49;font-size:10px;font-weight:750}
+.property-card-source.is-unclassified{background:#fafafa;border-style:dashed;color:#78828a}
+.property-card-source.is-unclassified strong{color:#68737c;font-weight:650}
+@media(max-width:620px){.property-card-source{margin-bottom:7px;padding:7px 8px;font-size:9px}.property-card-source strong{font-size:9px}}
 
 
 

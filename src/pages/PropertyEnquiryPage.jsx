@@ -17,7 +17,7 @@ export default function PropertyEnquiryPage(){
   let active=true
   const load=async()=>{
    setLoading(true)
-   const {data,error}=await supabase.from('listings').select('id,title,city,locality').eq('id',id).eq('status','approved').maybeSingle()
+   const {data,error}=await supabase.from('listings').select('id,title,city').eq('id',id).eq('status','approved').maybeSingle()
    if(!active)return
    if(error){console.error('Unable to load property enquiry:',error.message);setNotice('Unable to load this property. Please return to the property listing and try again.')}
    setProperty(data||null)
@@ -56,8 +56,6 @@ export default function PropertyEnquiryPage(){
    if(result.error)throw result.error
 
    const enquiryDetails=[
-    'Property: '+property.title,
-    'Location: '+[property.locality,property.city].filter(Boolean).join(', '),
     'City / Town: '+(form.city_town||'Not specified'),
     'Budget range: '+(form.budget_range||'Not specified'),
     'Interested in: '+(form.interest||'This property'),
@@ -93,7 +91,7 @@ export default function PropertyEnquiryPage(){
    <label>Mobile number<input required type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/></label>
    <label>Email (optional)<input type="email" autoComplete="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/></label>
    <label>City / Town (optional)<select value={form.city_town} onChange={e=>setForm({...form,city_town:e.target.value})}><option value="">Select city / town</option>{cityTowns.map(city=><option key={city} value={city}>{city}</option>)}</select></label>
-   <label>Budget range (optional)<select value={form.budget_range} onChange={e=>setForm({...form,budget_range:e.target.value})}><option value="">Select budget range</option><option>₹5 Lakhs &amp; below</option><option>₹6–10 Lakhs</option><option>₹10–15 Lakhs</option><option>₹15–20 Lakhs</option><option>₹20–30 Lakhs</option><option>Above ₹30 Lakhs</option><option>None of the above</option></select></label>
+   <label>Budget range (optional)<select value={form.budget_range} onChange={e=>setForm({...form,budget_range:e.target.value})}><option value="">Select budget range</option><option>Below ₹5 Lakhs</option><option>₹6–10 Lakhs</option><option>₹10–15 Lakhs</option><option>₹15–20 Lakhs</option><option>₹20–30 Lakhs</option><option>Above ₹30 Lakhs</option><option>None of the above</option></select></label>
    <label>Your requirement<select required value={form.interest} onChange={e=>setForm({...form,interest:e.target.value})}><option value="">Select your requirement</option><option>Buying a property</option><option>Selling my property</option><option>New Launch</option><option>Commercial property</option><option>Plots / Land</option><option>Villa / Apartment / House</option><option>General enquiry</option></select></label>
    <label>How did you hear about MrSa Properties? (optional)<select value={form.heard_about} onChange={e=>setForm({...form,heard_about:e.target.value})}><option value="">Select an option</option><option>Facebook</option><option>Instagram</option><option>YouTube</option><option>Newspaper</option><option>Friends</option><option>Relatives</option><option>None of the above</option></select></label>
    <label>Message<textarea rows="4" value={form.message} onChange={e=>setForm({...form,message:e.target.value})} placeholder="I would like to know more about this property."/></label>
