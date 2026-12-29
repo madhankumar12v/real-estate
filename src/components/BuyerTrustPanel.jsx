@@ -40,6 +40,10 @@ export default function BuyerTrustPanel({ listing }) {
   const reviewedAt = badge?.public_reviewed_at
     ? new Date(badge.public_reviewed_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
     : null
+  const availabilityAgeDays = badge?.availability_confirmed_at
+    ? Math.floor((Date.now() - new Date(badge.availability_confirmed_at).getTime()) / 86400000)
+    : null
+  const availabilityIsStale = availabilityAgeDays !== null && availabilityAgeDays > 30
 
   return <section className="property-trust-panel" aria-labelledby="property-trust-title">
     <div className="property-trust-heading">
@@ -49,6 +53,8 @@ export default function BuyerTrustPanel({ listing }) {
     </div>
     <div className="property-trust-source"><span>Listing source</span><strong>{sourceLabels[listing.listing_source] || 'Source not classified'}</strong></div>
     <div className="property-trust-source"><span>Availability last confirmed</span><strong>{availabilityConfirmedAt || 'Not confirmed yet'}</strong></div>
+    {availabilityIsStale && <p className="property-trust-stale" role="status">Availability was last confirmed over 30 days ago. Please contact the owner or representative to reconfirm before visiting or making any payment.</p>}
+    {!availabilityConfirmedAt && <p className="property-trust-stale" role="status">Current availability has not been confirmed in the review record. Please reconfirm directly before planning a site visit.</p>}
     {loaded && badge ? <>
       <div className="property-trust-progress"><strong>{completed} of {checks.length} checks recorded</strong><span>{reviewedAt ? 'Review updated ' + reviewedAt : 'Review date not recorded'}</span></div>
       <ul className="property-trust-checks">{checks.map(([key, label]) => <li key={key}><span className={badge[key] ? 'trust-check-done' : 'trust-check-pending'}>{badge[key] ? '✓' : '—'}</span>{label}<b>{badge[key] ? 'Checked' : 'Not checked'}</b></li>)}</ul>
