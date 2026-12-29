@@ -167,13 +167,13 @@ function PropertiesPage(){
  const [params]=useSearchParams();
  const [items,setItems]=useState([]);
  const [busy,setBusy]=useState(true);
- const [sort,setSort]=useState('date_newest');
+ const [sort,setSort]=useState('price_low');
  const [f,setF]=useState({city:params.get('city')||'',locality:params.get('locality')||'',type:params.get('type')||'',availability:params.get('availability')||'',tag:params.get('tag')||'',keyword:params.get('q')||''});
  const [loadError,setLoadError]=useState('');
  const [viewMode,setViewMode]=useState('list');
  const load=async(filters=f)=>{
   setBusy(true);setLoadError('');
-  const sortConfig={date_newest:{column:'created_at',ascending:false},date_oldest:{column:'created_at',ascending:true},price_low:{column:'price_per_sqft',ascending:true},price_high:{column:'price_per_sqft',ascending:false},area_low:{column:'area_sqft',ascending:true},area_high:{column:'area_sqft',ascending:false}}[sort]||{column:'created_at',ascending:false};
+  const sortConfig={date_newest:{column:'created_at',ascending:false},date_oldest:{column:'created_at',ascending:true},price_low:{column:'price_per_sqft',ascending:true},price_high:{column:'price_per_sqft',ascending:false},area_low:{column:'area_sqft',ascending:true},area_high:{column:'area_sqft',ascending:false}}[sort]||{column:'price_per_sqft',ascending:true};
   let q=supabase.from('listings').select('*, listing_images(url)').eq('status','approved').order(sortConfig.column,{ascending:sortConfig.ascending,nullsFirst:false});
   if(filters.city)q=q.ilike('city',`%${filters.city.trim()}%`);
   if(filters.locality?.trim())q=q.ilike('locality',`%${filters.locality.trim()}%`);
@@ -230,8 +230,6 @@ function PropertiesPage(){
      if(bv===null)return -1;
      return sort==='area_high'?bv-av:av-bv;
     }
-    const groupDiff=availabilityRank(a)-availabilityRank(b);
-    if(groupDiff!==0)return groupDiff;
     const ap=numeric(a.price_per_sqft),bp=numeric(b.price_per_sqft);
     if(ap===null&&bp===null)return 0;
     if(ap===null)return 1;
