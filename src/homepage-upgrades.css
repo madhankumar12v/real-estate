@@ -382,7 +382,6 @@ footer{padding-top:30px;padding-bottom:30px}
 @media(max-width:360px){
   .live-property-stats-grid{gap:4px}
   .live-property-stat{padding-left:2px;padding-right:2px}
-  .live-property-stat small{font-size:8px}
   .live-property-stat strong{font-size:17px}
 }
 
