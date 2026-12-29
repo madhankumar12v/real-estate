@@ -94,7 +94,7 @@ function HomePage(){
      <h3>Property availability</h3>
      <div className="live-property-stats-grid live-property-stats-property-grid">
       <article className="live-property-stat"><span className="live-property-stat-icon">✓</span><div className="live-property-stat-copy"><small>Available properties</small><em>Available listings reviewed by MrSa</em></div><strong>{liveStats?.available_properties != null ? Number(liveStats.available_properties).toLocaleString('en-IN') : '—'}</strong></article>
-      <article className="live-property-stat"><span className="live-property-stat-icon">✓</span><div className="live-property-stat-copy"><small>Total sold-out properties</small><em>Listings with no plots available</em></div><strong>{liveStats?.sold_out_properties != null ? Number(liveStats.sold_out_properties).toLocaleString('en-IN') : '—'}</strong></article>
+      <article className="live-property-stat"><span className="live-property-stat-icon">✓</span><div className="live-property-stat-copy"><small>Total sold-out properties</small><em>Listings with no availability remaining</em></div><strong>{liveStats?.sold_out_properties != null ? Number(liveStats.sold_out_properties).toLocaleString('en-IN') : '—'}</strong></article>
       <article className="live-property-stat"><span className="live-property-stat-icon">⌖</span><div className="live-property-stat-copy"><small>Plot listings</small><em>Plot project listings</em></div><strong>{liveStats?.plot_listings != null ? Number(liveStats.plot_listings).toLocaleString('en-IN') : '—'}</strong></article>
      </div>
     </div>
