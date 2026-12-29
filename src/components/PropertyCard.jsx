@@ -47,7 +47,7 @@ export default function PropertyCard({p}) {
       <button className={saved?'favorite-btn saved':'favorite-btn'} aria-label={saved?'Remove saved property':'Save property'} aria-pressed={saved} onClick={()=>setSaved(toggleFavorite(p.id))}><Heart size={18} fill={saved?'currentColor':'none'}/></button>
     </div>
     <div className="card-body">
-      <div className="property-card-trustline"><span><ShieldCheck size={13}/> Reviewed before publication</span><span className={`plot-card-status ${propertyStatusClass}`}>{propertyStatus}</span></div>
+      <div className="property-card-trustline property-card-quick-status"><span className={`plot-card-status ${propertyStatusClass}`}>{propertyStatus}</span></div>
       <Link to={`/property/${p.id}`} className="property-card-title-link"><h3>{displayTitle}</h3></Link>
       <p className="property-card-location"><MapPin size={15}/>{p.locality ? `${p.locality}, ` : ''}{p.city}</p>
       <div className="property-card-price-block">
@@ -60,7 +60,7 @@ export default function PropertyCard({p}) {
         {hasRate&&<div><span>Rate</span><strong>₹{rate.toLocaleString('en-IN',{maximumFractionDigits:2})} / sq.ft.</strong></div>}
         {p.facing&&<div><span>Facing</span><strong>{p.facing}</strong></div>}
       </div>
-      <div className="property-card-source-compact" title={sourceExplanation}><span>Listing source</span><strong>{sourceLabel}</strong><span className="property-card-listed-date">{posted?<>Listed {posted.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</>:'Date not available'}</span></div>
+
       <div className="property-card-actions">
         {propertyStatus==='Sold out'
           ? <Link to={`/properties?city=${encodeURIComponent(p.city||'')}&type=${encodeURIComponent(p.property_type||'')}`} className="property-card-whatsapp-cta property-card-similar-cta">View similar properties <ArrowUpRight size={16}/></Link>
@@ -68,7 +68,7 @@ export default function PropertyCard({p}) {
         <Link to={`/property/${p.id}`} className="property-card-view-cta">View details <ArrowUpRight size={15}/></Link>
         <button className="property-card-share-cta" onClick={share} aria-label="Share property"><Share2 size={15}/></button>
       </div>
-      <p className="property-card-safety-note">Check ownership, title, approvals and documents independently before payment.</p>
+
     </div>
   </article>
 }
