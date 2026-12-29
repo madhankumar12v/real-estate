@@ -29,7 +29,7 @@ export default function Header({user, profile, onSignOut}) {
   document.cookie=nextLanguage==='en'?'googtrans=;path=/;max-age=0;SameSite=Lax':'googtrans=/en/'+nextLanguage+';path=/;max-age=31536000;SameSite=Lax'
   window.location.reload()
  }
- const closeMenu=()=>setOpen(false)
+ const closeMenu=()=>{setOpen(false);document.querySelectorAll('#site-navigation details[open]').forEach(item=>item.removeAttribute('open'))}
  const isAdmin=profile?.role==='admin'
  const isAgent=['admin','agent'].includes(profile?.role)
  const isPartner=['admin','partner'].includes(profile?.role)
@@ -44,9 +44,10 @@ export default function Header({user, profile, onSignOut}) {
   </button>
   <nav id="site-navigation" className={open?'nav-open':''}>
    <NavLink to="/properties" onClick={closeMenu}><House size={16}/> Properties</NavLink>
-   <NavLink to="/locality-prices" onClick={closeMenu}><MapPin size={16}/> Locality Prices</NavLink>
-   <NavLink to="/saved" onClick={closeMenu}><Heart size={16}/> Saved</NavLink>
-   <NavLink to="/blog" onClick={closeMenu}><BookOpen size={16}/> Guides</NavLink>
+   <NavLink to="/locality-prices" onClick={closeMenu}><MapPin size={16}/> Locations &amp; Prices</NavLink>
+   <NavLink to="/saved" onClick={closeMenu}><Heart size={16}/> Saved Properties</NavLink>
+   <NavLink to="/blog" onClick={closeMenu}><BookOpen size={16}/> Buying Guides</NavLink>
+   <NavLink className="nav-post-link" to={user?"/post":"/register"} onClick={closeMenu}><PlusCircle size={16}/> Sell Property</NavLink>
    <details className="nav-dropdown nav-more-dropdown">
     <summary><Menu size={16}/> More <ChevronDown size={14}/></summary>
     <div className="nav-dropdown-menu">
@@ -59,7 +60,6 @@ export default function Header({user, profile, onSignOut}) {
      <NavLink to="/careers" onClick={closeMenu}><Briefcase size={16}/> Careers</NavLink>
     </div>
    </details>
-   {user&&<NavLink className="nav-post-link" to="/post" onClick={closeMenu}><PlusCircle size={16}/> Post property</NavLink>}
    {user&&isAdmin&&<>
     <NavLink className="nav-mobile-dashboard-link" to="/admin" onClick={closeMenu}><LayoutDashboard size={16}/> Admin Dashboard</NavLink>
     <div className="nav-mobile-admin-grid">
