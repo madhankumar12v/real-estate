@@ -349,10 +349,14 @@
   .locality-price-directory .locality-price-table tbody th,.locality-price-directory .locality-price-table tbody td{display:table-cell;min-width:0;padding:8px 4px;border-bottom:1px solid #e9efeb;font-size:10px;overflow-wrap:anywhere;vertical-align:middle}
   .locality-price-directory .locality-price-table tbody th[data-label="Property Name"]{min-width:0;padding-top:8px;font-size:10px;font-weight:700}
   .locality-price-directory .locality-price-table tbody td:before,.locality-price-directory .locality-price-table tbody th:before{content:none}
-  .locality-price-directory .locality-price-table tbody td:first-child,.locality-price-directory .locality-price-table thead th:first-child,.locality-price-directory .locality-price-table tbody td:nth-child(5),.locality-price-directory .locality-price-table thead th:nth-child(5),.locality-price-directory .locality-price-table tbody td:nth-child(6),.locality-price-directory .locality-price-table thead th:nth-child(6){display:none}
+  /* Keep the customer-requested columns visible: property, location, city and price. */
+  .locality-price-directory .locality-price-table tbody td:first-child,
+  .locality-price-directory .locality-price-table thead th:first-child,
+  .locality-price-directory .locality-price-table tbody td:nth-child(5),
+  .locality-price-directory .locality-price-table thead th:nth-child(5){display:none}
   .locality-price-directory .locality-price-table thead th:nth-child(2){width:34%}
   .locality-price-directory .locality-price-table thead th:nth-child(3){width:19%}
   .locality-price-directory .locality-price-table thead th:nth-child(4){width:22%}
-  .locality-price-directory .locality-price-table thead th:nth-child(7){width:25%}
+  .locality-price-directory .locality-price-table thead th:nth-child(6){width:25%}
   .locality-price-directory .locality-price-value{font-size:10px;white-space:normal}
 }
