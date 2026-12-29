@@ -5,6 +5,31 @@ import { supabase } from '../lib/supabase'
 
 export default function Header({user, profile, onSignOut}) {
  const [open,setOpen]=useState(false)
+ const [language,setLanguage]=useState(()=>{try{return localStorage.getItem('mrsa_site_language')||'en'}catch{return 'en'}})
+ useEffect(()=>{
+  const initGoogleTranslate=()=>{
+   if(!window.google?.translate?.TranslateElement)return
+   if(document.getElementById('google_translate_element')?.dataset.initialized==='1')return
+   new window.google.translate.TranslateElement({pageLanguage:'en',includedLanguages:'en,ta',autoDisplay:false,layout:window.google.translate.TranslateElement.InlineLayout.SIMPLE},'google_translate_element')
+   const widget=document.getElementById('google_translate_element')
+   if(widget)widget.dataset.initialized='1'
+  }
+  window.googleTranslateElementInit=initGoogleTranslate
+  if(window.google?.translate?.TranslateElement)initGoogleTranslate()
+  else if(!document.querySelector('script[data-mrsa-google-translate]')){
+   const script=document.createElement('script')
+   script.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'
+   script.async=true
+   script.dataset.mrsaGoogleTranslate='1'
+   document.body.appendChild(script)
+  }
+ },[])
+ const changeLanguage=nextLanguage=>{
+  setLanguage(nextLanguage)
+  try{localStorage.setItem('mrsa_site_language',nextLanguage)}catch{}
+  document.cookie=nextLanguage==='en'?'googtrans=;path=/;max-age=0;SameSite=Lax':`googtrans=/en/\u0024{nextLanguage};path=/;max-age=31536000;SameSite=Lax`
+  window.location.reload()
+ }
  const closeMenu=()=>setOpen(false)
  const isAdmin=profile?.role==='admin'
  const isAgent=['admin','agent'].includes(profile?.role)
@@ -87,7 +112,9 @@ export default function Header({user, profile, onSignOut}) {
    </details>}
   </nav>
   <div className="nav-actions">
+   <label className="language-switcher-label" aria-label="Choose website language"><span>Language</span><select className="language-switcher" value={language} onChange={event=>changeLanguage(event.target.value)} aria-label="Website language"><option value="en">English</option><option value="ta">தமிழ்</option></select></label>
    {user?<><span className="userlabel">{user.email}</span><button className="btn btn-ghost" onClick={onSignOut}><LogOut size={16}/> Logout</button></>:<Link className="btn btn-primary" to="/login"><LogIn size={16}/> Login / Register</Link>}
   </div>
+  <div id="google_translate_element" aria-hidden="true" />
  </header></>
 }
