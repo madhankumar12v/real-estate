@@ -306,28 +306,6 @@ function ResetPasswordPage(){
  return <div className="auth-wrap"><form className="auth-card" onSubmit={submit}><span className="eyebrow">MrSa Properties</span><h1>Set a new password</h1><p className="muted">Choose a strong password with at least 8 characters.</p><label>New password<input type="password" required minLength="8" autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)}/></label><label>Confirm new password<input type="password" required minLength="8" autoComplete="new-password" value={confirm} onChange={e=>setConfirm(e.target.value)}/></label><button disabled={busy||saved} className="btn btn-primary full">{busy?'Updating…':'Update password'}</button>{msg&&<p className="notice">{msg}</p>}{saved&&<Link className="btn btn-outline full" to="/login">Go to sign in</Link>}</form></div>
 }
 
-function extractCoordinatesFromMapsUrl(rawUrl){
- const raw=String(rawUrl||'').trim();
- if(!raw)return null;
- let candidates=[raw];
- try{candidates.push(decodeURIComponent(raw.replace(/&amp;/g,'&')))}catch{}
- const patterns=[
-  /@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/i,
-  /!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/i,
-  /[?&](?:q|query|ll|center)=(-?\d{1,2}\.\d+)[,%2C]+(-?\d{1,3}\.\d+)/i,
-  /\b(-?\d{1,2}\.\d{4,})[, ]+(-?\d{1,3}\.\d{4,})\b/
- ];
- for(const candidate of candidates){
-  for(const pattern of patterns){
-   const match=candidate.match(pattern);
-   if(!match)continue;
-   const lat=Number(match[1]),lng=Number(match[2]);
-   if(Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180&&(lat!==0||lng!==0))return {lat,lng};
-  }
- }
- return null;
-}
-
 async function toJpegPropertyPhoto(file){
  if(file.type==='image/jpeg')return file;
  if(!['image/png','image/webp'].includes(file.type))throw new Error('Only JPG, PNG and WEBP property photos are supported.');
@@ -461,7 +439,7 @@ function AdminPage({user}){
   setMsg(errors.length?'Some photos could not be added: '+errors.join('; '):`Added ${rows.length} photo(s) to ${listing.title}.`);
   setUploadingListing('');await load();
  };
- const startEdit=listing=>{setEditingListing(listing);setEditForm({title:listing.title||'',property_type:listing.property_type||'Plot',city:listing.city||'',locality:listing.locality||'',area_sqft:listing.area_sqft??'',listing_tag:listing.listing_tag||'',price_per_sqft:listing.price_per_sqft??'',description:listing.description||'',road_category:listing.road_category||'',road_name:listing.road_name||'',highway_number:listing.highway_number||'',road_access_type:listing.road_access_type||'',road_distance_m:listing.road_distance_m??'',maps_url:listing.maps_url||'',maps_lat:listing.maps_lat??'',maps_lng:listing.maps_lng??'',road_verification_status:listing.road_verification_status||'pending'});};
+ const startEdit=listing=>{setEditingListing(listing);setEditForm({title:listing.title||'',property_type:listing.property_type||'Plot',city:listing.city||'',locality:listing.locality||'',area_sqft:listing.area_sqft??'',listing_tag:listing.listing_tag||'',price_per_sqft:listing.price_per_sqft??'',description:listing.description||''});};
  const saveEdit=async event=>{event.preventDefault();if(!editingListing||!editForm||savingEdit)return;setSavingEdit(true);setMsg('');const payload={title:editForm.title.trim(),property_type:editForm.property_type,city:editForm.city,locality:editForm.locality.trim(),area_sqft:editForm.area_sqft===''?null:Number(editForm.area_sqft),listing_tag:editForm.listing_tag||null,price_per_sqft:editForm.price_per_sqft===''?null:Number(editForm.price_per_sqft),description:editForm.description.trim()||null};if(!payload.title||!payload.city||!payload.locality){setMsg('Title, City / Town and Locality / Area are required.');setSavingEdit(false);return}const {error}=await supabase.from('listings').update(payload).eq('id',editingListing.id);setSavingEdit(false);if(error){setMsg('Could not update property: '+error.message);return}setMsg('Property details updated successfully.');setEditingListing(null);setEditForm(null);await load();};
  const deletePropertyPhoto=async photo=>{if(!photo?.id||deletingImage)return;if(!confirm('Delete this photo from the property gallery? This cannot be undone.'))return;setDeletingImage(photo.id);setMsg('');try{const {error}=await supabase.from('listing_images').delete().eq('id',photo.id);if(error)throw error;const marker='/storage/v1/object/public/property-images/';const url=String(photo.url||'');const markerIndex=url.indexOf(marker);let cleanupWarning='';if(markerIndex>=0){const objectPath=decodeURIComponent(url.slice(markerIndex+marker.length).split('?')[0]);const {error:storageError}=await supabase.storage.from('property-images').remove([objectPath]);if(storageError)cleanupWarning=' The gallery entry is removed, but its stored file could not be cleaned up: '+storageError.message;}setMsg('Photo deleted from the property gallery.'+cleanupWarning);await load();}catch(error){setMsg('Could not delete photo: '+(error.message||'Please try again.'));}finally{setDeletingImage('');}};
  const update=async(id,status)=>{const {error}=await supabase.from('listings').update({status}).eq('id',id);setMsg(error?.message||`Listing ${status}.`);load()};
