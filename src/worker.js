@@ -1578,7 +1578,7 @@ async function renderPropertySeo(request,env,assetsResponse,id){
   html=canonicalPattern.test(html)?html.replace(canonicalPattern,canonicalTag):html.replace("</head>",canonicalTag+"\n</head>");
   // Keep the site's Organization and WebSite structured data on property pages.
   // Add the property-specific WebPage graph as a separate JSON-LD block.
-  html=html.replace("</head>",'<script id="mrsa-locality-collection-jsonld" type="application/ld+json">'+safeJsonLd(data)+'</script>\n<script id="mrsa-locality-breadcrumb-jsonld" type="application/ld+json">'+safeJsonLd(breadcrumbs)+'</script>\n<script id="mrsa-locality-faq-jsonld" type="application/ld+json">'+safeJsonLd(faqData)+'</script>\n</head>');
+  html=html.replace("</head>",'<script id="mrsa-property-jsonld" type="application/ld+json">'+safeJsonLd(data)+'</script>\n<script id="mrsa-property-breadcrumb-jsonld" type="application/ld+json">'+safeJsonLd(breadcrumbs)+'</script>\n</head>');
   return new Response(html,{status:200,headers:{
     "Content-Type":"text/html; charset=utf-8",
     "Cache-Control":"public, max-age=60, s-maxage=300",
