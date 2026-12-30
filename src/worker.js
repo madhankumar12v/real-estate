@@ -1857,6 +1857,52 @@ async function handlePublicPropertyAssistant(request,env){
   return json({reply,aiAvailable,listingsCount:listings.length});
 }
 
+
+async function renderPropertiesSeo(env,assetsResponse){
+  const canonical=SITE_ORIGIN+"/properties";
+  const title="Available Plots & Properties for Sale in Vellore | MrSa Properties";
+  const description="Browse admin-reviewed plots, land, houses, villas, apartments and commercial properties for sale across Vellore, Katpadi and nearby Tamil Nadu towns. Compare locations and enquire with MrSa Properties.";
+  let listings;
+  try{
+    listings=await publicSupabase(env,"listings?select=id,title,property_type,city,locality,price_per_sqft,area_sqft,description,created_at&status=eq.approved&order=created_at.desc&limit=24");
+  }catch(error){
+    console.error("Properties page prerender lookup failed:",error?.message||error);
+    return seoUnavailableResponse("Property listings");
+  }
+  const rows=(listings||[]).filter(row=>row.id&&plainText(row.title));
+  const listingHtml=rows.map(row=>{
+    const name=plainText(row.title);
+    const type=plainText(row.property_type)||"Property";
+    const place=[row.locality,row.city].filter(Boolean).map(plainText).filter(Boolean).join(", ");
+    const facts=[];
+    if(Number(row.area_sqft)>0) facts.push(Number(row.area_sqft).toLocaleString("en-IN")+" sq ft");
+    if(Number(row.price_per_sqft)>0) facts.push("₹"+Number(row.price_per_sqft).toLocaleString("en-IN")+"/sq ft");
+    const summary=plainText(row.description);
+    return '<li><h3><a href="'+SITE_ORIGIN+'/property/'+encodeURIComponent(row.id)+'">'+escapeHtml(name)+'</a></h3><p>'+escapeHtml([type,place].filter(Boolean).join(" · "))+'</p>'+(facts.length?'<p>'+escapeHtml(facts.join(" · "))+'</p>':"")+(summary?'<p>'+escapeHtml(Array.from(summary).slice(0,220).join(""))+'</p>':"")+'</li>';
+  }).join("");
+  const itemList=rows.map((row,index)=>({"@type":"ListItem","position":index+1,"name":plainText(row.title),"url":SITE_ORIGIN+"/property/"+encodeURIComponent(row.id)}));
+  const data={"@context":"https://schema.org","@type":"CollectionPage","@id":canonical+"#webpage","url":canonical,"name":title,"description":description,"inLanguage":"en-IN","numberOfItems":rows.length,"mainEntity":{"@type":"ItemList","itemListOrder":"https://schema.org/ItemListOrderDescending","numberOfItems":itemList.length,"itemListElement":itemList},"publisher":{"@id":SITE_ORIGIN+"/#organization"}};
+  const fallback='<section id="mrsa-properties-prerender" aria-label="Property listings" style="max-width:1180px;margin:24px auto;padding:24px;color:#18304b;font-family:Arial,sans-serif;line-height:1.6"><p style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">MRSA PROPERTIES · YOUR LOCAL PROPERTY GUIDE</p><h1>Available Plots &amp; Properties for Sale in Vellore</h1><p>Browse admin-reviewed plots, land, houses, villas, apartments and commercial properties across Vellore, Katpadi and nearby towns. Explore property details and contact MrSa Properties to confirm current availability.</p><nav aria-label="Popular property locations"><strong>Explore locations:</strong> <a href="'+SITE_ORIGIN+'/properties-in/vellore">Vellore</a> · <a href="'+SITE_ORIGIN+'/properties-in/katpadi">Katpadi</a> · <a href="'+SITE_ORIGIN+'/properties-in/gudiyatham">Gudiyatham</a> · <a href="'+SITE_ORIGIN+'/properties-in/ranipet">Ranipet</a> · <a href="'+SITE_ORIGIN+'/properties-in/arcot">Arcot</a></nav><h2>Recently added approved property listings</h2>'+(rows.length?'<ul style="padding-left:22px;display:grid;gap:14px">'+listingHtml+'</ul>':'<p>New property listings will appear here when approved. <a href="'+SITE_ORIGIN+'/contact">Contact MrSa Properties</a> for local property guidance.</p>')+'<p><a href="'+SITE_ORIGIN+'/buyer-safety">Read the property buyer safety checklist</a> · <a href="'+SITE_ORIGIN+'/blog">Explore property guides</a></p></section>';
+  let html=await assetsResponse.text();
+  html=html.replace(/<title>[^]*?<\\/title>/i,"<title>"+escapeHtml(title)+"</title>");
+  html=replaceMeta(html,"description",description);
+  html=replaceMeta(html,"robots","index,follow");
+  html=replaceMeta(html,"og:site_name","MrSa Properties");
+  html=replaceMeta(html,"og:url",canonical);
+  html=replaceMeta(html,"og:title",title);
+  html=replaceMeta(html,"og:description",description);
+  html=replaceMeta(html,"og:type","website");
+  html=replaceMeta(html,"twitter:card","summary_large_image");
+  html=replaceMeta(html,"twitter:title",title);
+  html=replaceMeta(html,"twitter:description",description);
+  const canonicalPattern=/<link\\b(?=[^>]*\\brel\\s*=\\s*(['"])canonical\\1)[^>]*>/i;
+  const canonicalTag='<link rel="canonical" href="'+escapeHtml(canonical)+'">';
+  html=canonicalPattern.test(html)?html.replace(canonicalPattern,canonicalTag):html.replace("</head>",canonicalTag+"\\n</head>");
+  html=html.replace("</head>",'<script id="mrsa-properties-collection-jsonld" type="application/ld+json">'+safeJsonLd(data)+'</script>\\n</head>');
+  html=html.replace(/<div\\s+id=["']root["']\\s*>\\s*<\\/div>/i,fallback+'<div id="root"></div>');
+  return new Response(html,{status:200,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"public, max-age=30, s-maxage=120","X-Robots-Tag":"index, follow","X-MrSa-SEO":"properties-prerender"}});
+}
+
 export default {
   async scheduled(controller,env,ctx){
     const clock=getIndiaClock(new Date(controller.scheduledTime||Date.now()));
@@ -1955,6 +2001,11 @@ export default {
       const assetsResponse=await env.ASSETS.fetch(request);
       if(!assetsResponse.ok) return assetsResponse;
       return renderVideosSeo(assetsResponse);
+    }
+    if(request.method==="GET"&&url.pathname==="/properties"){
+      const assetsResponse=await env.ASSETS.fetch(request);
+      if(!assetsResponse.ok) return assetsResponse;
+      return renderPropertiesSeo(env,assetsResponse);
     }
     const localityMatch=url.pathname.match(/^\/properties-in\/([a-z0-9-]+)$/i);
     if(request.method==="GET"&&localityMatch){
