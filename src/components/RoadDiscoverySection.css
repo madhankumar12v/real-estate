@@ -30,49 +30,6 @@
 @media(max-width:380px){.road-discovery-projects{grid-template-columns:1fr}.road-discovery-item-title{align-items:flex-start;flex-direction:column;gap:3px}}
 
 
-/* Road Intelligence Phase 2: compact, responsive property road metadata fields. */
-.road-details-fieldset {
-  min-width: 0;
-  margin: 16px 0;
-  padding: 14px;
-  border: 1px solid #dbe3ec;
-  border-radius: 12px;
-  background: #f8fafc;
-}
-.road-details-fieldset legend {
-  padding: 0 6px;
-  color: #172b4d;
-  font-weight: 700;
-}
-.road-details-fieldset legend small {
-  display: block;
-  margin-top: 3px;
-  color: #64748b;
-  font-size: 12px;
-  font-weight: 400;
-}
-.road-details-fieldset > small {
-  display: block;
-  margin-top: 8px;
-  color: #64748b;
-  line-height: 1.5;
-}
-.road-discovery-project { min-width: 0; }
-.road-discovery-project-name { display: block; }
-.road-discovery-map-link {
-  display: inline-block;
-  margin-top: 5px;
-  color: #1457a6;
-  font-size: 12px;
-  font-weight: 700;
-  text-decoration: underline;
-}
-@media (max-width: 640px) {
-  .road-details-fieldset { padding: 10px; margin: 12px 0; }
-  .road-details-fieldset .two-fields { grid-template-columns: minmax(0, 1fr); }
-}
-
-
 /* Interactive road discovery map */
 .road-property-map-wrap{margin:0 0 16px;padding:13px;border:1px solid #e1eae4;border-radius:13px;background:#fff}
 .road-property-map-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
