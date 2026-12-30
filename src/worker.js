@@ -1342,7 +1342,7 @@ async function renderVideosSeo(assetsResponse){
   const pattern=/<link\b(?=[^>]*\brel\s*=\s*(['"])canonical\1)[^>]*>/i;
   const tag='<link rel="canonical" href="'+escapeHtml(canonical)+'">';
   html=pattern.test(html)?html.replace(pattern,tag):html.replace("</head>",tag+"\n</head>");
-  html=html.replace("</head>",'<script id="mrsa-blog-jsonld" type="application/ld+json">'+safeJsonLd(data)+'</script>\n</head>');
+  html=html.replace("</head>",'<script id="mrsa-blog-jsonld" type="application/ld+json">'+safeJsonLd(data)+'</script>\n<script id="mrsa-blog-breadcrumb-jsonld" type="application/ld+json">'+safeJsonLd(breadcrumbs)+'</script>\n</head>');
   return new Response(html,{status:200,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"public, max-age=60, s-maxage=300","X-Robots-Tag":"index, follow","X-MrSa-SEO":"videos-metadata"}});
 }
 
@@ -1728,6 +1728,15 @@ async function renderBlogSeo(request,env,assetsResponse,slug){
     "author":{"@type":"Organization","name":"MrSa Properties","url":SITE_ORIGIN},
     "mainEntityOfPage":{"@type":"WebPage","@id":canonical},
     "publisher":{"@id":SITE_ORIGIN+"/#organization"}
+  };
+  const breadcrumbs={
+    "@context":"https://schema.org",
+    "@type":"BreadcrumbList",
+    "itemListElement":[
+      {"@type":"ListItem","position":1,"name":"Home","item":SITE_ORIGIN+"/"},
+      {"@type":"ListItem","position":2,"name":"Property Guides","item":SITE_ORIGIN+"/blog"},
+      {"@type":"ListItem","position":3,"name":plainText(article.title),"item":canonical}
+    ]
   };
   let html=await assetsResponse.text();
   html=html.replace(/<title>[^]*?<\/title>/i,"<title>"+escapeHtml(title+" | MrSa Properties")+"</title>");
