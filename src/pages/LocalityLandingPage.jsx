@@ -163,6 +163,12 @@ export default function LocalityLandingPage() {
     .map(item => ({ ...item, count: properties.filter(property => property.property_type === item.type).length }))
     .filter(item => item.count > 0)
 
+  const localityBuyingFocus = locationName === 'Vellore'
+    ? 'For Vellore searches, compare the exact neighbourhood and revenue-village details across each listing. A broad “Vellore” label can cover different local areas, so confirm the property address, survey number and jurisdiction before comparing prices.'
+    : locationName === 'Katpadi'
+      ? 'For Katpadi searches, check the precise locality, street or access road and revenue-village details shown for each property. Confirm the survey number and jurisdiction from the original records rather than relying only on a nearby landmark or a broad Katpadi label.'
+      : 'For '+locationName+' searches, confirm the exact locality, revenue village, survey number and jurisdiction for each property. Compare only listings with similar location, property type, size and access.';
+
   return <section className="section page-section locality-landing-page">
     <nav className="locality-breadcrumb" aria-label="Breadcrumb">
       <Link to="/">Home</Link><span aria-hidden="true">/</span><Link to="/properties">Properties</Link><span aria-hidden="true">/</span><span aria-current="page">{locationName}</span>
@@ -209,6 +215,7 @@ export default function LocalityLandingPage() {
         <span className="eyebrow">LOCAL PROPERTY BUYING GUIDE</span>
         <h2 id="locality-search-guide-title">How to compare properties in {locationName}</h2>
         <p>When comparing a plot, land parcel or home in {locationName}, start with the exact locality and survey details rather than relying on a broad town name alone. Check the site location in person, confirm the road access and measure the usable area against the records shared by the seller.</p>
+        <p>{localityBuyingFocus}</p>
         <p>Compare the asking price with other properties that have similar location, property type, size and access. Ask what is included in the quoted price, whether any development or maintenance charges apply, and whether the availability shown online is still current.</p>
         <p>Before paying an advance, independently verify the title chain, Patta, Chitta, Encumbrance Certificate, survey and FMB records, applicable approvals and legal access with the relevant authorities and a qualified property lawyer. MrSa's publication review is not a legal certification.</p>
       </div>
