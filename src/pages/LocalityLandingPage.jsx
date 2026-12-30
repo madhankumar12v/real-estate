@@ -163,53 +163,6 @@ export default function LocalityLandingPage() {
     .map(item => ({ ...item, count: properties.filter(property => property.property_type === item.type).length }))
     .filter(item => item.count > 0)
 
-  useEffect(() => {
-    if (!locationName) return
-    const canonical = window.location.origin + '/properties-in/' + locationSlug
-    const schema = {
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'CollectionPage',
-          '@id': canonical + '#webpage',
-          url: canonical,
-          name: 'Plots & Properties for Sale in ' + locationName + ' | MrSa Properties',
-          description: 'Explore currently available, admin-reviewed property listings in ' + locationName + ', Tamil Nadu, with MrSa Properties, Your Local Property Guide.',
-          inLanguage: 'en-IN',
-          isPartOf: { '@id': window.location.origin + '/#website' },
-          mainEntity: {
-            '@type': 'ItemList',
-            name: 'Available properties in ' + locationName,
-            numberOfItems: properties.length,
-            itemListElement: properties.map((property, index) => ({
-              '@type': 'ListItem',
-              position: index + 1,
-              name: property.title || 'Property in ' + locationName,
-              url: window.location.origin + '/property/' + encodeURIComponent(property.id)
-            }))
-          }
-        },
-        {
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: window.location.origin + '/' },
-            { '@type': 'ListItem', position: 2, name: 'Properties', item: window.location.origin + '/properties' },
-            { '@type': 'ListItem', position: 3, name: locationName, item: canonical }
-          ]
-        }
-      ]
-    }
-    let node = document.getElementById('mrsa-locality-jsonld')
-    if (!node) {
-      node = document.createElement('script')
-      node.id = 'mrsa-locality-jsonld'
-      node.type = 'application/ld+json'
-      document.head.appendChild(node)
-    }
-    node.textContent = JSON.stringify(schema).replace(/</g, '\\u003c')
-    return () => node.remove()
-  }, [locationName, locationSlug, properties])
-
   return <section className="section page-section locality-landing-page">
     <nav className="locality-breadcrumb" aria-label="Breadcrumb">
       <Link to="/">Home</Link><span aria-hidden="true">/</span><Link to="/properties">Properties</Link><span aria-hidden="true">/</span><span aria-current="page">{locationName}</span>
