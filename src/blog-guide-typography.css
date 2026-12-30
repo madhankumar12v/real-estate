@@ -39,3 +39,49 @@
   color: #718078;
   font-size: 11px;
 }
+
+
+/* Locality pathways from Property Guides to the two priority search areas. */
+.blog-locality-links {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  margin: 28px 0 34px;
+  padding: 20px;
+  border: 1px solid #e6ece8;
+  border-radius: 12px;
+  background: #f8fbf9;
+}
+.blog-locality-links h2 {
+  margin: 7px 0;
+  color: #20364b;
+  font-size: 21px;
+}
+.blog-locality-links nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  justify-content: flex-end;
+}
+.blog-locality-links nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 11px;
+  border: 1px solid #dce8e2;
+  border-radius: 8px;
+  background: #fff;
+  color: #287b68;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.blog-locality-links nav a:hover {
+  border-color: #a9cfc0;
+  background: #f1f8f4;
+}
+@media (max-width: 760px) {
+  .blog-locality-links { grid-template-columns: 1fr; }
+  .blog-locality-links nav { justify-content: flex-start; }
+}
