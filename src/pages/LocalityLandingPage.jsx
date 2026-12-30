@@ -129,8 +129,8 @@ export default function LocalityLandingPage() {
     const typeNames = [...new Set(properties.map(property => String(property.property_type || '').trim()).filter(Boolean))]
     const title = (hasPlots ? 'Plots for Sale in ' : 'Properties for Sale in ') + locationName + ' | MrSa Properties'
     const description = properties.length
-      ? 'Explore current ' + (typeNames.length ? typeNames.join(', ').toLowerCase() : 'property') + ' listings in ' + locationName + ', Tamil Nadu. Compare locations, photos and asking details, then contact MrSa Properties to confirm availability and arrange a site visit.'
-      : 'Looking for plots or property in ' + locationName + ', Tamil Nadu? Contact MrSa Properties to ask about current listings and share your preferred location, property type and budget.'
+      ? 'Find plots and properties for sale in ' + locationName + ', Tamil Nadu. Compare current ' + (typeNames.length ? typeNames.join(', ').toLowerCase() : 'property') + ' listings, locations and photos with MrSa Properties.'
+      : 'Looking for plots or property for sale in ' + locationName + ', Tamil Nadu? Contact MrSa Properties with your preferred area, property type and budget for current listing information.'
     document.title = title
     updateMeta('name', 'description', description)
     updateMeta('name', 'robots', 'index,follow')
@@ -249,6 +249,21 @@ export default function LocalityLandingPage() {
         <div className="section-heading"><div><span className="eyebrow">CURRENT OPPORTUNITIES</span><h2 id="locality-listings-title">Available properties in {locationName}</h2><p className="muted">Explore the latest listings currently shown as available. Confirm status and details with the owner or representative.</p></div><Link className="text-link" to={propertySearch('')}>View all properties →</Link></div>
         <div className="property-grid">{properties.map(property => <PropertyCard key={property.id} p={property} plotAvailability={property.plotAvailability}/>)}</div>
       </> : <div className="empty"><h2>No currently available listings in {locationName}</h2><p>Browse all property opportunities or tell our team your preferred area and budget.</p><Link className="btn btn-primary" to="/properties">Browse all properties</Link></div>}
+    </section>
+
+    <section className="locality-guidance-section" aria-labelledby="locality-search-guide-title">
+      <div>
+        <span className="eyebrow">LOCAL PROPERTY BUYING GUIDE</span>
+        <h2 id="locality-search-guide-title">How to compare properties in {locationName}</h2>
+        <p>When comparing a plot, land parcel or home in {locationName}, start with the exact locality and survey details rather than relying on a broad town name alone. Check the site location in person, confirm the road access and measure the usable area against the records shared by the seller.</p>
+        <p>Compare the asking price with other properties that have similar location, property type, size and access. Ask what is included in the quoted price, whether any development or maintenance charges apply, and whether the availability shown online is still current.</p>
+        <p>Before paying an advance, independently verify the title chain, Patta, Chitta, Encumbrance Certificate, survey and FMB records, applicable approvals and legal access with the relevant authorities and a qualified property lawyer. MrSa's publication review is not a legal certification.</p>
+      </div>
+      <div className="locality-resource-links">
+        <Link to={propertySearch('Plot')}>View plots in {locationName} <ArrowUpRight size={14}/></Link>
+        <Link to={propertySearch('Land')}>View land listings in {locationName} <ArrowUpRight size={14}/></Link>
+        <Link to="/buyer-safety">Open the buyer document checklist <ArrowUpRight size={14}/></Link>
+      </div>
     </section>
 
     <section className="locality-guidance-section" aria-labelledby="locality-guidance-title">
