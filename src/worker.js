@@ -1499,7 +1499,7 @@ async function renderPropertySeo(request,env,assetsResponse,id){
     "addressRegion":"Tamil Nadu",
     "addressCountry":"IN"
   };
-  const entityType=property.property_type==="Plot"?"LandParcel":
+  const entityType=property.property_type==="Plot"?"Place":
     property.property_type==="Apartment"?"Apartment":
     ["Independent House","Villa"].includes(property.property_type)?"House":"Place";
   const mainEntity={
