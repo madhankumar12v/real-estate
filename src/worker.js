@@ -1884,7 +1884,7 @@ async function renderPropertiesSeo(env,assetsResponse){
   const data={"@context":"https://schema.org","@type":"CollectionPage","@id":canonical+"#webpage","url":canonical,"name":title,"description":description,"inLanguage":"en-IN","numberOfItems":rows.length,"mainEntity":{"@type":"ItemList","itemListOrder":"https://schema.org/ItemListOrderDescending","numberOfItems":itemList.length,"itemListElement":itemList},"publisher":{"@id":SITE_ORIGIN+"/#organization"}};
   const fallback='<section id="mrsa-properties-prerender" aria-label="Property listings" style="max-width:1180px;margin:24px auto;padding:24px;color:#18304b;font-family:Arial,sans-serif;line-height:1.6"><p style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">MRSA PROPERTIES · YOUR LOCAL PROPERTY GUIDE</p><h1>Available Plots &amp; Properties for Sale in Vellore</h1><p>Browse admin-reviewed plots, land, houses, villas, apartments and commercial properties across Vellore, Katpadi and nearby towns. Explore property details and contact MrSa Properties to confirm current availability.</p><nav aria-label="Popular property locations"><strong>Explore locations:</strong> <a href="'+SITE_ORIGIN+'/properties-in/vellore">Vellore</a> · <a href="'+SITE_ORIGIN+'/properties-in/katpadi">Katpadi</a> · <a href="'+SITE_ORIGIN+'/properties-in/gudiyatham">Gudiyatham</a> · <a href="'+SITE_ORIGIN+'/properties-in/ranipet">Ranipet</a> · <a href="'+SITE_ORIGIN+'/properties-in/arcot">Arcot</a></nav><h2>Recently added approved property listings</h2>'+(rows.length?'<ul style="padding-left:22px;display:grid;gap:14px">'+listingHtml+'</ul>':'<p>New property listings will appear here when approved. <a href="'+SITE_ORIGIN+'/contact">Contact MrSa Properties</a> for local property guidance.</p>')+'<p><a href="'+SITE_ORIGIN+'/buyer-safety">Read the property buyer safety checklist</a> · <a href="'+SITE_ORIGIN+'/blog">Explore property guides</a></p></section>';
   let html=await assetsResponse.text();
-  html=html.replace(/<title>[^]*?<\\/title>/i,"<title>"+escapeHtml(title)+"</title>");
+  html=html.replace(/<title>[^]*?<\/title>/i,"<title>"+escapeHtml(title)+"</title>");
   html=replaceMeta(html,"description",description);
   html=replaceMeta(html,"robots","index,follow");
   html=replaceMeta(html,"og:site_name","MrSa Properties");
@@ -1895,11 +1895,11 @@ async function renderPropertiesSeo(env,assetsResponse){
   html=replaceMeta(html,"twitter:card","summary_large_image");
   html=replaceMeta(html,"twitter:title",title);
   html=replaceMeta(html,"twitter:description",description);
-  const canonicalPattern=/<link\\b(?=[^>]*\\brel\\s*=\\s*(['"])canonical\\1)[^>]*>/i;
+  const canonicalPattern=/<link\b(?=[^>]*\brel\s*=\s*(['"])canonical\1)[^>]*>/i;
   const canonicalTag='<link rel="canonical" href="'+escapeHtml(canonical)+'">';
-  html=canonicalPattern.test(html)?html.replace(canonicalPattern,canonicalTag):html.replace("</head>",canonicalTag+"\\n</head>");
-  html=html.replace("</head>",'<script id="mrsa-properties-collection-jsonld" type="application/ld+json">'+safeJsonLd(data)+'</script>\\n</head>');
-  html=html.replace(/<div\\s+id=["']root["']\\s*>\\s*<\\/div>/i,fallback+'<div id="root"></div>');
+  html=canonicalPattern.test(html)?html.replace(canonicalPattern,canonicalTag):html.replace("</head>",canonicalTag+"\n</head>");
+  html=html.replace("</head>",'<script id="mrsa-properties-collection-jsonld" type="application/ld+json">'+safeJsonLd(data)+'</script>\n</head>');
+  html=html.replace(/<div\s+id=["']root["']\s*>\s*<\/div>/i,fallback+'<div id="root"></div>');
   return new Response(html,{status:200,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"public, max-age=30, s-maxage=120","X-Robots-Tag":"index, follow","X-MrSa-SEO":"properties-prerender"}});
 }
 
