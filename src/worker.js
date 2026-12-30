@@ -1578,7 +1578,7 @@ async function renderPropertySeo(request,env,assetsResponse,id){
   html=canonicalPattern.test(html)?html.replace(canonicalPattern,canonicalTag):html.replace("</head>",canonicalTag+"\n</head>");
   // Keep the site's Organization and WebSite structured data on property pages.
   // Add the property-specific WebPage graph as a separate JSON-LD block.
-  html=html.replace("</head>",'<script type="application/ld+json">'+safeJsonLd(data)+'</script>\n<script type="application/ld+json">'+safeJsonLd(breadcrumbs)+'</script>\n</head>');
+  html=html.replace("</head>",'<script id="mrsa-locality-collection-jsonld" type="application/ld+json">'+safeJsonLd(data)+'</script>\n<script id="mrsa-locality-breadcrumb-jsonld" type="application/ld+json">'+safeJsonLd(breadcrumbs)+'</script>\n<script id="mrsa-locality-faq-jsonld" type="application/ld+json">'+safeJsonLd(faqData)+'</script>\n</head>');
   return new Response(html,{status:200,headers:{
     "Content-Type":"text/html; charset=utf-8",
     "Cache-Control":"public, max-age=60, s-maxage=300",
@@ -1608,14 +1608,25 @@ async function renderLocalitySeo(request,env,assetsResponse,slug){
   const description="Explore current "+typeText+" listings in "+location+", Tamil Nadu. Compare property locations, photos and asking details, then contact MrSa Properties to confirm availability and arrange a site visit.";
   const itemList=(rows||[]).filter(row=>row.id&&plainText(row.title)).slice(0,24).map((row,index)=>({
     "@type":"ListItem","position":index+1,"name":plainText(row.title),
-    "url":SITE_ORIGIN+"/property/"+encodeURIComponent(row.id)
+    "item":SITE_ORIGIN+"/property/"+encodeURIComponent(row.id)
   }));
   const data={
     "@context":"https://schema.org","@type":"CollectionPage","@id":canonical+"#webpage",
     "url":canonical,"name":title,"description":description,"inLanguage":"en-IN",
     "about":{"@type":"Place","name":location,"address":{"@type":"PostalAddress","addressLocality":location,"addressRegion":"Tamil Nadu","addressCountry":"IN"}},
-    "mainEntity":{"@type":"ItemList","name":"Property listings in "+location,"numberOfItems":itemList.length,"itemListElement":itemList},
+    "mainEntity":{"@type":"ItemList","name":"Available property listings in "+location,"numberOfItems":rows.length,"itemListElement":itemList},
     "publisher":{"@id":SITE_ORIGIN+"/#organization"}
+  };
+  // These questions and answers are also rendered visibly on the locality page.
+  // Keep the structured data synchronized with the on-page FAQ content.
+  const faqData={
+    "@context":"https://schema.org","@type":"FAQPage",
+    "mainEntity":[
+      {"@type":"Question","name":"How can I find plots for sale in "+location+"?","acceptedAnswer":{"@type":"Answer","text":"Browse the current admin-reviewed listings on this page, compare the available details and contact the listed owner or representative to ask questions or arrange a site visit."}},
+      {"@type":"Question","name":"Are properties listed on MrSa Properties legally verified?","acceptedAnswer":{"@type":"Answer","text":"Listings are reviewed before publication, but this is not a legal certification of ownership, title, approvals or encumbrances. Independently verify all records with the relevant authorities and a qualified property lawyer."}},
+      {"@type":"Question","name":"Which documents should I check before buying land?","acceptedAnswer":{"@type":"Answer","text":"Ask for and independently verify the title chain, Patta, Chitta, Encumbrance Certificate, survey records, FMB sketch, applicable layout or building approvals and legal access. Requirements vary by property."}},
+      {"@type":"Question","name":"Can I request a site visit?","acceptedAnswer":{"@type":"Answer","text":"Yes. Open a property listing and use its enquiry option to contact the owner or listed representative and discuss a suitable visit."}}
+    ]
   };
   const breadcrumbs={
     "@context":"https://schema.org","@type":"BreadcrumbList",
