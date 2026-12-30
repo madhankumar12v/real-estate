@@ -86,6 +86,14 @@ export default function BlogPage(){
    <div><span className="eyebrow"><BookOpen size={15}/> MrSa insights</span><h1>Real Estate Guides</h1><p>Practical property knowledge for every step — from choosing a plot to checking documents and selling your property.</p><p className="blog-tamil-title">மனை வாங்குதல், ஆவணங்கள் சரிபார்த்தல், சொத்து விற்பனை மற்றும் வேலூர் பகுதி வழிகாட்டிகள்.</p></div>
    <div className="blog-hero-mark"><BookOpen size={44}/><span>Learn · Verify · Decide</span></div>
   </div>
+  <section className="blog-locality-links" aria-labelledby="blog-locality-links-title">
+   <div><span className="eyebrow">LOCAL PROPERTY SEARCH</span><h2 id="blog-locality-links-title">Explore property guides and listings by area</h2><p className="muted">Start with the area you are considering, then compare current listings and review the buyer checklist.</p></div>
+   <nav aria-label="Property listings by locality">
+    <Link to="/properties-in/vellore"><MapPin size={15}/> Properties in Vellore</Link>
+    <Link to="/properties-in/katpadi"><MapPin size={15}/> Properties in Katpadi</Link>
+    <Link to="/buyer-safety"><BookOpen size={15}/> Buyer safety and document checklist</Link>
+   </nav>
+  </section>
   <div className="blog-content-layout">
    <main className="blog-main-column">
     <div className="blog-toolbar blog-list-toolbar"><div><h2>{activeCategory==='All'?'Latest articles':activeCategory}</h2><p className="muted">{matches.length} {matches.length===1?'guide':'guides'} available</p></div><div className="blog-filter-tabs"><button className={activeCategory==='All'?'active':''} onClick={()=>{setActiveCategory('All');setVisibleCount(6)}}>All guides</button>{categories.map(c=><button key={c.name} className={activeCategory===c.name?'active':''} onClick={()=>{setActiveCategory(c.name);setVisibleCount(6)}}>{c.name}</button>)}</div></div>
