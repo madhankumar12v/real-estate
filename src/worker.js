@@ -1651,7 +1651,7 @@ async function renderLocalitySeo(request,env,assetsResponse,slug){
   const canonicalPattern=/<link\b(?=[^>]*\brel\s*=\s*(['"])canonical\1)[^>]*>/i;
   const canonicalTag='<link rel="canonical" href="'+escapeHtml(canonical)+'">';
   html=canonicalPattern.test(html)?html.replace(canonicalPattern,canonicalTag):html.replace("</head>",canonicalTag+"\n</head>");
-  html=html.replace("</head>",'<script type="application/ld+json">'+safeJsonLd(data)+'</script>\n<script type="application/ld+json">'+safeJsonLd(breadcrumbs)+'</script>\n</head>');
+  html=html.replace("</head>",'<script id="mrsa-locality-collection-jsonld" type="application/ld+json">'+safeJsonLd(data)+'</script>\n<script id="mrsa-locality-breadcrumb-jsonld" type="application/ld+json">'+safeJsonLd(breadcrumbs)+'</script>\n<script id="mrsa-locality-faq-jsonld" type="application/ld+json">'+safeJsonLd(faqData)+'</script>\n</head>');
   return new Response(html,{status:200,headers:{
     "Content-Type":"text/html; charset=utf-8","Cache-Control":"public, max-age=60, s-maxage=300",
     "X-Robots-Tag":"index, follow","X-MrSa-SEO":"locality-metadata"
