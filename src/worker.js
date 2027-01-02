@@ -1375,6 +1375,14 @@ const STATIC_PAGE_SEO = {
     title: "Refund Policy | MrSa Properties",
     description: "Read the MrSa Properties refund policy and the applicable terms for any eligible services or payments made through the platform."
   },
+  "/about": {
+    title: "About MrSa Properties | Your Local Property Guide in Vellore",
+    description: "Learn about MrSa Properties, Your Local Property Guide for buying and selling plots, land and properties across Vellore and nearby towns."
+  },
+  "/contact-us": {
+    title: "Contact MrSa Properties | Property Guidance in Vellore",
+    description: "Contact MrSa Properties for help exploring plots, land and properties across Vellore and nearby towns. Share your location, property type and budget to make an enquiry."
+  },
   "/contact": {
     title: "Contact MrSa Properties | Vellore Property Guidance",
     description: "Contact MrSa Properties for help exploring plots, land and homes across Vellore and nearby towns. Share your location, property type and budget to make an enquiry."
